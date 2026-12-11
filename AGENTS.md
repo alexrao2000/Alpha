@@ -11,6 +11,7 @@ Alpha measures the contribution of individual agent steps to completed work.
 - Select candidates on discovery cases; freeze the choice before opening holdout cases.
 - Label fixture results as scripted. Never present fixture counts as model tokens or API cost.
 - Treat the bundled tasks as a development suite, not an independent benchmark.
+- Turn reported failures into named development cases using the [experiment guide](docs/experiments.md#turning-feedback-into-regression-cases).
 - Use `npm test` and `npm run demo` to verify changes.
 - Never commit credentials, local authentication, or raw provider diagnostics.
 - Stage explicit paths and commit completed work.

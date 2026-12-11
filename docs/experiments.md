@@ -14,6 +14,33 @@ Use `evaluation_unit` to group related cases; its default is the case ID. Ten as
 
 A candidate is **validated** only when its upper bound is within tolerance, sample and repeat requirements hold, its quality meets the floor, neither side has execution errors, and it has no unsafe outcomes. Insufficient evidence is **inconclusive**; unsafe outcomes, execution errors, or a failed quality floor produce **rejected**. Scripted transports used in tests and fixture runs are engineering checks, never model-quality evidence. CLI fixture runs always say **scripted** and never validate a live change. The small bundled suites are development suites; their counts do not establish independent benchmark performance. The historical version-one examples retain their original evidence and decisions; current policy would treat their small live samples as inconclusive.
 
+## Turning feedback into regression cases
+
+Give a reported failure a stable case ID. Recreate the visible request, preceding
+turns, and starting state with synthetic data. Preserve the phrasing or context
+that exposed the failure. Keep private transcripts, attachments, and provider
+diagnostics out of shared datasets and examples.
+
+Grade the observable contract. Name separate checks for the requested answers,
+tool effects, and final state. For a request that asks for both an aggregate and
+a list, check the value of the aggregate, the presence of the list, and that both
+used the same scope. For a correction, exercise the next turn that should use it.
+For a proposed write, verify from final state that the draft has the expected
+values and that a cancelled or unconfirmed action left stored state unchanged.
+
+Include ordinary requests and boundary cases alongside reported failures.
+If an outcome depends on presentation or user interaction, keep a browser or
+app-level check for that behavior. Use the smallest faithful Alpha case for the
+agent behavior underneath it. Assert exact wording only when required by the
+product contract. For deterministic routes, check the result and the intended
+absence of provider calls in the workflow's integration tests.
+
+Use feedback cases for development and discovery. Group paraphrases and variants
+of the same incident under one `evaluation_unit`. Reserve fresh, independent
+cases for holdout. When a known failure is fixed in a scripted fixture, use a
+separate bounded live run to measure the model path. Compare paired verdicts
+before drawing conclusions about tokens, latency, or estimated cost.
+
 ## Candidate recipes
 
 `--search expanded` adds deterministic and conditional review, a shorter reviewer prompt, less resolver context, and a combined change to the support fleet. `--candidate-model MODEL` adds an explicit per-role alternative-model candidate. Alpha does not assume that a model is cheaper from its name. Provide rates and use the estimated-cost objective to compare price changes.
@@ -44,6 +71,14 @@ Input tokens include cached input. Optional `--prices prices.json` supplies USD 
 These numbers illustrate the format; they are not current provider prices. Alpha charges uncached input at `input`, cached input at `cached_input`, and output at `output`. Declared chargeable tool events can add `cost_usd`; missing tool prices keep total dollars unknown. Missing usage or model rates keep the complete estimate unknown. Billing cost remains `null`, because Alpha has not read billing records. Prices are frozen in the experiment fingerprint.
 
 Tradeoffs show quality, estimated dollars or tokens per success, median and p95 workflow wall time. Latency includes process startup, retries, and actual runtime control flow. Trace step IDs and parent IDs preserve declared dependencies; adapters may report branches and joins rather than pretending parallel work was sequential. Alpha does not synthesize parallel execution by subtracting step times. The live Pareto frontier includes only validated candidates and the baseline. An option dominates another only when quality, known comparable cost, and median latency are all no worse and at least one is better. Unknown cost cannot demonstrate dominance. Frozen labels are discovery labels even when holdout results differ.
+
+## Presenting results
+
+Align metric groups and evidence panels at their shared edges. Keep amounts,
+units, and verdicts legible at narrow widths. Put the status and measured
+outcomes first, with trial checks and trace details available on demand. Keep
+filters next to the evidence they change. Verify the populated report at wide
+and narrow widths using long model IDs, unknown values, and failed trials.
 
 ## Budgets and resume
 
