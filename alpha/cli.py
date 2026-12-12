@@ -121,9 +121,28 @@ def parser() -> argparse.ArgumentParser:
     quick.add_argument('--judge-model', help='Codex judge model; defaults to the current CLI model')
     quick.add_argument('-r', '--rubric', help='Rubric name (e.g. writing), ID, or JSON file path')
     quick.add_argument('--max-judgments', type=int, default=12, help='Cap on additional LLM judging calls')
+    improve = commands.add_parser('improve', help='Discover agent improvement hypotheses and export reviewed candidates')
+    improve.add_argument('mode', choices=('discover', 'export', 'report'))
+    improve.add_argument('path', type=Path, nargs='?', help='Experiment directory/JSON for discover; improvement JSON otherwise')
+    improve.add_argument('--out', type=Path, help='Output JSON file')
+    improve.add_argument('--interactions', type=Path)
+    improve.add_argument('--decisions', type=Path)
+    improve.add_argument('--observations', type=Path)
+    improve.add_argument('--prior', type=Path, action='append', default=[])
+    improve.add_argument('--framework', type=Path, help='Operator reasoning guidelines (text)')
+    improve.add_argument('--prompts', type=Path, help='Original role prompts as a JSON string map')
+    improve.add_argument('--include-content', action='store_true', help='Include bounded discovery conversation and role-output excerpts; may contain sensitive data')
+    improve.add_argument('--llm', action='store_true', help='Opt in to one additional read-only Codex call')
+    improve.add_argument('--model')
+    improve.add_argument('--approve', action='append', default=[], help='Explicit hypothesis ID for candidate export')
+    decisions = commands.add_parser('decisions', help='Analyze probability distributions without changing the default choice')
+    decisions.add_argument('path', type=Path, help='JSON list of normalized decision API outputs')
+    decisions.add_argument('--out', type=Path)
+    decisions.add_argument('--min-probability', type=float, default=0.6)
+    decisions.add_argument('--min-margin', type=float, default=0.15)
+    decisions.add_argument('--policy', choices=('argmax', 'escalate', 'expected-loss'), default='argmax')
+    decisions.add_argument('--policy-config', type=Path, help='JSON tiers or cost/loss matrices for an explicit alternative')
     return result
-
-
 
 def resolve_experiment_path(path: Path | None) -> Path:
     """Find a saved experiment without guessing agent steps or creating a run."""
@@ -202,6 +221,60 @@ def write_outputs(report, out: Path) -> None:
 
 
 async def run(args) -> int:
+    if args.command in ('improve', 'decisions'):
+        from .improvement import discovery, propose, export_candidates
+        from .decisions import analyze_decisions, routing_policy
+        def read(path):
+            return json.loads(path.read_text(encoding='utf-8')) if path else None
+        def write(data, out):
+            content = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
+            if out:
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(content, encoding='utf-8')
+                print(str(out))
+            else:
+                print(content, end='')
+        if args.command == 'decisions':
+            rows = read(args.path)
+            thresholds = dict(min_probability=args.min_probability, min_margin=args.min_margin)
+            result = analyze_decisions(rows, **thresholds)
+            if args.policy != 'argmax' or args.policy_config:
+                config = read(args.policy_config) or {}
+                if not isinstance(config, dict) or set(config) - {'tiers', 'inference_cost', 'error_loss'}:
+                    raise ValueError('Invalid routing policy configuration.')
+                result['routing_comparison'] = [routing_policy(row, policy=args.policy, **thresholds, **config)
+                                                for row in rows]
+            write(result, args.out)
+            return 0
+        if args.mode == 'discover':
+            if args.approve:
+                raise ValueError('Use improve export to approve candidate hypotheses.')
+            if not args.llm and (args.model or args.framework or args.prompts):
+                raise ValueError('Model, framework and prompts require explicit --llm.')
+            path = resolve_experiment_path(args.path)
+            result = discovery(read(path), interactions=read(args.interactions), decisions=read(args.decisions),
+                               observations=read(args.observations), prior=[read(p) for p in args.prior],
+                               include_content=args.include_content)
+            if args.llm:
+                prompts = read(args.prompts)
+                if prompts is not None and (not isinstance(prompts, dict) or any(not isinstance(v, str) for v in prompts.values())):
+                    raise ValueError('Prompts must be a JSON string map.')
+                result = await propose(result, CodexBackend(model=args.model), prompts=prompts,
+                                       framework=args.framework.read_text(encoding='utf-8') if args.framework else '')
+            write(result, args.out or path.parent / 'improvement.json')
+            return 0
+        if not args.path:
+            raise ValueError('Pass an improvement JSON file.')
+        if args.llm or args.model or args.framework or args.prompts or args.interactions or args.decisions or args.observations or args.prior or args.include_content:
+            raise ValueError('Discovery options are only supported by improve discover.')
+        data = read(args.path)
+        if args.mode == 'export':
+            write(export_candidates(data, args.approve), args.out or args.path.parent / 'improvement-candidates.json')
+        else:
+            if args.approve:
+                raise ValueError('Use improve export to approve hypotheses.')
+            write(data, args.out)
+        return 0
     if args.command == 'calibrate':
         path = resolve_experiment_path(args.path)
         report = json.loads(path.read_text(encoding='utf-8'))

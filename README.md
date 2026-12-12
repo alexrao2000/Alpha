@@ -4,6 +4,16 @@ Alpha is a local prototype for measuring the value of individual steps in an age
 
 The first fleet handles simulated customer support. Its five roles are **planner → researcher → policy → resolver → reviewer**. Each role has its own prompt and output contract. Research chooses an order to look up; the host executes that tool. The final proposed action changes a fresh local order database. An independent grader checks the resulting state.
 
+## Proactive improvement and decision confidence
+
+```sh
+alpha improve discover runs/MY-EXPERIMENT
+alpha improve discover runs/MY-EXPERIMENT --llm --include-content
+alpha decisions decisions.json
+```
+
+Discovery inspects baseline discovery evidence, optional feedback, agent observations, and decision API distributions to suggest improvements, even on successful tasks. The optional read-only model call generates hypotheses; explicit approval exports supported prompt candidates to the existing experiment engine. Holdout data is excluded from discovery. Decisions default to argmax and report uncertainty separately; escalation and expected-loss policies are explicit alternatives, not implicit overrides. See [the improvement guide](docs/improvement.md) for data formats, privacy, validation, and runtime policy boundaries.
+
 ## New experiment capabilities
 
 - **Uncertainty-aware decisions:** exact task-level confidence bounds, repeated trials, imperfect baselines, and explicit inconclusive results.
