@@ -123,7 +123,7 @@ class WorkbenchStore:
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             for row in conn.execute("SELECT data FROM cycles"):
-                if reserved & set(json.loads(row[0])["holdout_groups"]):
+                if reserved & (set(json.loads(row[0])["holdout_groups"]) | set(json.loads(row[0]).get("discovery_groups", []))):
                     raise ValueError("Holdout overlaps a previously reserved cycle. Select fresh task units.")
             conn.execute("INSERT INTO cycles VALUES (?, ?)",
                          (key, json.dumps(item, ensure_ascii=False, allow_nan=False)))
@@ -148,7 +148,7 @@ def public_cycle(cycle):
     # The discovery UI does not expose the frozen holdout labels before the
     # validation action. This is procedural isolation, not access control
     # against the local operator, who owns the underlying database.
-    return {k: v for k, v in cycle.items() if k not in ("holdout_labels", "holdout_groups")}
+    return {k: v for k, v in cycle.items() if k not in ("holdout_labels", "holdout_groups", "discovery_groups")}
 
 
 def sample_snapshot():
@@ -208,10 +208,11 @@ class Workbench:
                                            "title": saved["plan"]["title"], "revision": saved["revision"]})
         if route == "/api/cycle/demo":
             # Deliberately constructed cases: useful for testing mechanics only.
+            demo_id = uuid.uuid4().hex[:12]
             def examples(split):
                 rows, labels = [], []
                 for i, corrections in enumerate((0, 0, 0, 1, 2, 3)):
-                    key = "meta-demo-" + split + "-" + str(i)
+                    key = "meta-demo-" + demo_id + "-" + split + "-" + str(i)
                     rows.append({"id": key, "traceId": key, "name": "support",
                                  "input": "Resolve support request", "output": {"answer": "Response"},
                                  "metadata": {"correction_count": corrections}, "latency": 1.0})
@@ -241,7 +242,7 @@ class Workbench:
             # Reserve fresh holdout units only if there is a frozen candidate.
             # Reject overlap early as well to avoid unnecessary model calls.
             held = groups(holdout)
-            if any(held & set(c["holdout_groups"]) for c in self.store.list("cycles")):
+            if any(held & (set(c["holdout_groups"]) | set(c.get("discovery_groups", []))) for c in self.store.list("cycles")):
                 raise ValueError("Holdout overlaps a previously reserved cycle.")
             fields = validate_fields(data["fields"])
             tolerance = data.get("tolerance", .05)
@@ -273,7 +274,8 @@ class Workbench:
                 "discovery_snapshot_sha256": discovery_source["sha256"],
                 "holdout_snapshot_sha256": holdout_source["sha256"],
                 "discovery_labels": data["discovery_labels"], "holdout_labels": data["holdout_labels"],
-                "holdout_groups": sorted(held), "fields": fields, "discovery": result,
+                "holdout_groups": sorted(held), "discovery_groups": sorted(groups(discovery)),
+                "fields": fields, "discovery": result,
                 "candidate": result["candidate"], "candidate_sha256": result["candidate_sha256"],
                 "policy": {"tolerance": tolerance, "min_units": min_units, "confidence": confidence},
                 "semantic": semantic, "reference_attested": True,
