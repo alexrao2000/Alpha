@@ -15,7 +15,7 @@ from .methodologies import (MISSING, deterministic, field, fingerprint, matches,
                             number, validate_plan, validate_snapshot, FIELD_PATTERN,
                             MAX_CHECKS)
 
-SUPPORTED = {"required", "equals", "contains", "max", "min", "type", "decision"}
+SUPPORTED = {"required", "equals", "not_equals", "contains", "max", "min", "type", "decision"}
 MAX_FIELDS = 12
 MAX_CANDIDATES = 120
 
