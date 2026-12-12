@@ -15,6 +15,7 @@ import uuid
 import webbrowser
 
 from . import langfuse_source as lf
+from . import bootstrap as boot
 from .backends import CodexBackend
 from .meta_evaluation import (reference_set, groups, optimize, compare_holdout,
                               semantic_checks, validate_fields)
@@ -24,7 +25,7 @@ from .methodologies import (fingerprint, inventory, now, record_human,
                             validate_plan, validate_snapshot)
 
 MAX_REQUEST = 30 * 1024 * 1024
-TABLES = ("snapshots", "plans", "runs", "cycles")
+TABLES = ("snapshots", "plans", "runs", "cycles", "bootstraps")
 
 
 class WorkbenchStore:
@@ -171,10 +172,116 @@ class Workbench:
     def __init__(self, store, model=None):
         self.store, self.model = store, model
         self.lock = threading.Lock()
+        self.startup = {"status": "idle"}
+        self.startup_options = {"include_content": True, "semantic": False, "days": 30, "limit": 100}
+
+    def discover_project(self, *, include_content=True, semantic=False, days=30, limit=100):
+        """Read a bounded project sample and persist a suite without replacing edits."""
+        project = boot.project_identity()
+        try:
+            raw = lf.import_observations(days=days, limit=limit, include_content=include_content)
+        except ValueError as exc:
+            if not str(exc).startswith(("Langfuse returned HTTP 404;", "Langfuse returned HTTP 405;")):
+                raise
+            raw = lf.import_observations(days=days, limit=limit, include_content=include_content, api_version="v1")
+        if not raw["rows"]:
+            return {"status": "empty", "message": "No recent observations. Send a trace to Langfuse or widen the lookback in Data."}
+        result = boot.construct_suite(raw)
+        sample_key = fingerprint({"rows": raw["rows"], "api_version": raw["api_version"],
+                                  "content": include_content})
+        previous = [r for r in self.store.list("bootstraps") if r["project"] == project]
+        same = next((r for r in previous if r["sample_key"] == sample_key), None)
+        source = self.store.get("snapshots", same["snapshot_id"]) if same else self.store.add_snapshot(
+            raw, "Langfuse · automatic discovery")
+        # Reuse generated families if their structure is unchanged. The most
+        # recent saved revision is selected, including the operator's edits.
+        existing = {}
+        for record in reversed(previous):
+            existing.update({p["structure"]: p["plan_id"] for p in record["plans"]})
+        saved_plans = self.store.list("plans")
+        entries = []
+        def add(plan, structure):
+            if structure in existing:
+                base = self.store.get("plans", existing[structure])
+                latest = max((p for p in saved_plans if p["family"] == base["family"]),
+                             key=lambda p: p["revision"], default=base)
+                record = latest
+            else:
+                record = self.store.add_plan(plan)
+            entries.append({"structure": structure, "plan_id": record["id"],
+                            "title": record["plan"]["title"]})
+        for plan in result["plans"]:
+            add(plan, boot.structure_key(plan))
+        semantic_note = None
+        if semantic:
+            if not include_content:
+                semantic_note = "AI discovery requires captured content; local suite generated instead."
+            else:
+                prior_semantic = next((r for r in previous if r["sample_key"] == sample_key and
+                                      r.get("semantic_structure")), None)
+                try:
+                    if prior_semantic:
+                        structure = prior_semantic["semantic_structure"]
+                        plan = self.store.get("plans", existing[structure])["plan"]
+                    else:
+                        generated = asyncio.run(boot.semantic_suite(raw, CodexBackend(self.model)))
+                        plan = generated["plan"]
+                        structure = "semantic-" + boot.structure_key(plan)
+                    add(plan, structure)
+                    semantic_note = "Optional AI methodology included."
+                except Exception:
+                    # The local suite remains usable even if a provider is unavailable.
+                    semantic_note = "AI draft unavailable; local suite generated instead."
+        record = self.store.put("bootstraps", {"project": project, "sample_key": sample_key,
+            "snapshot_id": source["id"], "plans": entries, "semantic_structure":
+            next((p["structure"] for p in entries if p["structure"].startswith("semantic-")), None),
+            "observation_count": result["observation_count"], "operation_count": result["operation_count"],
+            "omitted_operations": result["omitted_operations"], "content_included": include_content,
+            "api_version": raw["api_version"], "truncated": raw["truncated"], "semantic_note": semantic_note})
+        return {"status": "ready", **{k: v for k, v in record.items() if k not in ("project", "sample_key")}}
+
+    def initialize(self):
+        with self.lock:
+            self.startup = {"status": "loading"}
+            try:
+                if not lf.configured():
+                    self.startup = {"status": "unconfigured", "message": "No complete Langfuse credentials found in the environment or current project."}
+                else:
+                    self.startup = self.discover_project(**self.startup_options)
+            except (ValueError, OSError) as exc:
+                self.startup = {"status": "error", "message": str(exc)[:300]}
+            except Exception:
+                self.startup = {"status": "error", "message": "Automatic discovery failed. Try importing in Data."}
+        return self.startup
 
     def action(self, route, data):
         if not isinstance(data, dict):
             raise ValueError("Request must be a JSON object.")
+        if route == "/api/bootstrap/refresh":
+            # The HTTP handler already owns the action lock.
+            try:
+                self.startup = self.discover_project(**self.startup_options)
+            except (ValueError, OSError) as exc:
+                self.startup = {"status": "error", "message": str(exc)[:300]}
+            return self.startup
+        if route == "/api/bootstrap/run":
+            record = self.store.get("bootstraps", data["bootstrap_id"])
+            if record["project"] != boot.project_identity():
+                raise ValueError("This suite belongs to a different Langfuse project.")
+            source = self.store.get("snapshots", record["snapshot_id"])
+            results = []
+            saved_plans = self.store.list("plans")
+            for entry in record["plans"]:
+                base = self.store.get("plans", entry["plan_id"])
+                saved = max((p for p in saved_plans if p["family"] == base["family"]),
+                            key=lambda p: p["revision"], default=base)
+                result = asyncio.run(run_methodology(saved["plan"], source["snapshot"],
+                                                     max_judgments=0, limit=500))
+                item = self.store.put("runs", {**result, "plan_id": saved["id"],
+                    "snapshot_id": source["id"], "title": saved["plan"]["title"],
+                    "revision": saved["revision"]})
+                results.append({"id": item["id"], "title": item["title"], "summary": item["summary"]})
+            return {"runs": results, "model_calls": 0}
         if route == "/api/snapshot/demo":
             return self.store.add_snapshot(sample_snapshot(), "Synthetic demo")
         if route == "/api/snapshot/import":
@@ -330,8 +437,12 @@ class Workbench:
         raise ValueError("Unknown action.")
 
 
-def serve(path, *, port=8765, model=None, open_browser=True):
+def serve(path, *, port=8765, model=None, open_browser=True, auto_discover=True,
+          include_content=True, startup_ai=False, startup_days=30, startup_limit=100):
     app = Workbench(WorkbenchStore(path), model)
+    app.startup_options = {"include_content": include_content, "semantic": startup_ai,
+                           "days": startup_days, "limit": startup_limit}
+    app.startup = {"status": "loading" if auto_discover else "disabled"}
     token = secrets.token_urlsafe(32)
     page = (Path(__file__).parent / "templates" / "workbench.html").read_text(encoding="utf-8")
 
@@ -376,7 +487,7 @@ def serve(path, *, port=8765, model=None, open_browser=True):
                 return
             try:
                 if route == "/api/index":
-                    self.send_json(200, app.store.index())
+                    self.send_json(200, {**app.store.index(), "startup": app.startup})
                     return
                 parts = route.strip("/").split("/")
                 if len(parts) == 3 and parts[0] == "api" and parts[1] in TABLES:
@@ -418,6 +529,8 @@ def serve(path, *, port=8765, model=None, open_browser=True):
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{server.server_port}"
     print(f"Alpha workbench: {url}\nLocal database: {path}")
+    if auto_discover:
+        threading.Thread(target=app.initialize, daemon=True, name="alpha-discovery").start()
     if open_browser:
         webbrowser.open(url)
     try:
