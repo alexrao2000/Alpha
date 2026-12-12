@@ -16,12 +16,15 @@ import webbrowser
 
 from . import langfuse_source as lf
 from .backends import CodexBackend
+from .meta_evaluation import (reference_set, groups, optimize, compare_holdout,
+                              semantic_checks, validate_fields)
+from .methodologies import matches, number
 from .methodologies import (fingerprint, inventory, now, record_human,
                             run_methodology, starter_plan, suggest_plan,
                             validate_plan, validate_snapshot)
 
 MAX_REQUEST = 30 * 1024 * 1024
-TABLES = ("snapshots", "plans", "runs")
+TABLES = ("snapshots", "plans", "runs", "cycles")
 
 
 class WorkbenchStore:
@@ -97,6 +100,35 @@ class WorkbenchStore:
                          (json.dumps(run, ensure_ascii=False, allow_nan=False), key))
         return run
 
+    def update_cycle(self, key, expected, changes):
+        with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT data FROM cycles WHERE id=?", (key,)).fetchone()
+            if row is None:
+                raise ValueError("Cycle not found.")
+            cycle = json.loads(row[0])
+            if cycle["status"] != expected:
+                raise ValueError("Cycle is no longer in the required state.")
+            cycle.update(changes)
+            conn.execute("UPDATE cycles SET data=? WHERE id=?",
+                         (json.dumps(cycle, ensure_ascii=False, allow_nan=False), key))
+        return cycle
+
+    def reserve_cycle(self, data):
+        # Check prior reservations and insert atomically, even when two local
+        # server processes use the same database.
+        key = uuid.uuid4().hex
+        item = {**data, "id": key, "created_at": now()}
+        reserved = set(item["holdout_groups"])
+        with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            for row in conn.execute("SELECT data FROM cycles"):
+                if reserved & set(json.loads(row[0])["holdout_groups"]):
+                    raise ValueError("Holdout overlaps a previously reserved cycle. Select fresh task units.")
+            conn.execute("INSERT INTO cycles VALUES (?, ?)",
+                         (key, json.dumps(item, ensure_ascii=False, allow_nan=False)))
+        return item
+
     def index(self):
         snapshots = [{k: v for k, v in s.items() if k != "snapshot"} |
                      {"source": s["snapshot"]["source"], "truncated": s["snapshot"]["truncated"],
@@ -105,7 +137,18 @@ class WorkbenchStore:
         plans = self.list("plans")
         runs = [{k: v for k, v in r.items() if k not in ("results", "methodology", "judge_usage")}
                 for r in self.list("runs")]
-        return {"snapshots": snapshots, "plans": plans, "runs": runs, "langfuse_configured": lf.configured()}
+        cycles = [{k: v for k, v in c.items() if k in ("id", "created_at", "title", "status",
+                   "baseline_plan_id", "discovery_snapshot_id", "holdout_snapshot_id", "adopted_plan_id")}
+                  for c in self.list("cycles")]
+        return {"snapshots": snapshots, "plans": plans, "runs": runs, "cycles": cycles,
+                "langfuse_configured": lf.configured()}
+
+
+def public_cycle(cycle):
+    # The discovery UI does not expose the frozen holdout labels before the
+    # validation action. This is procedural isolation, not access control
+    # against the local operator, who owns the underlying database.
+    return {k: v for k, v in cycle.items() if k not in ("holdout_labels", "holdout_groups")}
 
 
 def sample_snapshot():
@@ -163,6 +206,87 @@ class Workbench:
                 limit=data.get("limit", 500)))
             return self.store.put("runs", {**result, "plan_id": saved["id"], "snapshot_id": source["id"],
                                            "title": saved["plan"]["title"], "revision": saved["revision"]})
+        if route == "/api/cycle/discover":
+            saved = self.store.get("plans", data["plan_id"])
+            discovery_source = self.store.get("snapshots", data["discovery_snapshot_id"])
+            holdout_source = self.store.get("snapshots", data["holdout_snapshot_id"])
+            if discovery_source["id"] == holdout_source["id"]:
+                raise ValueError("Choose separate discovery and holdout snapshots.")
+            discovery = reference_set(discovery_source["snapshot"], data["discovery_labels"])
+            holdout = reference_set(holdout_source["snapshot"], data["holdout_labels"])
+            if groups(discovery) & groups(holdout):
+                raise ValueError("Discovery and holdout overlap by observation, trace, session or task unit.")
+            if not all(matches(c["row"], saved["plan"]["scope"]) for c in holdout):
+                raise ValueError("Holdout references must be within the baseline scope.")
+            # Reserve fresh holdout units only if there is a frozen candidate.
+            # Reject overlap early as well to avoid unnecessary model calls.
+            held = groups(holdout)
+            if any(held & set(c["holdout_groups"]) for c in self.store.list("cycles")):
+                raise ValueError("Holdout overlaps a previously reserved cycle.")
+            fields = validate_fields(data["fields"])
+            tolerance = data.get("tolerance", .05)
+            min_units = data.get("min_units", 20)
+            confidence = data.get("confidence", .95)
+            if (not number(tolerance) or not 0 <= tolerance <= 1 or
+                    not number(confidence) or not 0 < confidence < 1 or
+                    type(min_units) is not int or min_units < 2):
+                raise ValueError("Invalid predeclared validation policy.")
+            if data.get("reference_attested") is not True:
+                raise ValueError("Confirm reference judgments were supplied independently of evaluator verdicts.")
+            semantic = None
+            if data.get("llm") is True:
+                if data.get("allow_examples") is not True:
+                    raise ValueError("Allow sending labeled discovery examples to the model explicitly.")
+                semantic = asyncio.run(semantic_checks(saved["plan"], discovery, fields,
+                                                       CodexBackend(self.model)))
+            result = optimize(saved["plan"], discovery, fields, max_false_alarm_increase=tolerance,
+                              extra_checks=semantic["checks"] if semantic else ())
+            if result["candidate"] is None:
+                return {"status": "no_candidate", "discovery": result, "semantic": semantic,
+                        "message": "No proposed check improved discovery detection within the guardrails."}
+            record = self.store.reserve_cycle({
+                "title": saved["plan"]["title"], "status": "frozen",
+                "baseline_plan_id": saved["id"], "baseline": saved["plan"],
+                "baseline_sha256": fingerprint(saved["plan"]),
+                "discovery_snapshot_id": discovery_source["id"],
+                "holdout_snapshot_id": holdout_source["id"],
+                "discovery_snapshot_sha256": discovery_source["sha256"],
+                "holdout_snapshot_sha256": holdout_source["sha256"],
+                "discovery_labels": data["discovery_labels"], "holdout_labels": data["holdout_labels"],
+                "holdout_groups": sorted(held), "fields": fields, "discovery": result,
+                "candidate": result["candidate"], "candidate_sha256": result["candidate_sha256"],
+                "policy": {"tolerance": tolerance, "min_units": min_units, "confidence": confidence},
+                "semantic": semantic, "reference_attested": True,
+                "scripted": any(s["snapshot"]["source"] == "synthetic-demo" for s in
+                                (discovery_source, holdout_source))})
+            return public_cycle(record)
+        if route == "/api/cycle/validate":
+            cycle = self.store.get("cycles", data["cycle_id"])
+            if cycle["status"] != "frozen":
+                raise ValueError("This holdout has already been evaluated.")
+            if (fingerprint(cycle["candidate"]) != cycle["candidate_sha256"] or
+                    fingerprint(cycle["baseline"]) != cycle["baseline_sha256"]):
+                raise ValueError("Frozen methodology fingerprint mismatch.")
+            source = self.store.get("snapshots", cycle["holdout_snapshot_id"])
+            if source["sha256"] != cycle["holdout_snapshot_sha256"]:
+                raise ValueError("Frozen holdout snapshot fingerprint mismatch.")
+            cases = reference_set(source["snapshot"], cycle["holdout_labels"])
+            result = compare_holdout(cycle["baseline"], cycle["candidate"], cases,
+                                     **cycle["policy"], scripted=cycle["scripted"])
+            updated = self.store.update_cycle(cycle["id"], "frozen",
+                {"status": result["status"], "holdout": result, "validated_at": now()})
+            return public_cycle(updated)
+        if route == "/api/cycle/adopt":
+            cycle = self.store.get("cycles", data["cycle_id"])
+            if cycle["status"] != "validated":
+                raise ValueError("Only a validated candidate may be adopted through this action.")
+            if cycle.get("adopted_plan_id"):
+                raise ValueError("Candidate has already been adopted.")
+            # Preserve the original revision and the evidence; no production writes.
+            record = self.store.add_plan(cycle["candidate"], cycle["baseline_plan_id"])
+            updated = self.store.update_cycle(cycle["id"], "validated",
+                                              {"adopted_plan_id": record["id"]})
+            return {"plan": record, "cycle": public_cycle(updated)}
         if route == "/api/review":
             return self.store.human_review(data["run_id"], data["observation_id"], data["check_id"],
                                            data["status"], data["reason"])
@@ -219,7 +343,8 @@ def serve(path, *, port=8765, model=None, open_browser=True):
                     return
                 parts = route.strip("/").split("/")
                 if len(parts) == 3 and parts[0] == "api" and parts[1] in TABLES:
-                    self.send_json(200, app.store.get(parts[1], parts[2]))
+                    record = app.store.get(parts[1], parts[2])
+                    self.send_json(200, public_cycle(record) if parts[1] == "cycles" else record)
                 else:
                     self.send_json(404, {"error": "Unknown route."})
             except (ValueError, KeyError):
