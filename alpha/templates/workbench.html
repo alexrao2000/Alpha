@@ -129,7 +129,7 @@ function renderSnapshot(){
  for(const row of snapshot.snapshot.rows)list.append(card(row.name||row.id,(row.type||"Observation")+" · "+row.id,false,async()=>{$("observationDetail").textContent=JSON.stringify(row,null,2)}));
  $("observationDetail").textContent="Select an observation.";
 }
-function updateTarget(){$("runTarget").textContent=(snapshot?snapshot.title:"No snapshot")+" · "+(saved?saved.plan.title+" v"+saved.revision:"unsaved methodology");$("run").disabled=busy||!snapshot}
+function updateTarget(){$("runTarget").textContent=(snapshot?snapshot.title:"No snapshot")+" · "+(saved?saved.plan.title+" v"+saved.revision:"unsaved methodology");$("run").disabled=busy||!snapshot;$("startupRun").disabled=busy||index.startup?.status!=="ready"}
 function input(value,placeholder=""){const e=nodes("input");e.value=value??"";e.placeholder=placeholder;return e}
 function area(value,placeholder=""){const e=nodes("textarea");e.value=value??"";e.placeholder=placeholder;return e}
 function label(text,element){const l=nodes("label",text);l.append(element);return l}
