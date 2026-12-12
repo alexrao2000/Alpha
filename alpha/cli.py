@@ -29,6 +29,11 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog='alpha', description='Measure the value of each agent step.')
     commands = result.add_subparsers(dest='command')
     commands.add_parser('help')
+    ui = commands.add_parser('ui', help='Open the local evaluation workbench in your browser')
+    ui.add_argument('--port', type=int, default=8765)
+    ui.add_argument('--db', type=Path, default=Path.home() / '.alpha' / 'workbench.sqlite')
+    ui.add_argument('--model', help='Pin the Codex model used for optional drafting and judging')
+    ui.add_argument('--no-browser', action='store_true')
     commands.add_parser('adapters', help='List bundled fleets and the user adapter entry point')
     commands.add_parser('rubrics', help='List bundled and operator-defined grading rubric names')
     orch = commands.add_parser('orch', help='Run live agent tasks with durable worker scheduling (or demo)')
@@ -433,6 +438,14 @@ def main(argv=None) -> int:
     args = arguments.parse_args(argv)
     if args.command in (None, 'help'):
         arguments.print_help()
+        return 0
+    if args.command == 'ui':
+        from .workbench import serve
+        try:
+            serve(args.db, port=args.port, model=args.model, open_browser=not args.no_browser)
+        except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
         return 0
     if args.command == 'adapters':
         print('support (scripted or live), crewai-game-builder, swarm-handoff, crewai-self-review\nUser fleets: experiment --adapter path/to/adapter.json')
