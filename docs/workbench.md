@@ -1,0 +1,97 @@
+# Alpha evaluation workbench
+
+The workbench is a local browser application for building, revising and running repeatable evaluations on existing project telemetry. It does not replace Langfuse or require a project to change how it emits traces.
+
+## Start
+
+From the Alpha checkout, install using the supported Python version:
+
+```sh
+python3 -m pip install -e .
+alpha ui
+```
+
+The command opens http://127.0.0.1:8765. Use `alpha ui --port 8766 --no-browser` to choose another port without opening a tab, or `--db PATH` to use a separate project workspace. The default database is ~/.alpha/workbench.sqlite. It contains snapshots, methodology revisions, run results and manual review history. Do not commit it. Back up or remove the local database only while the server is stopped. It is not encrypted at rest by Alpha.
+
+This is a single-user local development application, not a hosted multi-tenant service. It binds to loopback, verifies Host and Origin on writes, uses a random session request token, does not log request content and serves no external JavaScript. Do not expose it through a public proxy. Anyone with access to your local user account may have access to the database.
+
+## Connect an instrumented project
+
+Set the project's existing Langfuse API credentials in the terminal environment (use your shell's secret handling rather than committing keys):
+
+```sh
+export LANGFUSE_PUBLIC_KEY=...
+export LANGFUSE_SECRET_KEY=...
+export LANGFUSE_HOST=https://cloud.langfuse.com
+alpha ui
+```
+
+Use your own regional cloud or self-hosted origin where appropriate. A locally hosted HTTP instance is supported on loopback; remote instances must use HTTPS. Credentials are read server-side and are not sent to the browser, embedded in snapshots or printed in logs. Alpha does not auto-scan projects or their environment files for secrets.
+
+In Data, select a bounded lookback, maximum observations, optional observation name/type and whether to include captured content. Alpha reads the [Observations v2 API](https://langfuse.com/docs/api-and-data-platform/features/public-api) using Basic Auth, cursor pagination and selected fields. Explicitly select v1 for older self-hosted deployments. Rows represent observations, not necessarily complete workflows or independent users; use a name or type filter to avoid mixing distinct units of work. The sample is capped at 500 observations and 30 pages. A bounded sample is labeled rather than presented as a comprehensive export.
+
+Content capture is off by default. Input/output/metadata must be included for semantic or decision-distribution evaluations. The importer retains only supported observation fields. It does not fetch Langfuse scores, annotation queues, datasets, or full reconstructed trace trees, and never writes scores back.
+
+You can also load the clearly labeled synthetic demo, or import a local normalized JSON snapshot:
+
+```json
+{
+  "source": "my-project",
+  "rows": [
+    {
+      "id": "observation-1",
+      "traceId": "trace-1",
+      "name": "router",
+      "type": "GENERATION",
+      "latency": 0.2,
+      "input": {"task": "Summarize this document"},
+      "output": {"answer": "..."},
+      "metadata": {"decision": {"easy": 0.4, "medium": 0.35, "hard": 0.25}}
+    }
+  ]
+}
+```
+
+## Construct a methodology
+
+1. Select a snapshot and enter the evaluation objective.
+2. Add checks yourself, request a data-aware local starting point, or click Draft with AI. The local suggestion uses captured fields and the sample's latency p95 as a starting point, not a production target. The AI option uses one Codex CLI call and drafts a structured, editable plan based on the objective and field inventory; optionally permit sending a handful of captured examples.
+3. Edit the title, scope, check labels, paths, thresholds and rubrics. Scope matches name/type/environment exactly. Each check may narrow that scope further.
+4. Save a revision. Each version retains its own immutable plan and fingerprint.
+5. Select any compatible snapshot, set the observation limit and optional judge-call budget, and run. Runs retain the exact plan and snapshot identity. Edit and rerun independently without asking ChatGPT.
+
+Supported checks:
+
+| Evaluator | Meaning |
+| --- | --- |
+| Required | Captured field is nonempty |
+| Equals | Matches an expected JSON value |
+| Contains | Captured string includes text |
+| At most / at least | Numeric threshold, such as latency seconds or token count |
+| JSON type | Matches object, array, string, number, boolean, or null |
+| Decision confidence | Report argmax, top probability, margin and entropy separately from correctness |
+| LLM judge | Evaluate captured output against an operator-defined pass/fail rubric |
+| Human review | Inspect evidence and manually record a verdict and explanation |
+
+Use dotted field paths, for example output.answer, metadata.decision, totalUsage or latency. Expected values use JSON syntax (a quoted string, number, boolean, object, etc.). Missing fields yield unavailable, not pass or zero. A null captured output can fail a required-field test. Latency thresholds use seconds; totalUsage is a token count and totalCost is the provider-reported observation cost, not a total workflow cost. Do not add together overlapping parent and child usage.
+
+A confidence check uses the existing Alpha decisions module. A bare probability map is treated as categorical; a structured record can specify independent success estimates and actual outcomes. A low-confidence observation returns a signal rather than a failed correctness check. The default argmax is not overridden.
+
+LLM judging is disabled unless the operator explicitly consents and sets a positive call budget. It requires the existing Codex CLI and login. Captured content may be sensitive; only send content you are authorized to send. Metadata and names can also reveal sensitive information. Model drafting and judging are bounded, read-only calls; their verdicts and suggestions are not ground truth. Plans are data, not executable code, and cannot inject arbitrary Python/shell scripts.
+
+## Review and iterate
+
+The Runs view shows pass/fail counts, uncertainty signals, unavailable evidence and pending human review. Pass rate is pass / (pass + fail), excluding unavailable, pending, error and decision-diagnostic rows. Inspect results alongside their captured observations. Human review updates retain a review-history entry. Download methodology, snapshot or run JSON to reproduce or share intentionally.
+
+Compare a previous run descriptively. Different snapshots, coverage and criteria may not be comparable. Revising a rubric after seeing the data is exploratory. The workbench does not imply independent holdout validation or causal improvement. For fresh workflow execution, use Alpha's existing experiment engine with a project adapter and independently authored holdout cases. This UI scores recorded observations; replaying a real application requires a separate safe invocation contract. There is no automatic production modification or scheduled evaluation in this version.
+
+The local web server processes one write/model action at a time. A large import or judge run can take time; it is not a durable resumable worker queue. Close the browser tab only after a run completes if you want immediate feedback. Completed results remain in SQLite.
+
+## Development
+
+```sh
+python3 -m unittest discover -s test -p '*_test.py' -v
+alpha ui --db /tmp/alpha-workbench.sqlite
+```
+
+Load the synthetic demo, suggest a plan, add a decision-confidence check, save and run, inspect the signal, edit the plan and run again. The demo is scripted evidence and does not establish real model quality. The tests use fake Langfuse pages and a scripted judge; a live integration requires valid project credentials.
