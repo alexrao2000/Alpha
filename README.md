@@ -8,6 +8,8 @@ The first fleet handles simulated customer support. Its five roles are **planner
 
 Run the local browser application with `alpha ui`. Connect an existing Langfuse project using its API credentials, import bounded observation snapshots, and construct editable methodologies using deterministic checks, decision confidence, human review and optional LLM judging. Use the AI drafting action or create your own tests, save revisions, execute them and compare results without an assistant. Snapshots and runs are stored in local SQLite. See [the workbench guide](docs/workbench.md) for setup, data boundaries and the distinction between retrospective scoring and fresh application execution.
 
+The **Improve tests** workspace evaluates your evaluator against independently labeled observations. It searches for missed-problem criteria on discovery examples, freezes the best candidate, and compares it on fresh holdout task units. Validated candidates can become a new methodology revision. Load the labeled synthetic demo to explore the loop without credentials. See [the meta-evaluation guide](docs/workbench.md#improve-the-testing-methodology-itself).
+
 ## Proactive improvement and decision confidence
 
 ```sh
