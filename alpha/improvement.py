@@ -196,7 +196,8 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["hypothe
 
 
 async def propose(result, backend, *, framework="", prompts=None):
-    # No hidden graders, raw trace contexts, or holdout data are sent. Optional\n    # excerpts and observations may contain sensitive content. The user
+    # No hidden graders, raw trace contexts, or holdout data are sent. Optional
+    # excerpts and observations may contain sensitive content. The user
     # explicitly opts in to the model call, including supplied observation text.
     # Preserve room for structured signals when many optional samples exist.
     structured = [e for e in result["evidence"] if e["kind"] not in ("conversation_sample", "execution_sample")]
