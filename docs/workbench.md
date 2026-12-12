@@ -2,16 +2,57 @@
 
 The workbench is a local browser application for building, revising and running repeatable evaluations on existing project telemetry. It does not replace Langfuse or require a project to change how it emits traces.
 
-## Start
+## Start: automatic project discovery
 
-From the Alpha checkout, install using the supported Python version:
+Install Alpha once using the supported Python version, then launch it from the
+directory of the application that already uses Langfuse:
 
 ```sh
-python3 -m pip install -e .
+python3 -m pip install -e /path/to/Alpha
+cd /path/to/your-project
 alpha ui
 ```
 
-The command opens http://127.0.0.1:8765. Use `alpha ui --port 8766 --no-browser` to choose another port without opening a tab, or `--db PATH` to use a separate project workspace. The default database is ~/.alpha/workbench.sqlite. It contains snapshots, methodology revisions, run results and manual review history. Do not commit it. Back up or remove the local database only while the server is stopped. It is not encrypted at rest by Alpha.
+No evaluation goal, schema definition, instrumentation change, or manual snapshot
+import is required. Alpha discovers the configured Langfuse project, reads up to
+100 observations from the last 30 days, groups observed operations by name and
+type, and saves ready-to-run methodologies. The browser opens while discovery
+runs. Once ready, select a generated suite to edit it, or use **Run all automated
+checks** to execute the local checks for all generated suites.
+
+Automatically generated checks depend on the data actually present:
+
+- Recorded error levels, latency, token usage and observation cost.
+- Consistent output types and shared output fields.
+- Valid probability distributions: flag uncertainty without changing argmax.
+- Optional semantic review rubrics appropriate to the recorded operation type.
+
+Performance limits use the observed sample's p95 when at least five values are
+available. They are provisional reference limits, not established service
+requirements. Structural checks likewise describe observed consistency, not an
+independently verified output contract. Up to eight operation groups are
+generated, with omitted groups shown in the UI.
+
+The default startup imports captured input/output/metadata into the local
+workspace so it can infer meaningful shapes and decision checks. No captured
+content is sent to an LLM by default. If local storage of content is not allowed,
+use `alpha ui --metadata-only`. Use `--no-auto-discover` to turn automatic import
+off altogether. The manual Data import still defaults to excluding content.
+
+For deeper semantic discovery, opt in once with
+`ALPHA_STARTUP_AI=1` or use `alpha ui --startup-ai`. This permits an additional
+Codex drafting call using selected captured examples; existing CLI login is
+required. It automatically proposes domain-specific criteria without asking for
+an objective. If the model is unavailable, the local suite remains usable.
+Bulk evaluation itself never makes model calls. Run an individual methodology
+with explicit judge consent and a budget for optional semantic checks.
+
+The command opens http://127.0.0.1:8765. Use `alpha ui --port 8766 --no-browser`
+to choose another port, or `--db PATH` to specify a workspace. By default a
+connected Langfuse project receives its own database under ~/.alpha, keyed by
+a fingerprint of the project host and public key. Without a configured project
+the default is ~/.alpha/workbench.sqlite. Existing users can open an older
+database explicitly with `--db ~/.alpha/workbench.sqlite`. It contains snapshots, methodology revisions, run results and manual review history. Do not commit it. Back up or remove the local database only while the server is stopped. It is not encrypted at rest by Alpha.
 
 This is a single-user local development application, not a hosted multi-tenant service. It binds to loopback, verifies Host and Origin on writes, uses a random session request token, does not log request content and serves no external JavaScript. Do not expose it through a public proxy. Anyone with access to your local user account may have access to the database.
 
@@ -26,11 +67,11 @@ export LANGFUSE_HOST=https://cloud.langfuse.com
 alpha ui
 ```
 
-Use your own regional cloud or self-hosted origin where appropriate. A locally hosted HTTP instance is supported on loopback; remote instances must use HTTPS. Credentials are read server-side and are not sent to the browser, embedded in snapshots or printed in logs. Alpha does not auto-scan projects or their environment files for secrets.
+Use your own regional cloud or self-hosted origin where appropriate. A locally hosted HTTP instance is supported on loopback; remote instances must use HTTPS. Credentials are read server-side and are not sent to the browser, embedded in snapshots or printed in logs. Alpha first uses a complete exported credential pair. If neither key is exported, it reads only literal LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_HOST and LANGFUSE_BASE_URL values from the current directory's .env.local or .env. It does not search parent directories, execute dotenv files, expand variables, or combine incomplete credential pairs. A file must contain a complete pair; a custom host should be configured alongside those keys. If configuration is incomplete or there are no recent observations, the UI explains the issue and allows manual import.
 
-In Data, select a bounded lookback, maximum observations, optional observation name/type and whether to include captured content. Alpha reads the [Observations v2 API](https://langfuse.com/docs/api-and-data-platform/features/public-api) using Basic Auth, cursor pagination and selected fields. Explicitly select v1 for older self-hosted deployments. Rows represent observations, not necessarily complete workflows or independent users; use a name or type filter to avoid mixing distinct units of work. The sample is capped at 500 observations and 30 pages. A bounded sample is labeled rather than presented as a comprehensive export.
+In Data, select a bounded lookback, maximum observations, optional observation name/type and whether to include captured content. Alpha reads the [Observations v2 API](https://langfuse.com/docs/api-and-data-platform/features/public-api) using Basic Auth, cursor pagination and selected fields. Automatic discovery falls back to v1 if the v2 endpoint returns 404 or 405; you can explicitly select v1 in Data for older self-hosted deployments. Rows represent observations, not necessarily complete workflows or independent users; use a name or type filter to avoid mixing distinct units of work. The sample is capped at 500 observations and 30 pages. A bounded sample is labeled rather than presented as a comprehensive export.
 
-Content capture is off by default. Input/output/metadata must be included for semantic or decision-distribution evaluations. The importer retains only supported observation fields. It does not fetch Langfuse scores, annotation queues, datasets, or full reconstructed trace trees, and never writes scores back.
+Manual content capture is off by default; automatic startup imports content locally unless --metadata-only is supplied. Input/output/metadata must be included for semantic or decision-distribution evaluations. The importer retains only supported observation fields. It does not fetch Langfuse scores, annotation queues, datasets, or full reconstructed trace trees, and never writes scores back.
 
 You can also load the clearly labeled synthetic demo, or import a local normalized JSON snapshot:
 
@@ -52,6 +93,8 @@ You can also load the clearly labeled synthetic demo, or import a local normaliz
 }
 ```
 
+On restart, Alpha reuses identical imported observations and generated methodology families when their discovered structure is unchanged. It selects the latest saved revision rather than overwriting user edits or silently recalibrating the initial p95 limits. Use **Rediscover** to refresh the current project. New operation structures can generate additional methodologies. Existing history is preserved.
+
 ## Construct a methodology
 
 1. Select a snapshot and enter the evaluation objective.
@@ -65,7 +108,7 @@ Supported checks:
 | Evaluator | Meaning |
 | --- | --- |
 | Required | Captured field is nonempty |
-| Equals | Matches an expected JSON value |
+| Equals / does not equal | Matches or differs from an expected JSON value |
 | Contains | Captured string includes text |
 | At most / at least | Numeric threshold, such as latency seconds or token count |
 | JSON type | Matches object, array, string, number, boolean, or null |
