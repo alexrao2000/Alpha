@@ -71,7 +71,11 @@ def profile(snapshot):
         scope = usable_scope(row)
         buckets[tuple(sorted(scope.items()))].append(row)
     # Prefer substantive, observed operations; limit high-cardinality names.
-    ordered = sorted(buckets.items(), key=lambda entry: (-len(entry[1]), entry[0]))
+    # A partial scope (for example an unnamed observation of a named type)
+    # matches all rows of that type. Profile its actual scope, not just the
+    # incomplete-name bucket, so inferred contracts use the same population.
+    scoped = [(key, [r for r in rows if matches(r, dict(key))]) for key in buckets]
+    ordered = sorted(scoped, key=lambda entry: (-len(entry[1]), entry[0]))
     selected = ordered[:MAX_OPERATIONS]
     return selected, len(ordered) - len(selected)
 
@@ -142,8 +146,12 @@ def operation_plan(scope, rows):
     # Restrict search to likely decision telemetry before inspecting values.
     candidates = [p for p in sorted(paths) if any(s in p.lower() for s in
                   ("decision", "probab", "distribution", "confidence", "routing", "classifier"))]
+    selected_decisions = []
     for path in candidates[:100]:
+        if any(path.startswith(parent + ".") for parent in selected_decisions):
+            continue
         if decision_path(path, rows):
+            selected_decisions.append(path)
             checks.append(check("decision", path, "Decision uncertainty · " + path,
                                 value={"min_probability": .6, "min_margin": .15}))
             if sum(c["kind"] == "decision" for c in checks) >= 3:
