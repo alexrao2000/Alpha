@@ -87,6 +87,104 @@ Compare a previous run descriptively. Different snapshots, coverage and criteria
 
 The local web server processes one write/model action at a time. A large import or judge run can take time; it is not a durable resumable worker queue. Close the browser tab only after a run completes if you want immediate feedback. Completed results remain in SQLite.
 
+## Improve the testing methodology itself
+
+Open **Improve tests** to evaluate the evaluator, not the application. The
+target is detection of independently established problematic executions.
+An evaluator that reports a high pass rate may be missing failures; its own
+verdicts are not reference labels.
+
+1. Select a saved baseline methodology and two separate observation snapshots
+   (discovery and fresh holdout). Supply reference labels from independent
+   review, verified outcomes or user feedback. Label observations in the UI or
+   import a JSON array. Include both problematic and acceptable examples;
+   unlabeled or ambiguous observations are excluded.
+2. Choose the telemetry fields the optimizer may use. Only use information
+   available at the intended evaluation time; do not use reference answers,
+   identities, or future outcomes as features. For a retrospective detector,
+   a recorded user correction can be a useful signal **if** the reference
+   outcome comes from a genuinely separate review. Do not label a case from
+   a correction flag and then treat that same flag as independent evidence
+   of detection quality.
+3. Declare the allowed increase in false alarms, confidence level and minimum
+   independent holdout units per class. Defaults are 5%, 95%, and 20.
+4. Search candidate criteria. Alpha automatically generates bounded,
+   interpretable numeric thresholds, low-cardinality equality checks,
+   required-field checks and decision-uncertainty diagnostics from discovery
+   values. Optionally consent to one Codex call that proposes further
+   deterministic criteria using selected discovery field values, reference
+   labels and rationales. No holdout content enters that prompt.
+5. Alpha tries at most 120 single-check additions against the same baseline.
+   A candidate must improve discovery recall and balanced accuracy, preserve
+   coverage and satisfy the predeclared false-alarm guardrail. The winner
+   is frozen, including the exact baseline, candidate and snapshot fingerprints,
+   labels and validation policy. If none qualifies, Alpha records the failed
+   search rather than claiming an improvement.
+6. Evaluate the frozen candidate once on the independent holdout. Inspect
+   baseline versus candidate problem detection, false alarms, coverage,
+   balanced accuracy, paired results and statistical bounds. A validated
+   candidate can become a new saved revision by explicit adoption; an
+   inconclusive or rejected proposal can be opened as an exploratory draft,
+   but needs fresh holdout data for another validation claim.
+
+Example independent labels:
+
+```json
+[
+  {"observation_id": "observation-1", "problem": true,
+   "reason": "Independent reviewer verified incorrect output", "unit": "task-family-1"},
+  {"observation_id": "observation-2", "problem": false,
+   "reason": "Verified expected outcome"}
+]
+```
+
+Use the same optional unit identifier for related cases, even across snapshots.
+The workbench also links observations that share a trace ID or session ID,
+and rejects discovery/holdout overlap and reuse of holdout groups from
+previous searches in the same database. Units are connected components, not
+individual repeated observations. The operator still needs to ensure data is
+representative and independent; Alpha cannot infer undocumented dependencies
+or prevent an operator from viewing the data outside this workflow.
+
+The meta-evaluator treats automated failure and decision uncertainty as
+**flags**, not as proof of an application failure. If no flag is raised and
+all applicable automated checks are conclusive, the evaluator clears the
+case; missing evidence or no applicable check yields abstention. Human and
+LLM checks in the baseline are excluded from this first optimizer; it
+measures only the automated portion of the methodology. New checks are
+additive, not arbitrary rewrites. LLM-generated criteria are deterministic
+predicates, not newly generated judge rubrics.
+
+Recall is the fraction of independently labeled problems flagged. False
+alarm rate is the fraction of acceptable cases flagged. Specificity is the
+fraction of acceptable cases cleared. Balanced accuracy is the average of
+recall and specificity. Abstention reduces coverage and does not count as
+a correct flag or clear. Discovery rates are observation-level descriptive
+metrics; validation additionally groups related observations into task units.
+
+The holdout policy uses a one-sided exact sign test over discordant
+problem units for better detection, and a one-sided exact binomial upper
+bound on new acceptable-case regressions (new flags or abstentions on
+previously cleared examples). The confidence error budget is divided
+between the two tests. At the defaults, even zero new regressions require
+at least 72 independent acceptable units to get the upper bound below 5%.
+Twenty units per class is only a minimum, not a guarantee of validation.
+Insufficient evidence is inconclusive. Actual detection loss, coverage
+loss or an observed guardrail violation is rejected. The synthetic demo
+always says scripted and cannot be adopted as a validated revision.
+
+**Load labeled demo** gives a deliberately constructed missed-correction
+example that can be run without Langfuse credentials or model calls. It
+demonstrates criterion generation and paired comparison, not real-world
+evaluation accuracy.
+
+Cycle records persist alongside the existing methodology and run history.
+They can be exported. Alpha does not automatically schedule future
+optimization cycles or alter production applications. A retrospective
+methodology improvement does not demonstrate that changing the agent
+would improve its behavior. Fresh execution still requires the existing
+experiment engine and an independently configured, safe adapter.
+
 ## Development
 
 ```sh
