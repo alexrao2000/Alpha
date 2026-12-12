@@ -34,6 +34,13 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
   <div class="panel stack"><div class="section-title"><h3>Selected snapshot</h3><button id="exportSnapshot">Download JSON</button></div><div id="inventory"></div><details><summary>Inspect observations</summary><div id="observationList" class="list"></div><pre id="observationDetail">Select an observation.</pre></details></div>
 </div>
 <div id="buildView">
+  <div class="panel stack" id="startupPanel">
+    <div class="section-title"><div><div class="eyebrow">Project / Auto-discovery</div><h2>Ready-to-run evaluations</h2></div><button id="startupRefresh">Rediscover</button></div>
+    <p class="muted" id="startupState">Connecting to your existing Langfuse project…</p>
+    <div id="startupPlans" class="stack"></div>
+    <div class="toolbar"><button class="primary" id="startupRun" disabled>Run all automated checks</button><button id="startupData">View data / connection</button></div>
+    <p class="note" id="startupNote">No application changes required. Generated criteria are starting hypotheses, not verified business requirements. Model judging requires separate consent.</p>
+  </div>
   <div class="panel stack"><div><div class="eyebrow">02 / Design</div><h2>Construct a methodology</h2><p class="muted">Use one snapshot to design a repeatable set of checks. Save revisions and rerun on the same or a different snapshot.</p></div>
     <label>Evaluation objective<textarea id="goal" placeholder="e.g. Verify that the support agent gives grounded answers, avoids unnecessary calls, and flags uncertain routing decisions."></textarea></label>
     <div class="toolbar"><button id="starter">Suggest local starting point</button><button id="aiSuggest">Draft with AI</button><label class="check"><input type="checkbox" id="suggestExamples">Allow captured examples to be sent to the model</label></div>
@@ -91,7 +98,7 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
 const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name="alpha-token"]').content;
 let index={snapshots:[],plans:[],runs:[]},snapshot=null,saved=null,activeRun=null,selectedResult=null,busy=false;
-const kinds={required:"Required field",equals:"Equals JSON value",contains:"Contains text",max:"At most",min:"At least",type:"JSON type",decision:"Decision confidence",llm:"LLM judge",human:"Human review"};
+const kinds={required:"Required field",equals:"Equals JSON value",not_equals:"Does not equal JSON value",contains:"Contains text",max:"At most",min:"At least",type:"JSON type",decision:"Decision confidence",llm:"LLM judge",human:"Human review"};
 const nodes=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
 const clone=x=>JSON.parse(JSON.stringify(x));
 function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}
@@ -109,7 +116,7 @@ function renderIndex(){
  const p=$("plans");p.replaceChildren();for(const item of index.plans)p.append(card(item.plan.title,"Revision "+item.revision+" · "+item.plan.checks.length+" checks",saved?.id===item.id,async()=>{loadPlan(item.plan,item);view("build")}));if(!index.plans.length)empty(p,"No saved methodologies.");
  const h=$("history");h.replaceChildren();for(const item of index.runs)h.append(card(item.title+" · v"+item.revision,dateLabel(item.created_at)+" · "+item.summary.measured+" measured",activeRun?.id===item.id,async()=>{await selectRun(item.id)}));if(!index.runs.length)empty(h,"No runs yet.");
  const previous=$("compare").value;$("compare").replaceChildren(new Option("None",""));for(const r of index.runs)if(r.id!==activeRun?.id)$("compare").add(new Option(r.title+" v"+r.revision+" · "+dateLabel(r.created_at),r.id));if([...$("compare").options].some(o=>o.value===previous))$("compare").value=previous;
- updateTarget();renderMetaIndex();
+ updateTarget();renderMetaIndex();renderStartup();
 }
 async function refresh(){index=await api("/api/index");renderIndex()}
 async function selectSnapshot(id){snapshot=await api("/api/snapshots/"+encodeURIComponent(id));renderIndex();renderSnapshot()}
@@ -217,7 +224,34 @@ event("metaAdopt",async()=>{const result=await api("/api/cycle/adopt",{cycle_id:
 event("metaDraft",async()=>{if(!activeCycle?.candidate)throw new Error("No proposal.");const parent=index.plans.find(p=>p.id===activeCycle.baseline_plan_id);loadPlan(activeCycle.candidate,parent||null);view("build")});
 event("metaExport",async()=>{if(!activeCycle)throw new Error("Select a cycle.");download("alpha-improvement-cycle.json",activeCycle)});
 
-newPlan();guard("Loading workbench…",async()=>{await refresh();if(index.snapshots.length)await selectSnapshot(index.snapshots[0].id);if(index.plans.length)loadPlan(index.plans[0].plan,index.plans[0])})();
+let autoSelected=false;
+function renderStartup(){
+ const s=index.startup||{status:"idle"}, list=$("startupPlans");
+ list.replaceChildren();$("startupRun").disabled=s.status!=="ready"||busy;
+ $("startupRefresh").disabled=s.status==="loading";
+ if(s.status==="ready"){
+   $("startupState").textContent=s.observation_count+" observations · "+s.operation_count+" operation groups · "+s.plans.length+" methodologies ready"+(s.omitted_operations?" · "+s.omitted_operations+" additional operation groups not included":"")+(s.truncated?" · bounded sample":"");
+   $("startupNote").textContent=(s.content_included?"Captured content is stored locally. ":"Metadata-only sample. ")+(s.semantic_note?s.semantic_note+" ":"")+"Generated criteria are provisional. Bulk runs execute deterministic checks and confidence diagnostics only; model judging requires separate consent.";
+   for(const p of s.plans){const savedPlan=index.plans.find(x=>x.id===p.plan_id);if(!savedPlan)continue;list.append(card(p.title,savedPlan.plan.checks.length+" checks · revision "+savedPlan.revision,saved?.id===p.plan_id,async()=>{await selectSnapshot(s.snapshot_id);loadPlan(savedPlan.plan,savedPlan);view("build")}))}
+ }else{
+   $("startupState").textContent=s.message||({loading:"Reading Langfuse and constructing evaluations…",disabled:"Automatic discovery is disabled. You can still import and construct tests manually.",idle:"Waiting for project discovery."}[s.status]||"No automatically generated suite yet.");
+   $("startupNote").textContent="Alpha uses the current project's Langfuse environment or literal .env settings. It does not send captured content to a model unless explicitly enabled.";
+ }
+}
+async function chooseStartup(){
+ const s=index.startup;if(s?.status!=="ready"||autoSelected)return;
+ autoSelected=true;await selectSnapshot(s.snapshot_id);
+ const first=index.plans.find(p=>p.id===s.plans[0]?.plan_id);
+ if(first)loadPlan(first.plan,first);
+}
+async function pollStartup(){
+ if(index.startup?.status!=="loading"){await chooseStartup();return}
+ setTimeout(async()=>{try{await refresh();await pollStartup()}catch(e){status(e.message,true)}},800);
+}
+event("startupRefresh",async()=>{await api("/api/bootstrap/refresh",{});await refresh();autoSelected=false;await chooseStartup()},"Discovering project evaluations…");
+event("startupRun",async()=>{const s=index.startup;if(s?.status!=="ready")throw new Error("No generated suite.");const result=await api("/api/bootstrap/run",{bootstrap_id:s.id});await refresh();if(result.runs.length){await selectRun(result.runs[0].id);$("resultMeta").textContent+=" · "+result.runs.length+" suite runs saved"}}, "Running generated evaluation suites…");
+event("startupData",async()=>view("data"));
+newPlan();guard("Loading workbench…",async()=>{await refresh();if(index.startup?.status==="ready"){await chooseStartup()}else if(index.startup?.status==="loading"){await pollStartup()}else{if(index.snapshots.length)await selectSnapshot(index.snapshots[0].id);if(index.plans.length)loadPlan(index.plans[0].plan,index.plans[0])}})();
 </script>
 </body>
 </html>
