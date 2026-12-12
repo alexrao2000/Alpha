@@ -4,6 +4,10 @@ Alpha is a local prototype for measuring the value of individual steps in an age
 
 The first fleet handles simulated customer support. Its five roles are **planner → researcher → policy → resolver → reviewer**. Each role has its own prompt and output contract. Research chooses an order to look up; the host executes that tool. The final proposed action changes a fresh local order database. An independent grader checks the resulting state.
 
+## Evaluation workbench
+
+Run the local browser application with `alpha ui`. Connect an existing Langfuse project using its API credentials, import bounded observation snapshots, and construct editable methodologies using deterministic checks, decision confidence, human review and optional LLM judging. Use the AI drafting action or create your own tests, save revisions, execute them and compare results without an assistant. Snapshots and runs are stored in local SQLite. See [the workbench guide](docs/workbench.md) for setup, data boundaries and the distinction between retrospective scoring and fresh application execution.
+
 ## Proactive improvement and decision confidence
 
 ```sh
