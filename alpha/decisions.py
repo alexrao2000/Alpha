@@ -110,3 +110,37 @@ def analyze_decisions(rows, *, min_probability=0.6, min_margin=0.15):
                 "mean_brier": sum(r["categorical_brier"] for r in full) / len(full) if full else None,
                 "mean_log_loss": sum(r["categorical_log_loss"] for r in full) / len(full) if full and not zero else None},
             "decisions": results}
+
+
+def routing_policy(row, *, policy="argmax", tiers=None, inference_cost=None,
+                   error_loss=None, min_probability=0.6, min_margin=0.15):
+    """Explicit alternatives for benchmarking, not implicit argmax overrides."""
+    result = analyze_decision(row, min_probability=min_probability, min_margin=min_margin)
+    winner = result["recommended_choice"]
+    selected, estimates = winner, None
+    if policy == "escalate":
+        if result["mode"] != "categorical" or not isinstance(tiers, list) or len(tiers) != len(set(tiers)) or set(tiers) != set(result["probabilities"]):
+            raise ValueError("Escalation requires ordered tiers matching categorical labels.")
+        if result["uncertain"]:
+            selected = tiers[min(tiers.index(winner) + 1, len(tiers) - 1)]
+    elif policy == "expected-loss":
+        if result["mode"] != "categorical" or not isinstance(inference_cost, dict) or not inference_cost:
+            raise ValueError("Expected loss requires a categorical distribution and action costs.")
+        if not isinstance(error_loss, dict) or set(error_loss) != set(inference_cost):
+            raise ValueError("Supply a loss row for every action.")
+        def nonnegative(value):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                raise ValueError("Costs must be finite nonnegative numbers.")
+            return value
+        estimates = {}
+        for action, cost in inference_cost.items():
+            losses = error_loss[action]
+            if not isinstance(losses, dict) or set(losses) != set(result["probabilities"]):
+                raise ValueError("Each loss row must cover every difficulty.")
+            estimates[action] = nonnegative(cost) + sum(p * nonnegative(losses[d])
+                                                       for d, p in result["probabilities"].items())
+        selected = min(estimates, key=lambda a: (estimates[a], a))
+    elif policy != "argmax":
+        raise ValueError("Unknown routing policy.")
+    return {**result, "policy": policy, "selected_action": selected,
+            "expected_losses": estimates, "changed_from_argmax": selected != winner}
