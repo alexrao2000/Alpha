@@ -5,6 +5,8 @@ import base64
 from datetime import datetime, timedelta, timezone
 import json
 import os
+from pathlib import Path
+import re
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -20,8 +22,46 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+ENV_KEYS = ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST", "LANGFUSE_BASE_URL")
+
+
+def project_env(directory=None):
+    """Read only literal Langfuse settings from the current project, never execute dotenv."""
+    root = Path.cwd() if directory is None else Path(directory)
+    for filename in (".env.local", ".env"):
+        path = root / filename
+        if not path.is_file() or path.stat().st_size > 256_000:
+            continue
+        values = {}
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            match = re.match(r"^\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=\s*(.*)$", line)
+            if not match or match[1] not in ENV_KEYS:
+                continue
+            raw = match[2].strip()
+            if raw.startswith(("'", '"')):
+                quote = raw[0]
+                match_value = re.fullmatch(re.escape(quote) + r"(.*?)" + re.escape(quote) + r"\s*(?:#.*)?", raw)
+                if not match_value:
+                    continue
+                raw = match_value[1]
+            else:
+                raw = re.split(r"\s+#", raw, maxsplit=1)[0].strip()
+            # Do not expand variables, command substitutions or multiline values.
+            if raw and not any(x in raw for x in ("$", "`", "\\", "\n", "\r")):
+                values[match[1]] = raw
+        if values.get("LANGFUSE_PUBLIC_KEY") and values.get("LANGFUSE_SECRET_KEY"):
+            return values
+    return {}
+
+
 def connection_settings():
-    host = (os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL") or
+    public, secret = os.getenv("LANGFUSE_PUBLIC_KEY"), os.getenv("LANGFUSE_SECRET_KEY")
+    if public or secret:
+        # Never combine a partial process credential pair with another project.
+        settings = {key: os.getenv(key) for key in ENV_KEYS}
+    else:
+        settings = project_env()
+    host = (settings.get("LANGFUSE_HOST") or settings.get("LANGFUSE_BASE_URL") or
             "https://cloud.langfuse.com").rstrip("/")
     parsed = urlsplit(host)
     if (parsed.scheme not in ("https", "http") or not parsed.hostname or parsed.username or
@@ -29,14 +69,18 @@ def connection_settings():
         raise ValueError("LANGFUSE_HOST must be an HTTP(S) origin without credentials or path.")
     if parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
         raise ValueError("Use HTTPS for non-loopback Langfuse hosts.")
-    public, secret = os.getenv("LANGFUSE_PUBLIC_KEY"), os.getenv("LANGFUSE_SECRET_KEY")
+    public, secret = settings.get("LANGFUSE_PUBLIC_KEY"), settings.get("LANGFUSE_SECRET_KEY")
     if not public or not secret:
-        raise ValueError("Set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY before starting Alpha.")
+        raise ValueError("Configure a complete Langfuse key pair in the environment or current project's .env/.env.local.")
     return host, public, secret
 
 
 def configured():
-    return bool(os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"))
+    try:
+        connection_settings()
+        return True
+    except (ValueError, OSError):
+        return False
 
 
 def get_page(path, params):
