@@ -131,6 +131,7 @@ def parser() -> argparse.ArgumentParser:
     improve.add_argument('--prior', type=Path, action='append', default=[])
     improve.add_argument('--framework', type=Path, help='Operator reasoning guidelines (text)')
     improve.add_argument('--prompts', type=Path, help='Original role prompts as a JSON string map')
+    improve.add_argument('--include-content', action='store_true', help='Include bounded discovery conversation and role-output excerpts; may contain sensitive data')
     improve.add_argument('--llm', action='store_true', help='Opt in to one additional read-only Codex call')
     improve.add_argument('--model')
     improve.add_argument('--approve', action='append', default=[], help='Explicit hypothesis ID for candidate export')
@@ -252,7 +253,8 @@ async def run(args) -> int:
                 raise ValueError('Model, framework and prompts require explicit --llm.')
             path = resolve_experiment_path(args.path)
             result = discovery(read(path), interactions=read(args.interactions), decisions=read(args.decisions),
-                               observations=read(args.observations), prior=[read(p) for p in args.prior])
+                               observations=read(args.observations), prior=[read(p) for p in args.prior],
+                               include_content=args.include_content)
             if args.llm:
                 prompts = read(args.prompts)
                 if prompts is not None and (not isinstance(prompts, dict) or any(not isinstance(v, str) for v in prompts.values())):
@@ -263,7 +265,7 @@ async def run(args) -> int:
             return 0
         if not args.path:
             raise ValueError('Pass an improvement JSON file.')
-        if args.llm or args.model or args.framework or args.prompts or args.interactions or args.decisions or args.observations or args.prior:
+        if args.llm or args.model or args.framework or args.prompts or args.interactions or args.decisions or args.observations or args.prior or args.include_content:
             raise ValueError('Discovery options are only supported by improve discover.')
         data = read(args.path)
         if args.mode == 'export':
