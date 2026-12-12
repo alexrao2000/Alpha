@@ -206,6 +206,26 @@ class Workbench:
                 limit=data.get("limit", 500)))
             return self.store.put("runs", {**result, "plan_id": saved["id"], "snapshot_id": source["id"],
                                            "title": saved["plan"]["title"], "revision": saved["revision"]})
+        if route == "/api/cycle/demo":
+            # Deliberately constructed cases: useful for testing mechanics only.
+            def examples(split):
+                rows, labels = [], []
+                for i, corrections in enumerate((0, 0, 0, 1, 2, 3)):
+                    key = "meta-demo-" + split + "-" + str(i)
+                    rows.append({"id": key, "traceId": key, "name": "support",
+                                 "input": "Resolve support request", "output": {"answer": "Response"},
+                                 "metadata": {"correction_count": corrections}, "latency": 1.0})
+                    labels.append({"observation_id": key, "problem": corrections >= 2,
+                                   "reason": "Authored synthetic reference, not independently observed."})
+                return self.store.add_snapshot({"source": "synthetic-demo", "rows": rows},
+                                               "Meta demo " + split), labels
+            ds, dl = examples("discovery")
+            hs, hl = examples("holdout")
+            plan = self.store.add_plan({"title": "Meta demo: output presence", "checks": [
+                {"id": "output", "label": "Output present", "kind": "required", "field": "output"}]})
+            return {"plan_id": plan["id"], "discovery_snapshot_id": ds["id"],
+                    "holdout_snapshot_id": hs["id"], "discovery_labels": dl, "holdout_labels": hl,
+                    "fields": ["metadata.correction_count"]}
         if route == "/api/cycle/discover":
             saved = self.store.get("plans", data["plan_id"])
             discovery_source = self.store.get("snapshots", data["discovery_snapshot_id"])
