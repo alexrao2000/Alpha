@@ -27,7 +27,7 @@ def digest(value):
                                      allow_nan=False).encode()).hexdigest()
 
 
-def collect(report, *, interactions=None, decisions=None, observations=None):
+def collect(report, *, interactions=None, decisions=None, observations=None, include_content=False):
     """Only baseline discovery runs are eligible; holdout never enters discovery."""
     if not report.get("id") or not report.get("variants") or report["variants"][0]["id"] != "baseline":
         raise ValueError("Expected an Alpha experiment with a baseline.")
@@ -35,7 +35,8 @@ def collect(report, *, interactions=None, decisions=None, observations=None):
     allowed = {run_key(r): r for r in runs}
     evidence = []
     def add(kind, group, detail, refs, source):
-        record = dict(kind=kind, group=group, detail=detail, refs=refs, source=source)
+        record = dict(kind=kind, group=group, detail=detail, refs=refs, source=source,
+                      experiment_id=report['id'])
         record["id"] = digest(record)[:24]
         evidence.append(record)
 
@@ -67,13 +68,30 @@ def collect(report, *, interactions=None, decisions=None, observations=None):
             "usage_complete": not any(v["unknown"] for v in units.values()),
             "errors": sum(v["errors"] for v in units.values())}, sorted(units), source)
     if interactions is not None:
-        for row in _validated_interactions(report, interactions):
+        validated = _validated_interactions(report, interactions)
+        raw_rows = {run_key(row): row for row in interactions['interactions']}
+        for row in validated:
             if row["key"] not in allowed or row["source"] != "observed":
                 continue
             if row["follow_up_turns"] or row["abandoned"] or (row["satisfaction"] or 5) <= 2:
                 add("interaction", allowed[row["key"]].get("category", "unknown"),
                     {k: v for k, v in row.items() if k not in ("key", "source")},
                     [row["key"]], "observed")
+            if include_content:
+                messages = raw_rows[row["key"]]["messages"]
+                add("conversation_sample", allowed[row["key"]].get("category", "unknown"),
+                    {"messages": [{"role": m["role"], "content": m["content"][:1500],
+                                   "correction": m.get("correction")} for m in messages[:20]],
+                     "truncated": len(messages) > 20 or any(len(m["content"]) > 1500 for m in messages)},
+                    [row["key"]], "observed")
+    if include_content:
+        for run in runs:
+            steps = run.get("trace", [])
+            add("execution_sample", run.get("category", "unknown"),
+                {"passed": run.get("verdict", {}).get("passed"),
+                 "steps": [{"role": s.get("role"), "output_excerpt": json.dumps(s.get("output"), ensure_ascii=False)[:1500],
+                            "has_error": bool(s.get("error"))} for s in steps[:20]]},
+                [run_key(run)], source)
     if decisions is not None:
         if not isinstance(decisions, list):
             raise ValueError("Decisions must be a list.")
@@ -141,8 +159,10 @@ def heuristic_hypotheses(evidence):
     return result
 
 
-def discovery(report, *, interactions=None, decisions=None, observations=None, prior=None):
-    evidence = collect(report, interactions=interactions, decisions=decisions, observations=observations)
+def discovery(report, *, interactions=None, decisions=None, observations=None, prior=None,
+              include_content=False):
+    evidence = collect(report, interactions=interactions, decisions=decisions, observations=observations,
+                       include_content=include_content)
     identity = digest({"baseline": report["variants"][0], "fleet": report.get("fleet"),
                        "prompt_sha256": report.get("prompt_sha256")})
     by_id = {}
@@ -150,6 +170,8 @@ def discovery(report, *, interactions=None, decisions=None, observations=None, p
         if previous.get("identity") != identity:
             raise ValueError("Prior evidence must match this fleet, baseline and prompt identity.")
         for e in previous["evidence"]:
+            if e["kind"] in ("conversation_sample", "execution_sample") and not include_content:
+                continue
             by_id[e["id"]] = e
     for e in evidence:
         by_id[e["id"]] = e
@@ -173,9 +195,12 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["hypothe
 
 
 async def propose(result, backend, *, framework="", prompts=None):
-    # No hidden graders, raw trace contexts, or holdout data are sent. The user
+    # No hidden graders, raw trace contexts, or holdout data are sent. Optional\n    # excerpts and observations may contain sensitive content. The user
     # explicitly opts in to the model call, including supplied observation text.
-    sample = result["evidence"][-MAX_EVIDENCE:]
+    # Preserve room for structured signals when many optional samples exist.
+    structured = [e for e in result["evidence"] if e["kind"] not in ("conversation_sample", "execution_sample")]
+    samples = [e for e in result["evidence"] if e["kind"] in ("conversation_sample", "execution_sample")]
+    sample = structured[-(MAX_EVIDENCE // 2):] + samples[-(MAX_EVIDENCE // 2):] if samples else structured[-MAX_EVIDENCE:]
     allowed = {e["id"] for e in sample}
     prompt = (
         "Identify concrete agent improvements, including opportunities in successful runs. "
