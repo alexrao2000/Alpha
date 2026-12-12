@@ -263,8 +263,20 @@ class Workbench:
             result = optimize(saved["plan"], discovery, fields, max_false_alarm_increase=tolerance,
                               extra_checks=semantic["checks"] if semantic else ())
             if result["candidate"] is None:
-                return {"status": "no_candidate", "discovery": result, "semantic": semantic,
-                        "message": "No proposed check improved discovery detection within the guardrails."}
+                # Even an unsuccessful search exposes discovery examples; log
+                # those units, but do not reserve an unused holdout.
+                record = self.store.reserve_cycle({
+                    "title": saved["plan"]["title"], "status": "no_candidate",
+                    "baseline_plan_id": saved["id"], "baseline": saved["plan"],
+                    "discovery_snapshot_id": discovery_source["id"],
+                    "discovery_snapshot_sha256": discovery_source["sha256"],
+                    "discovery_labels": data["discovery_labels"],
+                    "discovery_groups": sorted(groups(discovery)), "holdout_groups": [],
+                    "fields": fields, "discovery": result, "candidate": None,
+                    "policy": {"tolerance": tolerance, "min_units": min_units, "confidence": confidence},
+                    "semantic": semantic, "reference_attested": True,
+                    "message": "No proposed check improved discovery detection within the guardrails."})
+                return public_cycle(record)
             record = self.store.reserve_cycle({
                 "title": saved["plan"]["title"], "status": "frozen",
                 "baseline_plan_id": saved["id"], "baseline": saved["plan"],
