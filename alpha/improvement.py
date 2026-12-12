@@ -20,6 +20,7 @@ QUESTIONS = [
 ]
 MAX_EVIDENCE = 100
 MAX_HYPOTHESES = 12
+MAX_PROMPT_BYTES = 100_000
 
 
 def digest(value):
@@ -69,7 +70,7 @@ def collect(report, *, interactions=None, decisions=None, observations=None, inc
             "errors": sum(v["errors"] for v in units.values())}, sorted(units), source)
     if interactions is not None:
         validated = _validated_interactions(report, interactions)
-        raw_rows = {run_key(row): row for row in interactions['interactions']}
+        raw_rows = {run_key(row): row for row in interactions.get('interactions', [])}
         for row in validated:
             if row["key"] not in allowed or row["source"] != "observed":
                 continue
@@ -201,6 +202,15 @@ async def propose(result, backend, *, framework="", prompts=None):
     structured = [e for e in result["evidence"] if e["kind"] not in ("conversation_sample", "execution_sample")]
     samples = [e for e in result["evidence"] if e["kind"] in ("conversation_sample", "execution_sample")]
     sample = structured[-(MAX_EVIDENCE // 2):] + samples[-(MAX_EVIDENCE // 2):] if samples else structured[-MAX_EVIDENCE:]
+    # Bound the full evidence payload; never silently cut individual JSON objects.
+    bounded = []
+    remaining = MAX_PROMPT_BYTES
+    for entry in reversed(sample):
+        size = len(json.dumps(entry, ensure_ascii=False).encode("utf-8"))
+        if size <= remaining:
+            bounded.append(entry)
+            remaining -= size
+    sample = list(reversed(bounded))
     allowed = {e["id"] for e in sample}
     prompt = (
         "Identify concrete agent improvements, including opportunities in successful runs. "
@@ -236,6 +246,8 @@ async def propose(result, backend, *, framework="", prompts=None):
         new.append(_hypothesis(row["title"], sorted(set(ids)), row["change"], row["benefit"],
                                row["risk"], row["validation"], recipe))
     return {**result, "hypotheses": result["hypotheses"] + new,
+            "model_evidence_ids": [e["id"] for e in sample],
+            "model_evidence_omitted": len(result["evidence"]) - len(sample),
             "model_calls": response["model_calls"], "usage": response.get("usage"),
             "model": getattr(backend, "model", None)}
 
