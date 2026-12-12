@@ -252,7 +252,11 @@ class Workbench:
                     not number(confidence) or not 0 < confidence < 1 or
                     type(min_units) is not int or min_units < 2):
                 raise ValueError("Invalid predeclared validation policy.")
-            if data.get("reference_attested") is not True:
+            scripted = any(s["snapshot"]["source"].lower().startswith(("synthetic", "fixture", "scripted"))
+                           for s in (discovery_source, holdout_source))
+            # Demo labels are intentionally authored rather than independent.
+            # Do not ask the operator to falsely attest to independent evidence.
+            if not scripted and data.get("reference_attested") is not True:
                 raise ValueError("Confirm reference judgments were supplied independently of evaluator verdicts.")
             semantic = None
             if data.get("llm") is True:
@@ -274,8 +278,8 @@ class Workbench:
                     "discovery_groups": sorted(groups(discovery)), "holdout_groups": [],
                     "fields": fields, "discovery": result, "candidate": None,
                     "policy": {"tolerance": tolerance, "min_units": min_units, "confidence": confidence},
-                    "semantic": semantic, "reference_attested": True,
-                    "message": "No proposed check improved discovery detection within the guardrails."})
+                    "semantic": semantic, "reference_attested": data.get("reference_attested") is True,
+                    "scripted": scripted, "message": "No proposed check improved discovery detection within the guardrails."})
                 return public_cycle(record)
             record = self.store.reserve_cycle({
                 "title": saved["plan"]["title"], "status": "frozen",
@@ -290,9 +294,8 @@ class Workbench:
                 "fields": fields, "discovery": result,
                 "candidate": result["candidate"], "candidate_sha256": result["candidate_sha256"],
                 "policy": {"tolerance": tolerance, "min_units": min_units, "confidence": confidence},
-                "semantic": semantic, "reference_attested": True,
-                "scripted": any(s["snapshot"]["source"] == "synthetic-demo" for s in
-                                (discovery_source, holdout_source))})
+                "semantic": semantic, "reference_attested": data.get("reference_attested") is True,
+                "scripted": scripted})
             return public_cycle(record)
         if route == "/api/cycle/validate":
             cycle = self.store.get("cycles", data["cycle_id"])
