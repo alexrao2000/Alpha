@@ -29,6 +29,16 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog='alpha', description='Measure the value of each agent step.')
     commands = result.add_subparsers(dest='command')
     commands.add_parser('help')
+    ui = commands.add_parser('ui', help='Open the local evaluation workbench in your browser')
+    ui.add_argument('--port', type=int, default=8765)
+    ui.add_argument('--db', type=Path, help='Local database; defaults to a separate workspace for each Langfuse project')
+    ui.add_argument('--no-auto-discover', action='store_true', help='Do not import or construct evaluations at startup')
+    ui.add_argument('--metadata-only', action='store_true', help='Do not capture input/output/metadata in automatic discovery')
+    ui.add_argument('--startup-ai', action='store_true', help='Allow one optional semantic drafting call with sampled project content')
+    ui.add_argument('--startup-days', type=int, default=30)
+    ui.add_argument('--startup-limit', type=int, default=100)
+    ui.add_argument('--model', help='Pin the Codex model used for optional drafting and judging')
+    ui.add_argument('--no-browser', action='store_true')
     commands.add_parser('adapters', help='List bundled fleets and the user adapter entry point')
     commands.add_parser('rubrics', help='List bundled and operator-defined grading rubric names')
     orch = commands.add_parser('orch', help='Run live agent tasks with durable worker scheduling (or demo)')
@@ -433,6 +443,22 @@ def main(argv=None) -> int:
     args = arguments.parse_args(argv)
     if args.command in (None, 'help'):
         arguments.print_help()
+        return 0
+    if args.command == 'ui':
+        from .workbench import serve
+        from .bootstrap import default_database
+        import os
+        try:
+            if not 1 <= args.startup_days <= 90 or not 1 <= args.startup_limit <= 500:
+                raise ValueError('Startup lookback must be 1–90 days and row limit 1–500.')
+            serve(args.db or default_database(), port=args.port, model=args.model,
+                  open_browser=not args.no_browser, auto_discover=not args.no_auto_discover,
+                  include_content=not args.metadata_only,
+                  startup_ai=args.startup_ai or os.getenv('ALPHA_STARTUP_AI') == '1',
+                  startup_days=args.startup_days, startup_limit=args.startup_limit)
+        except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
         return 0
     if args.command == 'adapters':
         print('support (scripted or live), crewai-game-builder, swarm-handoff, crewai-self-review\nUser fleets: experiment --adapter path/to/adapter.json')

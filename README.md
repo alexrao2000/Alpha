@@ -4,6 +4,12 @@ Alpha is a local prototype for measuring the value of individual steps in an age
 
 The first fleet handles simulated customer support. Its five roles are **planner → researcher → policy → resolver → reviewer**. Each role has its own prompt and output contract. Research chooses an order to look up; the host executes that tool. The final proposed action changes a fresh local order database. An independent grader checks the resulting state.
 
+## Evaluation workbench
+
+Install Alpha once and run `alpha ui` from an application directory that already uses Langfuse. Alpha detects existing exported keys or literal project `.env`/`.env.local` settings, imports a bounded sample automatically, and constructs ready-to-run methodologies scoped to the project's observed operations. No goal, schema, or manual import is required. Run all automated checks with one click, or edit the generated methodologies. Captured content stays local by default; `--metadata-only` avoids importing it, `--no-auto-discover` disables startup import, and `--startup-ai` explicitly enables an optional semantic drafting call. Use the AI drafting action or create your own tests, save revisions, execute them and compare results without an assistant. Snapshots and runs are stored in local SQLite. See [the workbench guide](docs/workbench.md) for setup, data boundaries and the distinction between retrospective scoring and fresh application execution.
+
+The **Improve tests** workspace evaluates your evaluator against independently labeled observations. It searches for missed-problem criteria on discovery examples, freezes the best candidate, and compares it on fresh holdout task units. Validated candidates can become a new methodology revision. Load the labeled synthetic demo to explore the loop without credentials. See [the meta-evaluation guide](docs/workbench.md#improve-the-testing-methodology-itself).
+
 ## Proactive improvement and decision confidence
 
 ```sh

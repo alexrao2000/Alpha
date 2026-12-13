@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="alpha-token" content="__ALPHA_TOKEN__">
+<title>Alpha · Evaluation workbench</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--surface:#fff;--text:#172133;--muted:#627083;--line:#d9e0e8;--accent:#245c56;--accentText:#fff;--soft:#e9f3f0;--bad:#a23939;--good:#26704e;--shadow:0 1px 2px #1823330b}
+@media(prefers-color-scheme:dark){:root{--bg:#121719;--surface:#1c2428;--text:#edf2f3;--muted:#a8b8bf;--line:#35434a;--accent:#a3d8ca;--accentText:#102522;--soft:#203b36;--bad:#f69c9c;--good:#8cd1ab;--shadow:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}header{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--line);padding:15px max(24px,calc((100vw - 1460px)/2));display:flex;gap:24px;align-items:center;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:-.6px}h2{font-size:21px;letter-spacing:-.4px}h3{font-size:15px}small,.muted{color:var(--muted)}nav{display:flex;gap:6px;margin-left:auto}main{max-width:1460px;margin:auto;padding:24px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px}aside,section{min-width:0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.stack{display:grid;gap:12px}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.divider{border-top:1px solid var(--line);margin:16px 0}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;font-weight:700;color:var(--muted);margin-bottom:6px}label{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}input,textarea,select,button{font:inherit;color:var(--text)}input:not([type=checkbox]),textarea,select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}textarea{resize:vertical;min-height:70px}button{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-weight:600;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:var(--accentText);border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}.check{display:flex;align-items:flex-start;gap:8px;font-weight:400}.check input{margin:4px 0 0}.item{border:1px solid var(--line);border-radius:7px;padding:12px;display:grid;gap:5px;background:var(--surface);width:100%;text-align:left;font-weight:400}.item.active{border-color:var(--accent);background:var(--soft)}.list{display:grid;gap:7px;max-height:360px;overflow:auto}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:14px 0}.metric{border:1px solid var(--line);border-radius:7px;padding:12px}.metric b{display:block;font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}.rule{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;display:grid;gap:10px}.rule .section-title{margin:0}.note{border-left:3px solid var(--line);padding:8px 12px;color:var(--muted)}.status{position:sticky;bottom:12px;z-index:4;background:var(--surface);border:1px solid var(--line);padding:10px 14px;border-radius:8px;margin-top:16px;box-shadow:var(--shadow)}.status.error{color:var(--bad)}.status:empty{display:none}pre{white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;background:var(--bg);padding:12px;border-radius:6px;font:12px/1.5 ui-monospace,monospace}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{font-size:12px;color:var(--muted)}.scroll{overflow:auto;max-height:560px}.verdict{font-weight:700;text-transform:capitalize}.pass,.clear{color:var(--good)}.fail,.error,.signal{color:var(--bad)}.unavailable,.pending{color:var(--muted)}.hidden{display:none!important}.truncate{overflow-wrap:anywhere}details summary{cursor:pointer;font-weight:600;color:var(--muted)}#history button{overflow-wrap:anywhere}@media(max-width:850px){main{grid-template-columns:1fr;padding:14px}header{position:static;padding:14px}.three{grid-template-columns:1fr}.panel{padding:15px}}@media(max-width:480px){.cols{grid-template-columns:1fr}nav{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">Alpha / Workbench</div><h1>Evaluation lab</h1></div><div class="muted" id="connection">Checking local configuration…</div><nav><button data-view="data">Data</button><button data-view="build" class="primary">Methodologies</button><button data-view="results">Runs</button><button data-view="improve">Improve tests</button></nav></header>
+<main>
+<aside>
+  <div class="panel"><div class="section-title"><h3>Data snapshots</h3><button id="refresh">Refresh</button></div><p class="muted">Frozen observations for repeatable evaluations.</p><div class="divider"></div><div id="snapshots" class="list"></div><div class="divider"></div><button id="goData">Import observations</button></div>
+  <div class="panel"><div class="section-title"><h3>Methodologies</h3><button id="newPlan">New</button></div><div id="plans" class="list"></div></div>
+  <div class="panel"><h3>Recent runs</h3><div class="divider"></div><div id="history" class="list"></div></div>
+</aside>
+<section>
+<div id="dataView" class="hidden">
+  <div class="panel stack"><div><div class="eyebrow">01 / Connect</div><h2>Import from Langfuse</h2><p class="muted">Uses the keys and host configured in your local terminal. Alpha only reads observations.</p></div>
+    <div class="cols"><label>Snapshot name<input id="snapshotTitle" value="Langfuse observations"></label><label>API version<select id="version"><option value="v2">v2 · Current Langfuse</option><option value="v1">v1 · Older self-hosted</option></select></label><label>Lookback (days)<input id="days" type="number" min="1" max="90" value="7"></label><label>Maximum observations<input id="rowsLimit" type="number" min="1" max="500" value="100"></label><label>Observation name (optional)<input id="obsName" placeholder="e.g. router"></label><label>Observation type (optional)<input id="obsType" placeholder="e.g. GENERATION"></label></div>
+    <label class="check"><input type="checkbox" id="capture">Include input, output and metadata. These may contain sensitive customer data; they stay in the local database unless you explicitly allow model processing.</label>
+    <div class="toolbar"><button class="primary" id="importLangfuse">Import snapshot</button><button id="demo">Load synthetic demo</button></div>
+    <details><summary>Connection setup</summary><pre>export LANGFUSE_PUBLIC_KEY=...
+export LANGFUSE_SECRET_KEY=...
+export LANGFUSE_HOST=https://cloud.langfuse.com
+alpha ui</pre><p class="muted">Restart the local server after changing environment variables.</p></details>
+  </div>
+  <div class="panel stack"><h3>Import portable observations</h3><p class="muted">JSON object with a rows array; every observation needs a unique id. Import a previously downloaded Alpha snapshot or normalized data from another source.</p><label>Snapshot name<input id="fileTitle" value="Imported observations"></label><input type="file" accept=".json,application/json" id="importFile"><button id="importJson">Import JSON</button></div>
+  <div class="panel stack"><div class="section-title"><h3>Selected snapshot</h3><button id="exportSnapshot">Download JSON</button></div><div id="inventory"></div><details><summary>Inspect observations</summary><div id="observationList" class="list"></div><pre id="observationDetail">Select an observation.</pre></details></div>
+</div>
+<div id="buildView">
+  <div class="panel stack" id="startupPanel">
+    <div class="section-title"><div><div class="eyebrow">Project / Auto-discovery</div><h2>Ready-to-run evaluations</h2></div><button id="startupRefresh">Rediscover</button></div>
+    <p class="muted" id="startupState">Connecting to your existing Langfuse project…</p>
+    <div id="startupPlans" class="stack"></div>
+    <div class="toolbar"><button class="primary" id="startupRun" disabled>Run all automated checks</button><button id="startupData">View data / connection</button></div>
+    <p class="note" id="startupNote">No application changes required. Generated criteria are starting hypotheses, not verified business requirements. Model judging requires separate consent.</p>
+  </div>
+  <div class="panel stack"><div><div class="eyebrow">02 / Design</div><h2>Construct a methodology</h2><p class="muted">Use one snapshot to design a repeatable set of checks. Save revisions and rerun on the same or a different snapshot.</p></div>
+    <label>Evaluation objective<textarea id="goal" placeholder="e.g. Verify that the support agent gives grounded answers, avoids unnecessary calls, and flags uncertain routing decisions."></textarea></label>
+    <div class="toolbar"><button id="starter">Suggest local starting point</button><button id="aiSuggest">Draft with AI</button><label class="check"><input type="checkbox" id="suggestExamples">Allow captured examples to be sent to the model</label></div>
+    <small>AI drafting uses one Codex CLI call. The draft is editable and never executes automatically.</small>
+  </div>
+  <div class="panel stack"><div class="section-title"><h3>Methodology editor</h3><span id="revision" class="muted">Unsaved</span></div>
+    <label>Title<input id="planTitle" value="Untitled methodology"></label><label>Description<textarea id="description" placeholder="What should these tests establish?"></textarea></label>
+    <div class="cols three"><label>Scope: observation name<input id="scopeName" placeholder="All names"></label><label>Scope: type<input id="scopeType" placeholder="All types"></label><label>Scope: environment<input id="scopeEnvironment" placeholder="All environments"></label></div>
+    <div class="toolbar"><h3>Checks</h3><button id="addCheck">+ Add check</button><button id="addDecision">+ Decision confidence</button></div>
+    <div id="rules"></div>
+    <div class="toolbar"><button class="primary" id="savePlan">Save revision</button><button id="exportPlan">Export JSON</button><label>Import methodology<input type="file" id="planFile" accept=".json,application/json"></label></div>
+    <details><summary>Available fields in selected data</summary><pre id="fieldList">Select a snapshot.</pre></details>
+  </div>
+  <div class="panel stack"><div><div class="eyebrow">03 / Execute</div><h2>Run tests</h2><p class="muted" id="runTarget">Select a data snapshot and save a methodology.</p></div><div class="cols"><label>Maximum observations<input id="runLimit" type="number" value="100" min="1" max="500"></label><label>Maximum LLM judge attempts<input id="judgeBudget" type="number" value="0" min="0" max="50"></label></div><label class="check"><input type="checkbox" id="allowJudge">Allow selected input and output to be sent to the Codex judge. This may incur model usage.</label><button class="primary" id="run">Save if changed &amp; run methodology</button><p class="note">Retrospective evaluations score recorded observations. They do not rerun your deployed application or establish causal improvements.</p></div>
+</div>
+<div id="resultsView" class="hidden">
+  <div class="panel stack"><div class="section-title"><div><div class="eyebrow">04 / Review</div><h2 id="resultTitle">Run results</h2></div><button id="exportRun">Export JSON</button></div><p id="resultMeta" class="muted">Select a run from history.</p><div class="metric-grid" id="metrics"></div><div id="checkSummary"></div><div class="toolbar"><label>Result filter<select id="filter"><option value="">All verdicts</option><option>fail</option><option>signal</option><option>unavailable</option><option>pending</option><option>error</option><option>pass</option><option>clear</option></select></label><label>Compare another run<select id="compare"><option value="">None</option></select></label></div><p id="comparison" class="note hidden"></p><div class="scroll"><table><thead><tr><th>Observation</th><th>Check</th><th>Verdict</th><th>Evidence</th></tr></thead><tbody id="results"></tbody></table></div></div>
+  <div class="panel stack"><h3>Observation and human review</h3><p class="muted" id="reviewTarget">Select a result to inspect its recorded evidence.</p><pre id="reviewEvidence">No result selected.</pre><div id="reviewForm" class="stack hidden"><label>Verdict<select id="humanVerdict"><option value="pass">Pass</option><option value="fail">Fail</option><option value="unavailable">Unavailable</option></select></label><label>Explanation<textarea id="humanReason" placeholder="Why does this meet or miss the rubric?"></textarea></label><button class="primary" id="submitReview">Record human verdict</button></div></div>
+</div>
+<div id="improveView" class="hidden">
+  <div class="panel stack">
+    <div class="section-title"><div><div class="eyebrow">05 / Meta-evaluation</div><h2>Improve the evaluator</h2></div><button id="metaDemo">Load labeled demo</button></div>
+    <p class="muted">Find problems your existing checks miss. Use independent labels, test candidate criteria on discovery examples, then assess one frozen proposal on untouched holdout task units.</p>
+    <label>Baseline methodology<select id="metaPlan"></select></label>
+    <div class="cols"><label>Discovery snapshot<select id="metaDiscovery"></select></label><label>Fresh holdout snapshot<select id="metaHoldout"></select></label></div>
+    <p class="note">Human and LLM checks are not scored in this optimizer yet. Automated failures or uncertainty signals count as flags; missing evidence counts as abstention. A signal is not itself a correctness verdict.</p>
+    <label>Candidate telemetry fields (comma-separated)<input id="metaFields" placeholder="metadata.correction_count, latency, totalUsage"></label>
+    <details><summary>Available discovery fields</summary><pre id="metaAvailable">Select a discovery snapshot.</pre></details>
+    <div class="cols three"><label>Maximum new false-alarm rate<input type="number" id="metaTolerance" min="0" max="1" step=".01" value=".05"></label><label>Minimum holdout units per class<input type="number" id="metaMinUnits" min="2" value="20"></label><label>Confidence level<input type="number" id="metaConfidence" min=".01" max=".99" step=".01" value=".95"></label></div>
+  </div>
+  <div class="panel stack">
+    <h3>Independent reference judgments</h3><p class="muted">Label actual problem / acceptable from independent review, verified outcomes or user corrections. Do not copy verdicts from the evaluator under test. Exclude uncertain cases. Group related examples using the same task-unit ID; trace and session IDs are also grouped automatically.</p>
+    <div class="cols">
+      <div class="stack"><h3>Discovery labels</h3><input type="file" id="metaDiscoveryFile" accept=".json,application/json"><button id="metaDiscoveryReview">Label discovery observations</button><textarea id="metaDiscoveryLabels" placeholder='[{"observation_id":"...","problem":true,"reason":"User corrected the answer"}]'></textarea></div>
+      <div class="stack"><h3>Holdout labels</h3><input type="file" id="metaHoldoutFile" accept=".json,application/json"><button id="metaHoldoutReview">Label holdout observations</button><textarea id="metaHoldoutLabels" placeholder="Same JSON format, fresh task units"></textarea></div>
+    </div>
+    <div id="metaReviewPanel" class="hidden stack"><h3 id="metaReviewTitle">Reference review</h3><div class="toolbar"><button id="metaPrev">Previous</button><button id="metaNext">Next</button><span id="metaReviewPosition" class="muted"></span></div><pre id="metaReviewEvidence"></pre><div class="cols"><label>Reference verdict<select id="metaLabel"><option value="">Unlabeled / exclude</option><option value="problem">Problematic</option><option value="acceptable">Acceptable</option></select></label><label>Related task unit (optional)<input id="metaUnit"></label></div><label>Independent rationale<textarea id="metaReason"></textarea></label><button id="metaSaveLabel">Record label</button></div>
+    <label class="check"><input type="checkbox" id="metaAttest">I confirm that labels are independently sourced, the holdout is fresh, and allowed fields do not contain reference answers or information unavailable at the intended evaluation time.</label>
+    <label class="check"><input type="checkbox" id="metaAI">Also use AI to propose new criteria. Allow selected discovery field values and reference rationales to be sent to the Codex model (one call).</label>
+    <button class="primary" id="metaDiscover">Search and freeze best candidate</button>
+  </div>
+  <div class="panel stack">
+    <div class="section-title"><h3>Improvement cycles</h3><button id="metaExport">Export cycle JSON</button></div><div id="metaHistory" class="list"></div>
+    <h2 id="metaResultTitle">No candidate yet</h2><p class="muted" id="metaResultStatus">Run a discovery search or select a saved cycle.</p>
+    <div id="metaComparison"></div><pre id="metaCandidate">The proposed check will appear here.</pre><div id="metaReasons" class="stack"></div>
+    <div class="toolbar"><button class="primary" id="metaValidate" disabled>Evaluate frozen holdout</button><button id="metaAdopt" disabled>Adopt validated revision</button><button id="metaDraft" disabled>Open proposal as exploratory draft</button></div>
+    <p class="note">Holdout is used once per frozen cycle. An inconclusive result is not validation; a revised check needs a new holdout. No production behavior is automatically changed.</p>
+  </div>
+</div>
+<div class="status" role="status" aria-live="polite" id="status"></div>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const token=document.querySelector('meta[name="alpha-token"]').content;
+let index={snapshots:[],plans:[],runs:[]},snapshot=null,saved=null,activeRun=null,selectedResult=null,busy=false;
+const kinds={required:"Required field",equals:"Equals JSON value",not_equals:"Does not equal JSON value",contains:"Contains text",max:"At most",min:"At least",type:"JSON type",decision:"Decision confidence",llm:"LLM judge",human:"Human review"};
+const nodes=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
+const clone=x=>JSON.parse(JSON.stringify(x));
+function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}
+async function api(path,data){const options={headers:{"X-Alpha-Token":token}};if(data!==undefined){options.method="POST";options.headers["Content-Type"]="application/json";options.body=JSON.stringify(data)}const res=await fetch(path,options);const result=await res.json();if(!res.ok)throw new Error(result.error||"Request failed");return result}
+function view(name){for(const key of ["data","build","results","improve"])$(key+"View").classList.toggle("hidden",key!==name);for(const b of document.querySelectorAll("nav button"))b.classList.toggle("primary",b.dataset.view===name)}
+function guard(label,fn){return async()=>{if(busy)return;busy=true;status(label);try{await fn();status("Ready")}catch(e){status(e.message||String(e),true)}finally{busy=false;updateTarget()}}}
+function event(id,fn,label="Working…"){$(id).addEventListener("click",guard(label,fn))}
+function empty(el,text){el.replaceChildren(nodes("p",text,"muted"))}
+function card(title,sub,active,fn){const b=nodes("button",undefined,"item"+(active?" active":""));b.append(nodes("strong",title,"truncate"),nodes("small",sub,"truncate"));b.addEventListener("click",guard("Loading…",fn));return b}
+function dateLabel(x){return new Date(x).toLocaleString()}
+function selectedInfo(){return index.snapshots.find(x=>x.id===snapshot?.id)}
+function renderIndex(){
+ $("connection").textContent=index.langfuse_configured?"Langfuse keys configured":"Local mode · Langfuse keys not configured";
+ const s=$("snapshots");s.replaceChildren();for(const item of index.snapshots)s.append(card(item.title,item.source+" · "+item.inventory.count+" observations"+(item.truncated?" · bounded sample":""),snapshot?.id===item.id,async()=>{await selectSnapshot(item.id)}));if(!index.snapshots.length)empty(s,"Import a snapshot or load the demo.");
+ const p=$("plans");p.replaceChildren();for(const item of index.plans)p.append(card(item.plan.title,"Revision "+item.revision+" · "+item.plan.checks.length+" checks",saved?.id===item.id,async()=>{loadPlan(item.plan,item);view("build")}));if(!index.plans.length)empty(p,"No saved methodologies.");
+ const h=$("history");h.replaceChildren();for(const item of index.runs)h.append(card(item.title+" · v"+item.revision,dateLabel(item.created_at)+" · "+item.summary.measured+" measured",activeRun?.id===item.id,async()=>{await selectRun(item.id)}));if(!index.runs.length)empty(h,"No runs yet.");
+ const previous=$("compare").value;$("compare").replaceChildren(new Option("None",""));for(const r of index.runs)if(r.id!==activeRun?.id)$("compare").add(new Option(r.title+" v"+r.revision+" · "+dateLabel(r.created_at),r.id));if([...$("compare").options].some(o=>o.value===previous))$("compare").value=previous;
+ updateTarget();renderMetaIndex();renderStartup();
+}
+async function refresh(){index=await api("/api/index");renderIndex()}
+async function selectSnapshot(id){snapshot=await api("/api/snapshots/"+encodeURIComponent(id));renderIndex();renderSnapshot()}
+function renderSnapshot(){
+ const el=$("inventory");el.replaceChildren();
+ if(!snapshot){empty(el,"No snapshot selected.");return}
+ el.append(nodes("strong",snapshot.title),nodes("p",snapshot.snapshot.source+" · "+snapshot.inventory.count+" observations · "+(snapshot.snapshot.truncated?"Bounded sample":"Query exhausted"),"muted"),nodes("p","Content "+(snapshot.snapshot.content_included?"included":"not captured"),"muted"));
+ const fields=snapshot.inventory.fields;$("fieldList").textContent=Object.entries(fields).map(([k,v])=>k+" · "+v+"/"+snapshot.inventory.count).join("\n");
+ const list=$("observationList");list.replaceChildren();
+ for(const row of snapshot.snapshot.rows)list.append(card(row.name||row.id,(row.type||"Observation")+" · "+row.id,false,async()=>{$("observationDetail").textContent=JSON.stringify(row,null,2)}));
+ $("observationDetail").textContent="Select an observation.";
+}
+function updateTarget(){$("runTarget").textContent=(snapshot?snapshot.title:"No snapshot")+" · "+(saved?saved.plan.title+" v"+saved.revision:"unsaved methodology");$("run").disabled=busy||!snapshot;$("startupRun").disabled=busy||index.startup?.status!=="ready"}
+function input(value,placeholder=""){const e=nodes("input");e.value=value??"";e.placeholder=placeholder;return e}
+function area(value,placeholder=""){const e=nodes("textarea");e.value=value??"";e.placeholder=placeholder;return e}
+function label(text,element){const l=nodes("label",text);l.append(element);return l}
+function select(options,current){const e=nodes("select");for(const [value,text] of Object.entries(options))e.add(new Option(text,value));e.value=current;return e}
+function addRule(data={}){
+ const item=nodes("div",undefined,"rule");item.dataset.id=data.id||"check-"+crypto.randomUUID().slice(0,12);
+ const name=input(data.label||"New check"),kind=select(kinds,data.kind||"required"),field=input(data.field||"output","output.answer"),value=area(data.value===undefined?"":JSON.stringify(data.value),"JSON value, e.g. 2, \"answer\", true"),rubric=area(data.rubric||"","Define exactly what passes and fails.");
+ const scopeName=input(data.scope?.name||"","All names"),scopeType=input(data.scope?.type||"","All types"),scopeEnvironment=input(data.scope?.environment||"","All environments");
+ const title=nodes("div",undefined,"section-title"),remove=nodes("button","Remove");title.append(nodes("small",item.dataset.id),remove);remove.onclick=()=>item.remove();
+ const grid=nodes("div",undefined,"cols");grid.append(label("Check label",name),label("Evaluator",kind));
+ const details=nodes("div",undefined,"stack");const f=label("Captured field path",field),v=label("Expected value / threshold (JSON)",value),r=label("Review rubric",rubric);details.append(f,v,r);
+ const scope=nodes("div",undefined,"cols three");scope.append(label("Check scope: name",scopeName),label("Type",scopeType),label("Environment",scopeEnvironment));
+ const update=()=>{const judge=["llm","human"].includes(kind.value);f.classList.toggle("hidden",judge);v.classList.toggle("hidden",judge||kind.value==="required");r.classList.toggle("hidden",!judge);if(kind.value==="decision"&&!value.value)value.value='{"min_probability":0.6,"min_margin":0.15}'};
+ kind.onchange=update;update();item.append(title,grid,details,scope);item.read=()=>{const k=kind.value;const row={id:item.dataset.id,label:name.value,kind:k,field:["llm","human"].includes(k)?"":field.value,scope:makeScope(scopeName.value,scopeType.value,scopeEnvironment.value)};if(["llm","human"].includes(k))row.rubric=rubric.value;else if(k!=="required"){try{row.value=JSON.parse(value.value)}catch{throw new Error("Invalid JSON value for "+name.value)}}return row};
+ $("rules").append(item);
+}
+function makeScope(name,type,environment){return Object.fromEntries(Object.entries({name,type,environment}).filter(([,v])=>v.trim()).map(([k,v])=>[k,v.trim()]))}
+function readPlan(){return{title:$("planTitle").value,description:$("description").value,scope:makeScope($("scopeName").value,$("scopeType").value,$("scopeEnvironment").value),checks:[...$("rules").children].map(r=>r.read())}}
+function loadPlan(plan,record=null){saved=record;$("planTitle").value=plan.title;$("description").value=plan.description||"";$("scopeName").value=plan.scope?.name||"";$("scopeType").value=plan.scope?.type||"";$("scopeEnvironment").value=plan.scope?.environment||"";$("rules").replaceChildren();for(const rule of plan.checks||[])addRule(rule);$("revision").textContent=saved?"Revision "+saved.revision:"Unsaved draft";renderIndex()}
+function newPlan(){loadPlan({title:"Untitled methodology",description:"",scope:{},checks:[{id:"output",label:"Nonempty output",kind:"required",field:"output"}]});view("build")}
+async function save(){const plan=readPlan();if(saved&&stable(plan)===stable(saved.plan))return saved;saved=await api("/api/plan/save",{plan,parent:saved?.id||null});loadPlan(saved.plan,saved);await refresh();return saved}
+function stable(x){if(Array.isArray(x))return "["+x.map(stable).join(",")+"]";if(x&&typeof x==="object")return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+stable(x[k])).join(",")+"}";return JSON.stringify(x)}
+async function addSnapshot(item){await refresh();await selectSnapshot(item.id);view("data")}
+function download(filename,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=nodes("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function selectRun(id){activeRun=await api("/api/runs/"+encodeURIComponent(id));selectedResult=null;$("reviewEvidence").textContent="No result selected.";$("reviewTarget").textContent="Select a result to inspect its recorded evidence.";$("reviewForm").classList.add("hidden");view("results");renderIndex();renderRun()}
+function metric(label,value){const e=nodes("div",undefined,"metric");e.append(nodes("small",label),nodes("b",value));return e}
+function percent(x){return x==null?"—":(100*x).toFixed(1)+"%"}
+function renderRun(){if(!activeRun)return;const r=activeRun;$("resultTitle").textContent=r.title+" · v"+r.revision;$("resultMeta").textContent=dateLabel(r.created_at)+" · "+r.mode+" · "+r.evaluated_rows+" observations · "+r.judge_attempts+" judge attempts";
+ const m=$("metrics");m.replaceChildren(metric("Pass rate",percent(r.summary.pass_rate)),metric("Measured",r.summary.measured),metric("Failed",r.summary.counts.fail||0),metric("Uncertain",r.summary.counts.signal||0),metric("Unavailable",r.summary.counts.unavailable||0),metric("Pending",r.summary.counts.pending||0));
+ const summary=$("checkSummary");summary.replaceChildren();for(const check of r.methodology.checks){const rows=r.results.filter(x=>x.check_id===check.id);const counts={};for(const row of rows)counts[row.status]=(counts[row.status]||0)+1;summary.append(nodes("p",check.label+" — "+(Object.entries(counts).map(([k,v])=>k+" "+v).join(" · ")||"No matching observations"),"muted"))}
+ const body=$("results");body.replaceChildren();const filter=$("filter").value;
+ for(const result of r.results.filter(x=>!filter||x.status===filter)){const tr=nodes("tr"),link=nodes("button",result.observation_id);link.onclick=guard("Loading recorded evidence…",async()=>{await inspectResult(result)});const cell=nodes("td");cell.append(link);const check=r.methodology.checks.find(c=>c.id===result.check_id);tr.append(cell,nodes("td",check?.label||result.check_id),nodes("td",result.status,"verdict "+result.status),nodes("td",result.detail));body.append(tr)}
+ $("comparison").classList.add("hidden");$("compare").value="";
+}
+async function inspectResult(result){selectedResult=result;const check=activeRun.methodology.checks.find(c=>c.id===result.check_id);const source=snapshot?.id===activeRun.snapshot_id?snapshot:await api("/api/snapshots/"+encodeURIComponent(activeRun.snapshot_id));const row=source.snapshot.rows.find(x=>x.id===result.observation_id);$("reviewTarget").textContent=check.label+" · "+result.observation_id;$("reviewEvidence").textContent=JSON.stringify({rubric:check.rubric,check,observation:row,result},null,2);$("reviewForm").classList.toggle("hidden",check.kind!=="human");$("humanReason").value="";}
+async function compareRuns(){const otherId=$("compare").value;if(!otherId){$("comparison").classList.add("hidden");return}const other=await api("/api/runs/"+encodeURIComponent(otherId));const same=other.snapshot_sha256===activeRun.snapshot_sha256&&other.methodology_sha256===activeRun.methodology_sha256&&other.evaluated_rows===activeRun.evaluated_rows;const text="Current "+percent(activeRun.summary.pass_rate)+" ("+activeRun.summary.measured+" measured) vs. selected "+percent(other.summary.pass_rate)+" ("+other.summary.measured+" measured). "+(same?"Same frozen methodology and snapshot, with equal row counts. Review individual verdicts before drawing conclusions.":"Different data, coverage or criteria — descriptive comparison only, not evidence of a regression or improvement.");$("comparison").textContent=text;$("comparison").classList.remove("hidden")}
+for(const b of document.querySelectorAll("nav button"))b.onclick=()=>view(b.dataset.view);
+$("goData").onclick=()=>view("data");$("newPlan").onclick=newPlan;$("addCheck").onclick=()=>addRule();$("addDecision").onclick=()=>addRule({label:"Routing uncertainty",kind:"decision",field:"metadata.decision",value:{min_probability:.6,min_margin:.15}});
+event("refresh",refresh);
+event("demo",async()=>addSnapshot(await api("/api/snapshot/demo",{})));
+event("importLangfuse",async()=>addSnapshot(await api("/api/snapshot/langfuse",{title:$("snapshotTitle").value,api_version:$("version").value,days:Number($("days").value),limit:Number($("rowsLimit").value),name:$("obsName").value,observation_type:$("obsType").value,include_content:$("capture").checked})),"Reading Langfuse observations…");
+event("importJson",async()=>{const f=$("importFile").files[0];if(!f)throw new Error("Choose a JSON file.");await addSnapshot(await api("/api/snapshot/import",{title:$("fileTitle").value,snapshot:JSON.parse(await f.text())}))});
+event("exportSnapshot",async()=>{if(!snapshot)throw new Error("Select a snapshot.");download("alpha-snapshot.json",snapshot.snapshot)});
+event("starter",async()=>{if(!snapshot)throw new Error("Select a snapshot.");const result=await api("/api/plan/suggest",{snapshot_id:snapshot.id,goal:$("goal").value});loadPlan(result.plan);view("build")});
+event("aiSuggest",async()=>{if(!snapshot)throw new Error("Select a snapshot.");const result=await api("/api/plan/suggest",{snapshot_id:snapshot.id,goal:$("goal").value,llm:true,include_examples:$("suggestExamples").checked});loadPlan(result.plan);view("build")},"Drafting methodology with Codex…");
+event("savePlan",save);event("exportPlan",async()=>download("alpha-methodology.json",readPlan()));
+$("planFile").onchange=guard("Importing methodology…",async()=>{const f=$("planFile").files[0];if(f){loadPlan(JSON.parse(await f.text()));$("planFile").value=""}});
+event("run",async()=>{if(!snapshot)throw new Error("Select a snapshot.");const budget=Number($("judgeBudget").value);if(budget&&!$("allowJudge").checked)throw new Error("Allow model judging explicitly before using a positive budget.");const record=await save();const run=await api("/api/run",{plan_id:record.id,snapshot_id:snapshot.id,limit:Number($("runLimit").value),max_judgments:budget,allow_llm:$("allowJudge").checked});await refresh();await selectRun(run.id)},"Executing evaluation checks…");
+event("exportRun",async()=>{if(!activeRun)throw new Error("Select a run.");download("alpha-evaluation-run.json",activeRun)});
+$("filter").onchange=renderRun;$("compare").onchange=guard("Comparing…",compareRuns);
+event("submitReview",async()=>{if(!selectedResult||!activeRun)throw new Error("Select a human review result.");activeRun=await api("/api/review",{run_id:activeRun.id,observation_id:selectedResult.observation_id,check_id:selectedResult.check_id,status:$("humanVerdict").value,reason:$("humanReason").value});const updated=activeRun.results.find(r=>r.observation_id===selectedResult.observation_id&&r.check_id===selectedResult.check_id);await refresh();renderRun();await inspectResult(updated)});
+
+let activeCycle=null,metaReview=null;
+function refill(id,items,makeLabel){const e=$(id),old=e.value;e.replaceChildren(new Option("Choose…",""));for(const item of items)e.add(new Option(makeLabel(item),item.id));if(items.some(i=>i.id===old))e.value=old}
+function renderMetaIndex(){
+ refill("metaPlan",index.plans,x=>x.plan.title+" · v"+x.revision);
+ for(const id of ["metaDiscovery","metaHoldout"])refill(id,index.snapshots,x=>x.title+" · "+x.inventory.count+" rows");
+ const list=$("metaHistory");list.replaceChildren();for(const cycle of index.cycles||[])list.append(card(cycle.title,cycle.status+" · "+dateLabel(cycle.created_at),activeCycle?.id===cycle.id,async()=>{activeCycle=await api("/api/cycles/"+encodeURIComponent(cycle.id));renderMetaIndex();renderCycle();view("improve")}));if(!list.children.length)empty(list,"No frozen cycles yet.");
+ showMetaFields();
+}
+function showMetaFields(){const item=index.snapshots.find(x=>x.id===$("metaDiscovery").value);$("metaAvailable").textContent=item?Object.entries(item.inventory.fields).map(([k,v])=>k+" · "+v+"/"+item.inventory.count).join("\n"):"Select a discovery snapshot."}
+function readMetaLabels(which){const text=$("meta"+which+"Labels").value.trim();if(!text)return [];let value;try{value=JSON.parse(text)}catch{throw new Error(which+" labels are not valid JSON.")}if(!Array.isArray(value))throw new Error(which+" labels must be an array.");return value}
+function writeMetaLabels(which,labels){$("meta"+which+"Labels").value=JSON.stringify(labels,null,2)}
+function clearMetaReview(){metaReview=null;$("metaReviewPanel").classList.add("hidden")}
+async function startMetaReview(which){const id=$("meta"+which).value;if(!id)throw new Error("Select the "+which.toLowerCase()+" snapshot.");const item=await api("/api/snapshots/"+encodeURIComponent(id));metaReview={which,rows:item.snapshot.rows,position:0};$("metaReviewPanel").classList.remove("hidden");showMetaReview()}
+function showMetaReview(){if(!metaReview)return;const {which,rows,position}=metaReview,row=rows[position],label=readMetaLabels(which).find(l=>l.observation_id===row.id);$("metaReviewTitle").textContent=which+" reference review";$("metaReviewPosition").textContent=(position+1)+" / "+rows.length+" · "+readMetaLabels(which).length+" labeled";$("metaReviewEvidence").textContent=JSON.stringify(row,null,2);$("metaLabel").value=label?(label.problem?"problem":"acceptable"):"";$("metaReason").value=label?.reason||"";$("metaUnit").value=label?.unit||"";$("metaPrev").disabled=position===0;$("metaNext").disabled=position===rows.length-1;}
+function saveMetaLabel(){if(!metaReview)return;const {which,rows,position}=metaReview,key=rows[position].id,labels=readMetaLabels(which).filter(l=>l.observation_id!==key),value=$("metaLabel").value;if(value){const item={observation_id:key,problem:value==="problem",reason:$("metaReason").value};if($("metaUnit").value.trim())item.unit=$("metaUnit").value.trim();labels.push(item)}writeMetaLabels(which,labels);showMetaReview()}
+function metricComparison(parent,title,a,b){const block=nodes("div",undefined,"stack");block.append(nodes("h3",title));const table=nodes("table"),head=nodes("thead"),header=nodes("tr");for(const text of ["Metric","Baseline","Candidate"])header.append(nodes("th",text));head.append(header);table.append(head);const body=nodes("tbody");for(const [name,key] of [["Problem detection / recall","recall"],["False alarms","false_alarm_rate"],["Coverage","coverage"],["Balanced accuracy","balanced_accuracy"]]){const row=nodes("tr");row.append(nodes("td",name),nodes("td",percent(a[key])),nodes("td",percent(b[key])));body.append(row)}table.append(body);block.append(table);parent.append(block)}
+function renderCycle(){
+ const c=activeCycle,box=$("metaComparison"),reasons=$("metaReasons");box.replaceChildren();reasons.replaceChildren();
+ $("metaValidate").disabled=!c?.id||c.status!=="frozen";$("metaAdopt").disabled=!c?.id||c.status!=="validated"||!!c.adopted_plan_id;$("metaDraft").disabled=!c?.candidate;
+ if(!c)return;
+ $("metaResultTitle").textContent=c.title||"Discovery search";$("metaResultStatus").textContent=c.status+" · "+(c.discovery?.trial_count||0)+" candidate checks evaluated"+(c.scripted?" · Synthetic evidence":"");
+ const winner=c.discovery?.trials?.find(t=>t.eligible);
+ if(winner)metricComparison(box,"Discovery (selection data)",c.discovery.baseline,winner.score);
+ if(c.holdout){const h=c.holdout;metricComparison(box,"Holdout (frozen comparison)",h.baseline,h.candidate);const p=nodes("p","Newly detected problem units: "+h.problem_units_with_new_detection+" · Lost detections: "+h.problem_units_with_lost_detection+" · New acceptable regressions: "+h.new_acceptable_regressions+" · Upper regression bound: "+percent(h.acceptable_regression_upper),"muted");reasons.append(p);for(const reason of h.reasons)reasons.append(nodes("p",reason,"note"))}
+ if(c.message)reasons.append(nodes("p",c.message,"note"));
+ const before=new Set((c.baseline?.checks||[]).map(x=>x.id));$("metaCandidate").textContent=c.candidate?JSON.stringify(c.candidate.checks.filter(x=>!before.has(x.id)),null,2):"No eligible proposal.";
+}
+for(const which of ["Discovery","Holdout"]){
+ $("meta"+which).onchange=()=>{clearMetaReview();writeMetaLabels(which,[]);if(which==="Discovery")showMetaFields()};
+ $("meta"+which+"File").onchange=guard("Importing independent labels…",async()=>{const f=$("meta"+which+"File").files[0];if(f){const parsed=JSON.parse(await f.text());if(!Array.isArray(parsed))throw new Error("Expected a JSON label array.");writeMetaLabels(which,parsed);clearMetaReview();$("meta"+which+"File").value=""}});
+ event("meta"+which+"Review",async()=>startMetaReview(which));
+}
+event("metaPrev",async()=>{if(metaReview?.position>0){metaReview.position--;showMetaReview()}});
+event("metaNext",async()=>{if(metaReview&&metaReview.position+1<metaReview.rows.length){metaReview.position++;showMetaReview()}});
+event("metaSaveLabel",async()=>saveMetaLabel());
+event("metaDemo",async()=>{const d=await api("/api/cycle/demo",{});await refresh();$("metaPlan").value=d.plan_id;$("metaDiscovery").value=d.discovery_snapshot_id;$("metaHoldout").value=d.holdout_snapshot_id;writeMetaLabels("Discovery",d.discovery_labels);writeMetaLabels("Holdout",d.holdout_labels);$("metaFields").value=d.fields.join(", ");$("metaAttest").checked=false;clearMetaReview();showMetaFields();status("Synthetic example loaded. Labels are authored demo data, not real independent observations.")});
+event("metaDiscover",async()=>{clearMetaReview();const useAI=$("metaAI").checked;const result=await api("/api/cycle/discover",{plan_id:$("metaPlan").value,discovery_snapshot_id:$("metaDiscovery").value,holdout_snapshot_id:$("metaHoldout").value,discovery_labels:readMetaLabels("Discovery"),holdout_labels:readMetaLabels("Holdout"),fields:$("metaFields").value.split(",").map(s=>s.trim()).filter(Boolean),tolerance:Number($("metaTolerance").value),min_units:Number($("metaMinUnits").value),confidence:Number($("metaConfidence").value),reference_attested:$("metaAttest").checked,llm:useAI,allow_examples:useAI});activeCycle=result;await refresh();renderCycle()},"Searching discovery criteria…");
+event("metaValidate",async()=>{if(!activeCycle?.id)throw new Error("Select a frozen cycle.");activeCycle=await api("/api/cycle/validate",{cycle_id:activeCycle.id});await refresh();renderCycle()},"Evaluating frozen holdout…");
+event("metaAdopt",async()=>{const result=await api("/api/cycle/adopt",{cycle_id:activeCycle.id});activeCycle=result.cycle;await refresh();renderCycle();loadPlan(result.plan.plan,result.plan);view("build")});
+event("metaDraft",async()=>{if(!activeCycle?.candidate)throw new Error("No proposal.");const parent=index.plans.find(p=>p.id===activeCycle.baseline_plan_id);loadPlan(activeCycle.candidate,parent||null);view("build")});
+event("metaExport",async()=>{if(!activeCycle)throw new Error("Select a cycle.");download("alpha-improvement-cycle.json",activeCycle)});
+
+let autoSelected=false;
+function renderStartup(){
+ const s=index.startup||{status:"idle"}, list=$("startupPlans");
+ list.replaceChildren();$("startupRun").disabled=s.status!=="ready"||busy;
+ $("startupRefresh").disabled=s.status==="loading";
+ if(s.status==="ready"){
+   $("startupState").textContent=s.observation_count+" observations · "+s.operation_count+" operation groups · "+s.plans.length+" methodologies ready"+(s.omitted_operations?" · "+s.omitted_operations+" additional operation groups not included":"")+(s.truncated?" · bounded sample":"");
+   $("startupNote").textContent=(s.content_included?"Captured content is stored locally. ":"Metadata-only sample. ")+(s.semantic_note?s.semantic_note+" ":"")+"Generated criteria are provisional. Bulk runs execute deterministic checks and confidence diagnostics only; model judging requires separate consent.";
+   for(const p of s.plans){const savedPlan=index.plans.find(x=>x.id===p.plan_id);if(!savedPlan)continue;list.append(card(p.title,savedPlan.plan.checks.length+" checks · revision "+savedPlan.revision,saved?.id===p.plan_id,async()=>{await selectSnapshot(s.snapshot_id);loadPlan(savedPlan.plan,savedPlan);view("build")}))}
+ }else{
+   $("startupState").textContent=s.message||({loading:"Reading Langfuse and constructing evaluations…",disabled:"Automatic discovery is disabled. You can still import and construct tests manually.",idle:"Waiting for project discovery."}[s.status]||"No automatically generated suite yet.");
+   $("startupNote").textContent="Alpha uses the current project's Langfuse environment or literal .env settings. It does not send captured content to a model unless explicitly enabled.";
+ }
+}
+async function chooseStartup(){
+ const s=index.startup;if(s?.status!=="ready"||autoSelected)return;
+ autoSelected=true;await selectSnapshot(s.snapshot_id);
+ const first=index.plans.find(p=>p.id===s.plans[0]?.plan_id);
+ if(first)loadPlan(first.plan,first);
+}
+async function pollStartup(){
+ if(index.startup?.status!=="loading"){await chooseStartup();return}
+ setTimeout(async()=>{try{await refresh();await pollStartup()}catch(e){status(e.message,true)}},800);
+}
+event("startupRefresh",async()=>{await api("/api/bootstrap/refresh",{});await refresh();autoSelected=false;await chooseStartup()},"Discovering project evaluations…");
+event("startupRun",async()=>{const s=index.startup;if(s?.status!=="ready")throw new Error("No generated suite.");const result=await api("/api/bootstrap/run",{bootstrap_id:s.id});await refresh();if(result.runs.length){await selectRun(result.runs[0].id);$("resultMeta").textContent+=" · "+result.runs.length+" suite runs saved"}}, "Running generated evaluation suites…");
+event("startupData",async()=>view("data"));
+newPlan();guard("Loading workbench…",async()=>{await refresh();if(index.startup?.status==="ready"){await chooseStartup()}else if(index.startup?.status==="loading"){await pollStartup()}else{if(index.snapshots.length)await selectSnapshot(index.snapshots[0].id);if(index.plans.length)loadPlan(index.plans[0].plan,index.plans[0])}})();
+</script>
+</body>
+</html>
