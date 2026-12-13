@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "analysis-replay",
+  "name": "Scripted contextual analysis replay",
+  "scripted": true,
+  "cases": "cases.json",
+  "variants": [
+    {"id": "baseline", "label": "Resolve scope and calculate", "roles": ["resolve-scope", "calculate", "present"]},
+    {"id": "without-context", "label": "Omit scope recovery", "roles": ["calculate", "present"]}
+  ],
+  "runner": ["{python}", "worker.py"],
+  "grader": ["{python}", "grader.py"],
+  "files": ["cases.json", "worker.py", "grader.py"],
+  "capabilities": []
+}

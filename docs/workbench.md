@@ -128,6 +128,13 @@ The Runs view shows pass/fail counts, uncertainty signals, unavailable evidence 
 
 Compare a previous run descriptively. Different snapshots, coverage and criteria may not be comparable. Revising a rubric after seeing the data is exploratory. The workbench does not imply independent holdout validation or causal improvement. For fresh workflow execution, use Alpha's existing experiment engine with a project adapter and independently authored holdout cases. This UI scores recorded observations; replaying a real application requires a separate safe invocation contract. There is no automatic production modification or scheduled evaluation in this version.
 
+When a trace points to a behavior worth changing, preserve the issue ID and
+recreate the relevant prior turns, data scope, and expected outcome in a
+synthetic case. The [analysis replay example](adapters.md#bring-an-existing-workflow)
+shows how to rerun a workflow and measure a candidate that disables one step.
+Metadata-only observations can identify which step ran and how long it took.
+Checking an exact answer still requires a separately graded outcome.
+
 The local web server processes one write/model action at a time. A large import or judge run can take time; it is not a durable resumable worker queue. Close the browser tab only after a run completes if you want immediate feedback. Completed results remain in SQLite.
 
 ## Improve the testing methodology itself

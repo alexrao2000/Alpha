@@ -28,7 +28,7 @@ Discovery inspects baseline discovery evidence, optional feedback, agent observa
 - **Tradeoffs:** frozen cheapest, fastest, and highest-quality choices, a validated frontier, cached tokens, failed attempts, and explicit price estimates.
 - **Long runs:** shared request, observed-token, and deadline budgets; durable checkpoints; explicit hash-checked resume.
 
-See the [experiment guide](docs/experiments.md) and [adapter protocol](docs/adapters.md). Try the expanded scripted search with `alpha experiment --backend fixture --search expanded`. These tests remain scripted; they do not establish model savings.
+See the [experiment guide](docs/experiments.md) and [adapter protocol](docs/adapters.md). The [contextual analysis replay](docs/adapters.md#bring-an-existing-workflow) shows how to isolate a deterministic step within one assistant and check scope, matching records, and labeled figures. Try the expanded scripted search with `alpha experiment --backend fixture --search expanded`. These tests remain scripted; they do not establish model savings.
 
 ## Test an independently built fleet
 

@@ -35,11 +35,38 @@ agent behavior underneath it. Assert exact wording only when required by the
 product contract. For deterministic routes, check the result and the intended
 absence of provider calls in the workflow's integration tests.
 
+Record what exposed the issue, such as user feedback, an automated check, or
+a review. Reuse the issue's ID for a later recurrence and attach the new run
+and failed check. A rerun of the original failing input shows whether the fix
+addressed that case. An independent replay tests whether the change generalizes.
+
+For a numerical response, tie each expected value to its metric, entity, period,
+and units. Grade the rendered claim alongside the structured result when both
+are part of the task. For a browser-only failure, such as a reply snapping to
+the end while streaming, preserve the action sequence and check the visible
+reading position in the browser.
+
 Use feedback cases for development and discovery. Group paraphrases and variants
 of the same incident under one `evaluation_unit`. Reserve fresh, independent
 cases for holdout. When a known failure is fixed in a scripted fixture, use a
 separate bounded live run to measure the model path. Compare paired verdicts
 before drawing conclusions about tokens, latency, or estimated cost.
+
+## Testing a step inside one assistant
+
+A step can be a context lookup, a routing decision, a plan repair, a
+calculation, or a model call. Start with the current end-to-end workflow.
+Change one step, then rerun the rest on the same starting state. To test a
+custom planner against native function calling, match the data, available
+tools, safety rules, model settings, and grader before comparing quality,
+cost, or wall time.
+
+Use metadata traces to locate expensive or failing steps and choose cases
+worth replaying. A trace cannot run a candidate or prove its answer correct.
+Use a worker that runs the actual workflow, with synthetic or explicitly
+authorized input and an independent grader. See the
+[scripted analysis example](adapters.md#bring-an-existing-workflow) for a
+small test of the adapter contract.
 
 ## Candidate recipes
 

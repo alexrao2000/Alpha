@@ -49,6 +49,8 @@ alpha = ["templates/*.html"]
 "share/alpha-agent-lab/integrations/crewai-self-review/upstream/flows/self_evaluation_loop_flow/src/self_evaluation_loop_flow/tools" = ["integrations/crewai-self-review/upstream/flows/self_evaluation_loop_flow/src/self_evaluation_loop_flow/tools/CharacterCounterTool.py", "integrations/crewai-self-review/upstream/flows/self_evaluation_loop_flow/src/self_evaluation_loop_flow/tools/__init__.py"]
 "share/alpha-agent-lab/examples/adapter" = ["examples/adapter/adapter.json", "examples/adapter/cases.json", "examples/adapter/grader.py", "examples/adapter/worker.py"]
 
+"share/alpha-agent-lab/examples/analysis-replay" = ["examples/analysis-replay/adapter.json", "examples/analysis-replay/cases.json", "examples/analysis-replay/grader.py", "examples/analysis-replay/worker.py"]
+
 "share/alpha-agent-lab/docs" = ["docs/adapters.md", "docs/experiments.md"]
 "share/alpha-agent-lab/examples/rubrics" = ["examples/rubrics/writing-quality.json"]
 

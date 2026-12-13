@@ -8,6 +8,17 @@ python3 -m alpha experiment --adapter examples/adapter/adapter.json --trials 2
 
 Its normalization and formatting stages both contribute. Removing normalization fails. It demonstrates the protocol, fresh initial files, separate grading, and failure detection; it makes no model calls.
 
+The [contextual analysis replay](../examples/analysis-replay/adapter.json)
+applies the same adapter to a single assistant workflow. It restores a prior
+reply's filters, calculates a subset against synthetic records, and presents
+the labeled values. Its grader independently checks the scope, matching
+customers, amounts, and counts. Omitting scope recovery fails the replay even
+though the resulting numbers are plausible.
+
+```sh
+alpha experiment --adapter examples/analysis-replay/adapter.json --backend fixture --trials 2
+```
+
 ## Manifest and resources
 
 A version-one manifest declares `id`, `name`, `cases`, `variants`, `runner`, `grader`, and `files`. `scripted: true` requires fixture mode; native model workflows require the codex backend. `files` lists the dataset and every source/configuration resource used by the adapter. Paths must resolve inside the adapter directory. SHA-256 identities of all declared files and the entire manifest enter the resume fingerprint; optional `pins` map paths to required hashes. Declared identities are rechecked before each workflow. Undeclared dynamic dependencies are the adapter author's responsibility.

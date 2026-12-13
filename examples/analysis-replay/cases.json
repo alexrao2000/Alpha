@@ -1,0 +1,33 @@
+[
+  {
+    "id": "feedback-follow-up-scope",
+    "category": "Prior scope",
+    "split": "discovery",
+    "input": {"exclude_customer": "Cedar"},
+    "initial": {
+      "previous_reply": {"region": "West", "month": "2026-10"},
+      "rows": [
+        {"customer": "Cedar", "region": "West", "month": "2026-10", "cents": 8000},
+        {"customer": "Birch", "region": "West", "month": "2026-10", "cents": 4000},
+        {"customer": "Birch", "region": "East", "month": "2026-10", "cents": 3000},
+        {"customer": "Maple", "region": "West", "month": "2026-11", "cents": 6000}
+      ]
+    },
+    "expected": {"region": "West", "month": "2026-10", "customers": ["Birch"], "metrics": {"revenue_cents": 4000, "deal_count": 1}}
+  },
+  {
+    "id": "unseen-empty-subset",
+    "category": "Empty scoped result",
+    "split": "holdout",
+    "input": {"exclude_customer": "Elm"},
+    "initial": {
+      "previous_reply": {"region": "North", "month": "2026-11"},
+      "rows": [
+        {"customer": "Elm", "region": "North", "month": "2026-11", "cents": 4000},
+        {"customer": "Pine", "region": "North", "month": "2026-10", "cents": 5000},
+        {"customer": "Oak", "region": "South", "month": "2026-11", "cents": 7000}
+      ]
+    },
+    "expected": {"region": "North", "month": "2026-11", "customers": [], "metrics": {"revenue_cents": 0, "deal_count": 0}}
+  }
+]
