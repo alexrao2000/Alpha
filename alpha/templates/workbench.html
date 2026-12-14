@@ -35,12 +35,19 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
 </div>
 <div id="buildView">
   <div class="panel stack" id="startupPanel">
-    <div class="section-title"><div><div class="eyebrow">Project / Auto-discovery</div><h2>Ready-to-run evaluations</h2></div><button id="startupRefresh">Rediscover</button></div>
+    <div class="section-title"><div><div class="eyebrow">Project / Auto-discovery</div><h2>Project Discovery</h2></div><button id="startupRefresh">Rediscover</button></div>
     <p class="muted" id="startupState">Waiting for trace discovery…</p>
     <div id="startupPlans" class="stack"></div>
     <div class="toolbar"><button class="primary" id="startupRun" disabled>Run all automated checks</button><button id="startupData">View data / connection</button></div>
+    <details class="hidden" id="repeatEvidence"><summary>Review Repeated Operations</summary><ul id="repeats"></ul></details>
     <p class="note" id="startupNote">No application changes required. Generated criteria are starting hypotheses, not verified business requirements. Model judging requires separate consent.</p>
   </div>
+  <section class="panel stack hidden" id="projectEvidence">
+    <div><h2>Project Evidence</h2><p class="muted" id="projectSummary"></p></div>
+    <p class="muted" id="instrumentation"></p>
+    <details><summary>Review Suggested Evaluation Suites</summary><ul id="projectTests"></ul></details>
+    <details><summary>Review HTTP Operations</summary><ul id="projectEndpoints"></ul></details>
+  </section>
   <div class="panel stack"><div><div class="eyebrow">02 / Design</div><h2>Construct a methodology</h2><p class="muted">Use one snapshot to design a repeatable set of checks. Save revisions and rerun on the same or a different snapshot.</p></div>
     <label>Evaluation objective<textarea id="goal" placeholder="e.g. Verify that the support agent gives grounded answers, avoids unnecessary calls, and flags uncertain routing decisions."></textarea></label>
     <div class="toolbar"><button id="starter">Suggest local starting point</button><button id="aiSuggest">Draft with AI</button><label class="check"><input type="checkbox" id="suggestExamples">Allow captured examples to be sent to the model</label></div>
@@ -111,12 +118,13 @@ function card(title,sub,active,fn){const b=nodes("button",undefined,"item"+(acti
 function dateLabel(x){return new Date(x).toLocaleString()}
 function selectedInfo(){return index.snapshots.find(x=>x.id===snapshot?.id)}
 function renderIndex(){
- $("connection").textContent=index.discovery_source==="otlp"?"OpenTelemetry Trace File":index.langfuse_configured?"Langfuse keys configured":"Local mode · Langfuse keys not configured";
+ $("importLangfuse").disabled=index.source_only;
+ $("connection").textContent=index.source_only?"Source and Tests":index.discovery_source==="otlp"?"OpenTelemetry Trace File":index.langfuse_configured?"Langfuse keys configured":"Local mode · Langfuse keys not configured";
  const s=$("snapshots");s.replaceChildren();for(const item of index.snapshots)s.append(card(item.title,item.source+" · "+item.inventory.count+" observations"+(item.truncated?" · bounded sample":""),snapshot?.id===item.id,async()=>{await selectSnapshot(item.id)}));if(!index.snapshots.length)empty(s,"Import a snapshot or load the demo.");
  const p=$("plans");p.replaceChildren();for(const item of index.plans)p.append(card(item.plan.title,"Revision "+item.revision+" · "+item.plan.checks.length+" checks",saved?.id===item.id,async()=>{loadPlan(item.plan,item);view("build")}));if(!index.plans.length)empty(p,"No saved methodologies.");
  const h=$("history");h.replaceChildren();for(const item of index.runs)h.append(card(item.title+" · v"+item.revision,dateLabel(item.created_at)+" · "+item.summary.measured+" measured",activeRun?.id===item.id,async()=>{await selectRun(item.id)}));if(!index.runs.length)empty(h,"No runs yet.");
  const previous=$("compare").value;$("compare").replaceChildren(new Option("None",""));for(const r of index.runs)if(r.id!==activeRun?.id)$("compare").add(new Option(r.title+" v"+r.revision+" · "+dateLabel(r.created_at),r.id));if([...$("compare").options].some(o=>o.value===previous))$("compare").value=previous;
- updateTarget();renderMetaIndex();renderStartup();
+ updateTarget();renderMetaIndex();renderStartup();renderProject();
 }
 async function refresh(){index=await api("/api/index");renderIndex()}
 async function selectSnapshot(id){snapshot=await api("/api/snapshots/"+encodeURIComponent(id));renderIndex();renderSnapshot()}
@@ -225,17 +233,29 @@ event("metaDraft",async()=>{if(!activeCycle?.candidate)throw new Error("No propo
 event("metaExport",async()=>{if(!activeCycle)throw new Error("Select a cycle.");download("alpha-improvement-cycle.json",activeCycle)});
 
 let autoSelected=false;
+function renderProject(){
+ const project=index.project;
+ $("projectEvidence").classList.toggle("hidden",!project);
+ if(!project)return;
+ $("projectSummary").textContent=project.test_count+" native test candidates and "+project.endpoints.length+" HTTP operations found. Run a candidate with alpha check from the project directory."+(project.contract_cases.length?" Export "+project.contract_cases.length+" runnable contract cases with alpha init --http-fixtures.":"");
+ $("instrumentation").textContent=project.instrumentation;
+ $("projectTests").replaceChildren(...Object.values(project.suites).flat().map(test=>nodes("li",test.method+" · "+test.name+" ("+test.file+":"+test.line+")")));
+ $("projectEndpoints").replaceChildren(...project.endpoints.slice(0,20).map(endpoint=>nodes("li",endpoint.method+" "+endpoint.path)));
+}
 function renderStartup(){
  const s=index.startup||{status:"idle"}, list=$("startupPlans"), otlp=index.discovery_source==="otlp";
+ $("repeatEvidence").classList.toggle("hidden",!s.replay_candidates?.length);
+ $("repeats").replaceChildren(...(s.replay_candidates||[]).map(item=>nodes("li",item.name+" ran more than once in "+item.traces+(item.traces===1?" trace.":" traces."))));
  list.replaceChildren();$("startupRun").disabled=s.status!=="ready"||busy;
  $("startupRefresh").disabled=s.status==="loading";
+ $("startupRun").hidden=s.status==="source";
  if(s.status==="ready"){
    $("startupState").textContent=s.observation_count+" observations · "+s.operation_count+" operation groups · "+s.plans.length+" methodologies ready"+(s.omitted_operations?" · "+s.omitted_operations+" additional operation groups not included":"")+(s.truncated?" · bounded sample":"");
    $("startupNote").textContent=(s.content_included?"Captured content is stored locally. ":"Metadata-only sample. ")+(s.semantic_note?s.semantic_note+" ":"")+"Generated criteria are provisional. Bulk runs execute deterministic checks and confidence diagnostics only; model judging requires separate consent.";
    for(const p of s.plans){const savedPlan=index.plans.find(x=>x.id===p.plan_id);if(!savedPlan)continue;list.append(card(p.title,savedPlan.plan.checks.length+" checks · revision "+savedPlan.revision,saved?.id===p.plan_id,async()=>{await selectSnapshot(s.snapshot_id);loadPlan(savedPlan.plan,savedPlan);view("build")}))}
  }else{
    $("startupState").textContent=s.message||({loading:otlp?"Reading the OpenTelemetry trace file…":"Reading Langfuse and constructing evaluations…",disabled:"Automatic discovery is disabled. You can still import and construct tests manually.",idle:"Waiting for project discovery."}[s.status]||"No automatically generated suite yet.");
-   $("startupNote").textContent=otlp?"Alpha reads span metadata from the local export file.":"Alpha uses the current project's Langfuse environment or literal .env settings. It does not send captured content to a model unless explicitly enabled.";
+   $("startupNote").textContent=s.status==="source"?"Run the discovered tests to verify behavior. Source inspection alone cannot measure results or model usage.":otlp?"Alpha reads span metadata from the local export file.":"Alpha uses the current project's Langfuse environment or literal .env settings. It does not send captured content to a model unless explicitly enabled.";
  }
 }
 async function chooseStartup(){

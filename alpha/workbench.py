@@ -131,7 +131,7 @@ class WorkbenchStore:
                          (key, json.dumps(item, ensure_ascii=False, allow_nan=False)))
         return item
 
-    def index(self):
+    def index(self, *, check_langfuse=True):
         snapshots = [{k: v for k, v in s.items() if k != "snapshot"} |
                      {"source": s["snapshot"]["source"], "truncated": s["snapshot"]["truncated"],
                       "content_included": s["snapshot"]["content_included"]}
@@ -143,7 +143,7 @@ class WorkbenchStore:
                    "baseline_plan_id", "discovery_snapshot_id", "holdout_snapshot_id", "adopted_plan_id")}
                   for c in self.list("cycles")]
         return {"snapshots": snapshots, "plans": plans, "runs": runs, "cycles": cycles,
-                "langfuse_configured": lf.configured()}
+                "langfuse_configured": check_langfuse and lf.configured()}
 
 
 def public_cycle(cycle):
@@ -170,15 +170,23 @@ def sample_snapshot():
 
 
 class Workbench:
-    def __init__(self, store, model=None, *, otel_file=None):
+    def __init__(self, store, model=None, *, otel_file=None, project_root=None, source_only=False):
         self.store, self.model = store, model
         self.otel_file = Path(otel_file).resolve() if otel_file is not None else None
+        self.project_root = project_root
+        self.source_only = source_only
+        self.project = None
         self.lock = threading.Lock()
         self.startup = {"status": "idle"}
         self.startup_options = {"include_content": True, "semantic": False, "days": 30, "limit": 100}
 
     def discover_project(self, *, include_content=True, semantic=False, days=30, limit=100):
         """Read a bounded project sample and persist a suite without replacing edits."""
+        if self.project_root is not None:
+            from .project import inspect_project
+            self.project = inspect_project(self.project_root, otel_file=self.otel_file, source_only=self.source_only)
+            if self.source_only or (self.otel_file is None and not lf.configured()):
+                return {"status": "source", "message": "Review the evaluation candidates found in source and tests."}
         project = boot.project_identity(self.otel_file)
         if self.otel_file is not None:
             raw = otlp_source.import_traces(self.otel_file, limit=limit)
@@ -249,14 +257,15 @@ class Workbench:
             next((p["structure"] for p in entries if p["structure"].startswith("semantic-")), None),
             "observation_count": result["observation_count"], "operation_count": result["operation_count"],
             "omitted_operations": result["omitted_operations"], "content_included": include_content,
-            "api_version": raw.get("api_version"), "truncated": raw["truncated"], "semantic_note": semantic_note})
+            "api_version": raw.get("api_version"), "truncated": raw["truncated"], "semantic_note": semantic_note,
+            "replay_candidates": boot.repeated_operations(raw["rows"])})
         return {"status": "ready", **{k: v for k, v in record.items() if k not in ("project", "sample_key")}}
 
     def initialize(self):
         with self.lock:
             self.startup = {"status": "loading"}
             try:
-                if self.otel_file is None and not lf.configured():
+                if self.project_root is None and self.otel_file is None and not lf.configured():
                     self.startup = {"status": "unconfigured", "message": "No complete Langfuse credentials found in the environment or current project."}
                 else:
                     self.startup = self.discover_project(**self.startup_options)
@@ -277,6 +286,8 @@ class Workbench:
                 self.startup = {"status": "error", "message": str(exc)[:300]}
             return self.startup
         if route == "/api/bootstrap/run":
+            if self.source_only:
+                raise ValueError("Restart without --source-only to run a telemetry suite.")
             record = self.store.get("bootstraps", data["bootstrap_id"])
             if record["project"] != boot.project_identity(self.otel_file):
                 raise ValueError("This suite belongs to a different trace source.")
@@ -299,6 +310,8 @@ class Workbench:
         if route == "/api/snapshot/import":
             return self.store.add_snapshot(data["snapshot"], data.get("title", "Imported observations"))
         if route == "/api/snapshot/langfuse":
+            if self.source_only:
+                raise ValueError("Restart without --source-only to import telemetry.")
             allowed = {"days", "limit", "name", "observation_type", "include_content", "api_version"}
             if set(data) - allowed - {"title"}:
                 raise ValueError("Unknown import option.")
@@ -450,8 +463,9 @@ class Workbench:
 
 
 def serve(path, *, port=8765, model=None, open_browser=True, auto_discover=True,
-          include_content=True, startup_ai=False, startup_days=30, startup_limit=100, otel_file=None):
-    app = Workbench(WorkbenchStore(path), model, otel_file=otel_file)
+          include_content=True, startup_ai=False, startup_days=30, startup_limit=100, otel_file=None, project_root=None, source_only=False):
+    app = Workbench(WorkbenchStore(path), model, otel_file=otel_file, project_root=project_root,
+                    source_only=source_only)
     app.startup_options = {"include_content": include_content, "semantic": startup_ai,
                            "days": startup_days, "limit": startup_limit}
     app.startup = {"status": "loading" if auto_discover else "disabled"}
@@ -499,7 +513,8 @@ def serve(path, *, port=8765, model=None, open_browser=True, auto_discover=True,
                 return
             try:
                 if route == "/api/index":
-                    self.send_json(200, {**app.store.index(), "startup": app.startup,
+                    self.send_json(200, {**app.store.index(check_langfuse=not source_only), "startup": app.startup,
+                                         "project": app.project, "source_only": source_only,
                                          "discovery_source": "otlp" if app.otel_file is not None else "langfuse"})
                     return
                 parts = route.strip("/").split("/")

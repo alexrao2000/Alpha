@@ -1,6 +1,6 @@
 # Alpha
 
-Alpha is a local prototype for measuring the value of individual steps in an agent fleet. It reexecutes complete workflows from fresh state, compares candidate changes, freezes the choices on discovery tasks, and measures their quality, cost, and latency on holdout tasks. Statistical uncertainty can make the result inconclusive.
+Alpha discovers and tests evaluations for existing applications and measures what each agent step contributes. It reexecutes complete workflows from fresh state, compares candidate changes, freezes the choices on discovery tasks, and measures their quality, cost, and latency on holdout tasks. Statistical uncertainty can make the result inconclusive.
 
 The first fleet handles simulated customer support. Its five roles are **planner → researcher → policy → resolver → reviewer**. Each role has its own prompt and output contract. Research chooses an order to look up; the host executes that tool. The final proposed action changes a fresh local order database. An independent grader checks the resulting state.
 
@@ -13,6 +13,11 @@ Alpha generates and runs metadata checks from OTLP JSON or JSONL without a
 Langfuse account or a collector connection. See [OpenTelemetry file import](docs/workbench.md#open-a-local-opentelemetry-export).
 
 The **Improve tests** workspace evaluates your evaluator against independently labeled observations. It searches for missed-problem criteria on discovery examples, freezes the best candidate, and compares it on fresh holdout task units. Validated candidates can become a new methodology revision. Load the labeled synthetic demo to explore the loop without credentials. See [the meta-evaluation guide](docs/workbench.md#improve-the-testing-methodology-itself).
+
+Use `alpha init` to discover test candidates from a checkout. See the
+[project evaluation guide](docs/project-evaluation.md) for native tests,
+local HTTP workflows, telemetry-free onboarding, OTLP reception, evaluator
+fault probes, and replaying a change against a frozen baseline.
 
 ## Proactive improvement and decision confidence
 

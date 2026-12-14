@@ -26,6 +26,16 @@ def sample():
 
 
 class AutoDiscoveryTests(unittest.TestCase):
+    def test_repeated_operations_are_scoped_to_the_same_trace(self):
+        rows = [
+            {"traceId": "a", "name": "planner", "type": "GENERATION"},
+            {"traceId": "a", "name": "planner", "type": "GENERATION"},
+            {"traceId": "b", "name": "planner", "type": "GENERATION"},
+        ]
+        self.assertEqual(boot.repeated_operations(rows),
+                         [{"name": "planner", "type": "GENERATION", "traces": 1}])
+        self.assertEqual(boot.repeated_operations(rows[1:]), [])
+
     def test_scoped_and_executable(self):
         suite = boot.construct_suite(sample())
         self.assertEqual(suite["operation_count"], 2)

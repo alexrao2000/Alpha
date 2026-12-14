@@ -8,6 +8,7 @@ import asyncio
 import json
 from pathlib import Path
 import signal as signals
+from subprocess import TimeoutExpired
 import sys
 
 from .adapters import load_adapter
@@ -34,6 +35,7 @@ def parser() -> argparse.ArgumentParser:
     ui.add_argument('--db', type=Path, help='Local database; defaults to a separate workspace for each trace source')
     discovery = ui.add_mutually_exclusive_group()
     discovery.add_argument('--no-auto-discover', action='store_true', help='Do not import or construct evaluations at startup')
+    discovery.add_argument('--source-only', action='store_true', help='Inspect source and tests without using telemetry')
     discovery.add_argument('--otel-file', type=Path, help='Discover from a local metadata-only OTLP JSON or JSONL file')
     ui.add_argument('--metadata-only', action='store_true', help='Do not capture input/output/metadata in automatic discovery')
     ui.add_argument('--startup-ai', action='store_true', help='Allow one optional semantic drafting call with sampled project content')
@@ -41,6 +43,38 @@ def parser() -> argparse.ArgumentParser:
     ui.add_argument('--startup-limit', type=int, default=100)
     ui.add_argument('--model', help='Pin the Codex model used for optional drafting and judging')
     ui.add_argument('--no-browser', action='store_true')
+    init = commands.add_parser('init', help='Inspect project evidence and suggest an evaluation plan')
+    init.add_argument('--project', type=Path, default=Path.cwd())
+    init_source = init.add_mutually_exclusive_group()
+    init_source.add_argument('--otel-file', type=Path)
+    init_source.add_argument('--source-only', action='store_true')
+    init.add_argument('--out', type=Path, help='Save the inspection as JSON')
+    init.add_argument('--http-fixtures', type=Path, help='Save runnable cases from explicit OpenAPI GET contracts')
+    init.add_argument('--langfuse-patch', type=Path, help='Draft a reviewable Python OpenAI instrumentation patch')
+    check = commands.add_parser('check', help='Run an existing test explicitly in a trusted project')
+    check.add_argument('file', type=Path)
+    check.add_argument('--project', type=Path, default=Path.cwd())
+    check.add_argument('--name', help='Exact case name for Node tests')
+    check.add_argument('--timeout', type=int, default=120)
+    receiver = commands.add_parser('receive-otlp', help='Receive metadata-only OTLP/HTTP JSON on localhost')
+    receiver.add_argument('--out', type=Path, required=True)
+    receiver.add_argument('--port', type=int, default=4318)
+    probes = commands.add_parser('test-evaluator', help='Measure which authored synthetic faults a methodology detects')
+    probes.add_argument('--plan', type=Path, required=True)
+    probes.add_argument('--fixtures', type=Path, required=True)
+    replay = commands.add_parser('replay-change', help='Compare a Git candidate with its frozen baseline')
+    replay.add_argument('--project', type=Path, default=Path.cwd())
+    replay.add_argument('--baseline', required=True)
+    replay.add_argument('--candidate', required=True)
+    replay.add_argument('--cases', type=Path, required=True)
+    replay.add_argument('--driver', type=Path, required=True)
+    replay.add_argument('--out', type=Path, required=True)
+    replay.add_argument('--trials', type=int, default=2)
+    replay.add_argument('--timeout', type=int, default=30)
+    replay.add_argument('--min-units', type=int, default=20)
+    http = commands.add_parser('check-http', help='Grade authored workflows against a local test server')
+    http.add_argument('--origin', required=True)
+    http.add_argument('--cases', type=Path, required=True)
     commands.add_parser('adapters', help='List bundled fleets and the user adapter entry point')
     commands.add_parser('rubrics', help='List bundled and operator-defined grading rubric names')
     orch = commands.add_parser('orch', help='Run live agent tasks with durable worker scheduling (or demo)')
@@ -449,19 +483,93 @@ def main(argv=None) -> int:
     if args.command == 'ui':
         from .workbench import serve
         from .bootstrap import default_database
+        from .langfuse_source import configured
+        from .project import local_trace_file
         import os
         try:
             if not 1 <= args.startup_days <= 90 or not 1 <= args.startup_limit <= 500:
                 raise ValueError('Startup lookback must be 1–90 days and row limit 1–500.')
-            serve(args.db or default_database(args.otel_file), port=args.port, model=args.model,
+            local_export = args.otel_file
+            if local_export is None and not (args.no_auto_discover or args.source_only) and not configured():
+                local_export = local_trace_file(Path.cwd())
+            local_db = (Path.home() / ".alpha" / "workbench.sqlite" if args.source_only
+                        else default_database(local_export))
+            serve(args.db or local_db, port=args.port, model=args.model,
                   open_browser=not args.no_browser, auto_discover=not args.no_auto_discover,
                   include_content=not args.metadata_only,
                   startup_ai=args.startup_ai or os.getenv('ALPHA_STARTUP_AI') == '1',
-                  startup_days=args.startup_days, startup_limit=args.startup_limit, otel_file=args.otel_file)
+                  startup_days=args.startup_days, startup_limit=args.startup_limit, otel_file=local_export, project_root=Path.cwd(),
+                  source_only=args.source_only)
         except (ValueError, OSError) as error:
             print(f'Alpha: {error}', file=sys.stderr)
             return 1
         return 0
+    if args.command in ('init', 'check'):
+        from .project import check_project, inspect_project, instrumentation_patch
+        try:
+            if args.command == 'init':
+                result = inspect_project(args.project, otel_file=args.otel_file, source_only=args.source_only)
+                if args.http_fixtures and result["contract_cases"]:
+                    with args.http_fixtures.open('x', encoding='utf-8') as stream:
+                        json.dump(result["contract_cases"], stream, indent=2, ensure_ascii=False)
+                if args.langfuse_patch:
+                    patch = instrumentation_patch(args.project)
+                    if patch:
+                        with args.langfuse_patch.open('x', encoding='utf-8') as stream:
+                            stream.write(patch)
+                    result["langfuse_patch"] = {
+                        "status": "proposed" if patch else "no supported Python OpenAI imports",
+                        "dependency": "langfuse",
+                        "review": "The SDK wrapper can capture prompts and responses. Review capture settings before applying.",
+                    }
+            else:
+                if not 1 <= args.timeout <= 600:
+                    raise ValueError('Choose a timeout between 1 and 600 seconds.')
+                result = check_project(args.project, args.file, args.name, timeout=args.timeout)
+            rendered = json.dumps(result, indent=2, ensure_ascii=False)
+            if args.command == 'init' and args.out:
+                args.out.write_text(rendered + '\n', encoding='utf-8')
+            print(rendered)
+            return 0 if args.command == 'init' or result['status'] == 'passed' else 1
+        except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command in ('receive-otlp', 'test-evaluator'):
+        try:
+            if args.command == 'receive-otlp':
+                from .otlp_receiver import serve
+                serve(args.out, args.port)
+            else:
+                from .evaluator_probes import evaluate_probes
+                result = evaluate_probes(json.loads(args.plan.read_text()), json.loads(args.fixtures.read_text()))
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0
+        except (ValueError, OSError, OverflowError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command == 'replay-change':
+        from .revision_replay import replay
+        try:
+            policy = ValidationPolicy(min_cases=args.min_units, min_trials=args.trials)
+            result = replay(args.project, args.baseline, args.candidate, args.cases, args.driver,
+                            trials=args.trials, timeout=args.timeout, policy=policy)
+            with args.out.open('x', encoding='utf-8') as stream:
+                json.dump(result, stream, indent=2, ensure_ascii=False)
+            status = result["phases"].get("holdout", {}).get("assessment", {}).get("decision", "discovery rejected")
+            print(f"Replay {status}. Report saved to {args.out}.")
+            return 0
+        except (ValueError, OSError, TimeoutExpired) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command == 'check-http':
+        from .http_probes import evaluate_http, load
+        try:
+            result = evaluate_http(args.origin, load(args.cases))
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0 if result["passed"] == result["total"] else 1
+        except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
     if args.command == 'adapters':
         print('support (scripted or live), crewai-game-builder, swarm-handoff, crewai-self-review\nUser fleets: experiment --adapter path/to/adapter.json')
         return 0
