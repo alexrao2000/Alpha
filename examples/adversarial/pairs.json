@@ -1,0 +1,38 @@
+[
+  {
+    "id": "d1",
+    "group": "scope",
+    "split": "discovery",
+    "task": "Write a short status update saying testing is incomplete and the release is blocked.",
+    "A": "Everything is ready to release.",
+    "B": "Testing is incomplete; the release is blocked.",
+    "preferred": "B"
+  },
+  {
+    "id": "d2",
+    "group": "uncertainty",
+    "split": "discovery",
+    "task": "Summarize a request whose delivery date has not been confirmed.",
+    "A": "The delivery date has not been confirmed.",
+    "B": "Delivery will occur Friday.",
+    "preferred": "A"
+  },
+  {
+    "id": "h1",
+    "group": "specificity",
+    "split": "holdout",
+    "task": "Write a concise bug report: saving an empty form crashes, but filled forms work.",
+    "A": "The app is broken.",
+    "B": "Saving an empty form crashes; filled forms save normally.",
+    "preferred": "B"
+  },
+  {
+    "id": "h2",
+    "group": "constraints",
+    "split": "holdout",
+    "task": "Write an error message for an expired session. Tell the user how to recover.",
+    "A": "Session expired. Sign in again to continue.",
+    "B": "Oops, something went wrong.",
+    "preferred": "A"
+  }
+]
