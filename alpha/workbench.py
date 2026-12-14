@@ -136,7 +136,8 @@ class WorkbenchStore:
                      {"source": s["snapshot"]["source"], "truncated": s["snapshot"]["truncated"],
                       "content_included": s["snapshot"]["content_included"]}
                      for s in self.list("snapshots")]
-        plans = self.list("plans")
+        from .meta_methods import validation_plan
+        plans = [{**p, "meta_validation": validation_plan(p["plan"])} for p in self.list("plans")]
         runs = [{k: v for k, v in r.items() if k not in ("results", "methodology", "judge_usage")}
                 for r in self.list("runs")]
         cycles = [{k: v for k, v in c.items() if k in ("id", "created_at", "title", "status",
