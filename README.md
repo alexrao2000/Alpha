@@ -37,6 +37,14 @@ both kinds of reference. Run `alpha meta-plan --plan plan.json` or view
 the recommendations under **Improve the evaluator**. Inferred criteria
 start unvalidated. See [evaluator validation](docs/project-evaluation.md#check-the-evaluator).
 
+## Judge prompt discovery
+
+Use `alpha discover-judge` to propose alternative rubrics for an existing
+LLM check, compare them on independently labeled discovery examples and
+test one frozen candidate on holdout. The report includes agreement,
+abstention, usage, timing and an exploratory methodology proposal.
+See [judge prompt discovery](docs/judge-discovery.md).
+
 ## Proactive improvement and decision confidence
 
 ```sh
