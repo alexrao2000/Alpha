@@ -62,8 +62,11 @@ class AdversarialTests(unittest.IsolatedAsyncioTestCase):
         result = await experiment(cases(), DEFAULT_RUBRIC, Backend())
         template = review_template(result)
         self.assertNotIn("mapping", template["pairs"][0])
-        template["pairs"][0]["preferred"] = "A"
-        expected = result["review_pairs"][0]["mapping"]["A"]
+        pair = next(p for p in result["review_pairs"] if set(p["mapping"].values()) == {"fixed", "original"})
+        item = next(p for p in template["pairs"] if p["id"] == pair["id"])
+        self.assertEqual(len(item["id"]), 64)
+        item["preferred"] = "A"
+        expected = pair["mapping"]["A"]
         scored = score_reviews(result, template)
         self.assertEqual(scored["reviewed"], 1)
         self.assertEqual(scored["total"], 3)
