@@ -206,6 +206,9 @@ class Workbench:
             empty = "No recent observations. Send a trace to Langfuse or widen the lookback in Data."
         if not raw["rows"]:
             return {"status": "empty", "message": empty}
+        from .modalities import attach_observations
+        if self.project is not None:
+            self.project["modality_profile"] = attach_observations(self.project.get("modality_profile"), raw["rows"])
         result = boot.construct_suite(raw)
         sample = raw if self.otel_file is not None else {
             "rows": raw["rows"], "api_version": raw["api_version"], "content": include_content,

@@ -19,6 +19,29 @@ success response, `alpha init --http-fixtures local-cases.json` can generate
 a runnable status check and assertions for required constant response fields.
 Example values stay out of the assertions.
 
+## Discover applicable evaluation modalities
+
+Project inspection now recommends text, structured data/code, images, audio,
+video, browser interactions and tool effects/state as separate evidence
+surfaces. Run `alpha init` to see the source-only profile, or `alpha ui` to
+see the profile enriched with a bounded Langfuse or OTLP sample when available.
+The recommendations appear under Project Evidence.
+
+High applicability means a concrete source pattern or an explicit structured
+trace marker was found. Possible means only weaker source or dependency
+hints were found. Unknown means no supporting evidence was found in the
+bounded scan, not that the modality is irrelevant. Counts of sampled
+observations and observations containing payloads help distinguish missing
+instrumentation from observed use. Operation counts show which workflows
+actually carry each modality; they are not estimates of business importance
+or independent task frequency.
+
+This first pass does not download media, send content to a model, execute
+a browser or automatically create a visual/audio/video judge. Source patterns
+may match unused code or tests. Review the evidence and use an appropriate
+independent reference before executing an evaluator. A screenshot test
+candidate is not proof that screenshot quality has been verified.
+
 ## Run native and black-box checks
 
 ```sh

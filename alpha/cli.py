@@ -78,6 +78,16 @@ def parser() -> argparse.ArgumentParser:
     http = commands.add_parser('check-http', help='Grade authored workflows against a local test server')
     http.add_argument('--origin', required=True)
     http.add_argument('--cases', type=Path, required=True)
+    adversarial = commands.add_parser('adversarial', help='Experiment with adaptive evaluators and generator revisions')
+    adversarial.add_argument('--cases', type=Path, required=True, help='Independent labeled preference pairs')
+    adversarial.add_argument('--out', type=Path, required=True, help='New output directory')
+    adversarial.add_argument('-r', '--rubric')
+    adversarial.add_argument('--model', help='Pin the Codex model')
+    adversarial.add_argument('--max-calls', type=int, default=48)
+    adversarial.add_argument('--no-revision', action='store_true', help='Compare only fixed and adaptive judges')
+    review = commands.add_parser('adversarial-review', help='Score independent reviews of generated revisions')
+    review.add_argument('report', type=Path)
+    review.add_argument('reviews', type=Path)
     commands.add_parser('adapters', help='List bundled fleets and the user adapter entry point')
     commands.add_parser('rubrics', help='List bundled and operator-defined grading rubric names')
     orch = commands.add_parser('orch', help='Run live agent tasks with durable worker scheduling (or demo)')
@@ -581,6 +591,32 @@ def main(argv=None) -> int:
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0 if result["passed"] == result["total"] else 1
         except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command in ('adversarial', 'adversarial-review'):
+        from .adversarial import experiment as adaptive_experiment, review_template, score_reviews
+        try:
+            if args.command == 'adversarial-review':
+                result = score_reviews(json.loads(args.report.read_text(encoding='utf-8')),
+                                       json.loads(args.reviews.read_text(encoding='utf-8')))
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+            else:
+                if args.out.exists():
+                    raise ValueError('Choose a new output directory.')
+                cases = json.loads(args.cases.read_text(encoding='utf-8'))
+                result = asyncio.run(adaptive_experiment(
+                    cases, load_rubric(args.rubric), CodexBackend(model=args.model),
+                    max_calls=args.max_calls, revise=not args.no_revision))
+                args.out.mkdir(parents=True, exist_ok=False)
+                for filename, data in (('adversarial.json', result),
+                                       ('review-template.json', review_template(result))):
+                    (args.out / filename).write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n',
+                                                     encoding='utf-8')
+                print(f"Experiment saved to {args.out}. Revision quality: {result['revision_quality']}.")
+            return 0
+        except (asyncio.CancelledError, KeyboardInterrupt):
+            return 130
+        except (ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
             print(f'Alpha: {error}', file=sys.stderr)
             return 1
     if args.command == 'adapters':

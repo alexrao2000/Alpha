@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from . import langfuse_source
+from .modalities import ModalityDiscovery
 
 
 EXCLUDED = {"node_modules", "vendor", "dist", "build", "coverage", "__pycache__", "integrations"}
@@ -82,7 +83,9 @@ def dependency_names(root):
             content = read_source(root / name)
         except OSError:
             continue
-        dependencies.update(re.findall(r"\b(?:langfuse|openai|anthropic|opentelemetry-[\w-]+)\b", content))
+        dependencies.update(name.lower() for name in re.findall(
+            r"\b(?:langfuse|openai|anthropic|opentelemetry-[\w-]+|pillow|opencv-python|pydub|librosa|soundfile|torchaudio|moviepy|ffmpeg-python|selenium|playwright|pydantic|jsonschema|psycopg|sqlalchemy)\b",
+            content, re.I))
     return dependencies
 
 
@@ -158,12 +161,14 @@ def inspect_project(root, *, otel_file=None, source_only=False):
         instrumentation = "Start with local tests. Instrument the relevant runtime operations if you need measured model or tool activity."
 
     cases, endpoints = [], {}
+    modalities = ModalityDiscovery(dependencies)
     for path in files(root):
         try:
             source = read_source(path)
         except OSError:
             continue
         relpath = path.relative_to(root).as_posix()
+        modalities.observe_source(relpath, source, is_test=bool(TEST_FILE.fullmatch(path.name)))
         for title, line in test_cases(path, source):
             method = next((label for label, pattern in TEST_METHODS if re.search(pattern, title, re.I)),
                           "Native tests")
@@ -179,7 +184,7 @@ def inspect_project(root, *, otel_file=None, source_only=False):
         if len(suite) < 3:
             suite.append(case)
     return {"source": telemetry, "instrumentation": instrumentation, "suites": suites,
-            "contract_cases": contract_cases(root),
+            "contract_cases": contract_cases(root), "modality_profile": modalities.report(),
             "test_count": len(cases), "cases": cases[:500], "endpoints": list(endpoints.values())[:100]}
 
 
