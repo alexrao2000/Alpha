@@ -28,10 +28,10 @@ SOURCE_RULES = {
              r"\b(?:chat|prompt|summariz\w*|conversation)\b"),
     "structured": (r"\b(?:json_schema|response_format|JSON\.parse|zod|BaseModel|safeParse|jsonschema)\b",
                    r"\b(?:schema|validation|calculate|parser)\b"),
-    "image": (r"\b(?:input_image|image_url|image_generation|toHaveScreenshot|screenshot\s*\(|WebGLRenderingContext|drawImage\s*\(|canvas\.getContext|images\.generate)\b",
+    "image": (r"\b(?:input_image|image_url|image_generation|toHaveScreenshot|screenshot|WebGLRenderingContext|drawImage|canvas\.getContext|images\.generate)\b",
               r"\b(?:image|screenshot|webgl|canvas|visual)\b"),
-    "audio": (r"\b(?:input_audio|output_audio|AudioContext|audio\.transcriptions|audio\.speech|MediaRecorder|AudioWorklet|speechSynthesis)\b",
-              r"\b(?:audio|speech|microphone|transcrib\w*)\b"),
+    "audio": (r"\b(?:input_audio|output_audio|AudioContext|audio\.transcriptions|audio\.speech|AudioWorklet|speechSynthesis)\b",
+              r"\b(?:audio|speech|microphone|MediaRecorder|transcrib\w*)\b"),
     "video": (r"\b(?:input_video|video_url|VideoFrame|VideoDecoder|requestVideoFrameCallback|HTMLVideoElement)\b|<video\b",
               r"\b(?:video|webrtc|RTCPeerConnection|getUserMedia)\b"),
     "browser": (r"\b(?:document\.querySelector|page\.goto|page\.getByRole|page\.locator|page\.click|browser\.newPage|document\.createElement)\b",
@@ -101,8 +101,11 @@ def payload_modalities(value):
         elif isinstance(item, list):
             stack.extend((child, depth + 1) for child in item[:64] if isinstance(child, (dict, list)))
         elif depth == 0 and isinstance(item, str) and item.strip():
-            # Do not decode URLs, inline files or serialized JSON heuristically.
-            found.add("text")
+            prefix = item[:32].lower()
+            mime_kind = next((kind for mime, kind in MEDIA_PREFIXES.items()
+                              if prefix.startswith("data:" + mime)), None)
+            # Recognize explicit MIME data URLs without decoding their content.
+            found.add(mime_kind or "text")
     return found
 
 
