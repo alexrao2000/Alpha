@@ -83,7 +83,9 @@ def dependency_names(root):
             content = read_source(root / name)
         except OSError:
             continue
-        dependencies.update(re.findall(r"\b(?:langfuse|openai|anthropic|opentelemetry-[\w-]+)\b", content))
+        dependencies.update(name.lower() for name in re.findall(
+            r"\b(?:langfuse|openai|anthropic|opentelemetry-[\w-]+|pillow|opencv-python|pydub|librosa|soundfile|torchaudio|moviepy|ffmpeg-python|selenium|playwright|pydantic|jsonschema|psycopg|sqlalchemy)\b",
+            content, re.I))
     return dependencies
 
 
