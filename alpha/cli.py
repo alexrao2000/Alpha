@@ -62,6 +62,9 @@ def parser() -> argparse.ArgumentParser:
     probes = commands.add_parser('test-evaluator', help='Measure which authored synthetic faults a methodology detects')
     probes.add_argument('--plan', type=Path, required=True)
     probes.add_argument('--fixtures', type=Path, required=True)
+    meta_plan = commands.add_parser('meta-plan', help='Recommend how to validate each evaluator and measure its contribution')
+    meta_plan.add_argument('--plan', type=Path, required=True)
+    meta_plan.add_argument('--references', type=Path, help='Optional per-check reference descriptions and evidence types')
     replay = commands.add_parser('replay-change', help='Compare a Git candidate with its frozen baseline')
     replay.add_argument('--project', type=Path, default=Path.cwd())
     replay.add_argument('--baseline', required=True)
@@ -531,6 +534,16 @@ def main(argv=None) -> int:
                 args.out.write_text(rendered + '\n', encoding='utf-8')
             print(rendered)
             return 0 if args.command == 'init' or result['status'] == 'passed' else 1
+        except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command == 'meta-plan':
+        from .meta_methods import validation_plan
+        try:
+            references = json.loads(args.references.read_text(encoding='utf-8')) if args.references else None
+            result = validation_plan(json.loads(args.plan.read_text(encoding='utf-8')), references)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0
         except (ValueError, OSError) as error:
             print(f'Alpha: {error}', file=sys.stderr)
             return 1
