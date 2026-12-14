@@ -45,6 +45,7 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
   <section class="panel stack hidden" id="projectEvidence">
     <div><h2>Project Evidence</h2><p class="muted" id="projectSummary"></p></div>
     <p class="muted" id="instrumentation"></p>
+    <details open><summary>Applicable Evaluation Modalities</summary><p class="muted" id="modalitySummary"></p><ul id="projectModalities"></ul><p class="muted">Recommendations require verification. A trace marker does not mean the underlying media is available.</p><details><summary>Observed Modalities by Operation</summary><ul id="modalityOperations"></ul></details></details>
     <details><summary>Review Suggested Evaluation Suites</summary><ul id="projectTests"></ul></details>
     <details><summary>Review HTTP Operations</summary><ul id="projectEndpoints"></ul></details>
   </section>
@@ -239,6 +240,10 @@ function renderProject(){
  if(!project)return;
  $("projectSummary").textContent=project.test_count+" native test candidates and "+project.endpoints.length+" HTTP operations found. Run a candidate with alpha check from the project directory."+(project.contract_cases.length?" Export "+project.contract_cases.length+" runnable contract cases with alpha init --http-fixtures.":"");
  $("instrumentation").textContent=project.instrumentation;
+ const profile=project.modality_profile;
+ $("modalitySummary").textContent=profile?profile.source_files_scanned+" source files inspected; "+profile.rows_with_payload+" of "+profile.sampled_rows+" sampled observations contained inputs or outputs. Applicability is a heuristic, not a measured quality score.":"No modality evidence available.";
+ $("projectModalities").replaceChildren(...(profile?.modalities||[]).map(m=>nodes("li",m.label+" · "+m.applicability+" applicability · "+m.direct_source_files+" direct source files"+(m.sampled_rows?" · "+m.observed_rows+"/"+m.sampled_rows+" observed rows":"")+" — "+m.recommendation)));
+ $("modalityOperations").replaceChildren(...(profile?.operations||[]).map(o=>nodes("li",o.name+" ("+o.rows+" rows): "+(Object.entries(o.observed_modalities).map(([kind,count])=>kind+" "+count+"/"+o.rows).join(", ")||"no modality evidence"))));
  $("projectTests").replaceChildren(...Object.values(project.suites).flat().map(test=>nodes("li",test.method+" · "+test.name+" ("+test.file+":"+test.line+")")));
  $("projectEndpoints").replaceChildren(...project.endpoints.slice(0,20).map(endpoint=>nodes("li",endpoint.method+" "+endpoint.path)));
 }
