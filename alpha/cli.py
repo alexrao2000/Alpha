@@ -62,6 +62,15 @@ def parser() -> argparse.ArgumentParser:
     probes = commands.add_parser('test-evaluator', help='Measure which authored synthetic faults a methodology detects')
     probes.add_argument('--plan', type=Path, required=True)
     probes.add_argument('--fixtures', type=Path, required=True)
+    judge_search = commands.add_parser('discover-judge', help='Discover and compare judge prompts using independent reference labels')
+    judge_search.add_argument('--plan', type=Path, required=True)
+    judge_search.add_argument('--check', required=True, help='Existing LLM check ID')
+    judge_search.add_argument('--cases', type=Path, required=True)
+    judge_search.add_argument('--requirements', type=Path, help='Optional trusted criterion requirements as text')
+    judge_search.add_argument('--candidates', type=int, default=3)
+    judge_search.add_argument('--max-calls', type=int, default=100)
+    judge_search.add_argument('--model')
+    judge_search.add_argument('--out', type=Path, required=True)
     meta_plan = commands.add_parser('meta-plan', help='Recommend how to validate each evaluator and measure its contribution')
     meta_plan.add_argument('--plan', type=Path, required=True)
     meta_plan.add_argument('--references', type=Path, help='Optional per-check reference descriptions and evidence types')
@@ -545,6 +554,25 @@ def main(argv=None) -> int:
             print(rendered)
             return 0 if args.command == 'init' or result['status'] == 'passed' else 1
         except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command == 'discover-judge':
+        from .judge_discovery import discover
+        try:
+            if args.out.exists():
+                raise ValueError('Choose a new report path; use fresh holdout evidence for each search.')
+            report = asyncio.run(discover(
+                json.loads(args.plan.read_text(encoding='utf-8')), args.check,
+                json.loads(args.cases.read_text(encoding='utf-8')), CodexBackend(model=args.model),
+                candidates=args.candidates, max_calls=args.max_calls,
+                requirements=args.requirements.read_text(encoding='utf-8') if args.requirements else ''))
+            with args.out.open('x', encoding='utf-8') as stream:
+                json.dump(report, stream, indent=2, ensure_ascii=False)
+            print(f"Judge discovery: {report['status']}. Report saved to {args.out}.")
+            return 0
+        except (asyncio.CancelledError, KeyboardInterrupt):
+            return 130
+        except (ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
             print(f'Alpha: {error}', file=sys.stderr)
             return 1
     if args.command == 'meta-plan':
