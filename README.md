@@ -19,6 +19,14 @@ Use `alpha init` to discover test candidates from a checkout. See the
 local HTTP workflows, telemetry-free onboarding, OTLP reception, evaluator
 fault probes, and replaying a change against a frozen baseline.
 
+## Experimental adaptive evaluation
+
+Use `alpha adversarial` to compare fixed and discovery-adapted evaluators,
+then compare unchanged outputs with one critique-driven revision under each
+rubric. Fresh independent preferences, not the adapted judge's own scores,
+measure revision quality. The experiment is opt-in and does not alter the
+existing redundant-work search. See [the experimental guide](docs/adversarial.md).
+
 ## Proactive improvement and decision confidence
 
 ```sh
