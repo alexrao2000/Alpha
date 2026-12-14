@@ -19,6 +19,16 @@ Use `alpha init` to discover test candidates from a checkout. See the
 local HTTP workflows, telemetry-free onboarding, OTLP reception, evaluator
 fault probes, and replaying a change against a frozen baseline.
 
+## Validate the evaluations themselves
+
+Alpha recommends validation methods per criterion: independently verified
+answers and fault/harmless-variation probes for objective requirements,
+held-out human preferences for subjective requirements, and controlled
+with/without comparisons for practical contribution. Mixed tasks can use
+both kinds of reference. Run `alpha meta-plan --plan plan.json` or view
+the recommendations under **Improve the evaluator**. Inferred criteria
+start unvalidated. See [evaluator validation](docs/project-evaluation.md#check-the-evaluator).
+
 ## Proactive improvement and decision confidence
 
 ```sh
