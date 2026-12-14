@@ -19,15 +19,17 @@ MAX_OPERATIONS = 8
 MAX_SHAPE_FIELDS = 4
 
 
-def project_identity():
+def project_identity(otel_file=None):
+    if otel_file is not None:
+        return fingerprint({"otlp_file": str(Path(otel_file).resolve())})[:20]
     host, public, _secret = lf.connection_settings()
     return fingerprint({"host": host, "public": public})[:20]
 
 
-def default_database():
+def default_database(otel_file=None):
     base = Path.home() / ".alpha"
-    if lf.configured():
-        return base / ("workbench-" + project_identity() + ".sqlite")
+    if otel_file is not None or lf.configured():
+        return base / ("workbench-" + project_identity(otel_file) + ".sqlite")
     return base / "workbench.sqlite"
 
 

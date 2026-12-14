@@ -1,6 +1,6 @@
 # Alpha evaluation workbench
 
-The workbench is a local browser application for building, revising and running repeatable evaluations on existing project telemetry. It does not replace Langfuse or require a project to change how it emits traces.
+The workbench is a local browser application for building, revising and running repeatable evaluations on existing project telemetry. It reads local OpenTelemetry exports or an existing Langfuse project.
 
 ## Start: automatic project discovery
 
@@ -55,6 +55,30 @@ the default is ~/.alpha/workbench.sqlite. Existing users can open an older
 database explicitly with `--db ~/.alpha/workbench.sqlite`. It contains snapshots, methodology revisions, run results and manual review history. Do not commit it. Back up or remove the local database only while the server is stopped. It is not encrypted at rest by Alpha.
 
 This is a single-user local development application, not a hosted multi-tenant service. It binds to loopback, verifies Host and Origin on writes, uses a random session request token, does not log request content and serves no external JavaScript. Do not expose it through a public proxy. Anyone with access to your local user account may have access to the database.
+
+## Open a local OpenTelemetry export
+
+```sh
+alpha ui --otel-file /path/to/traces.jsonl
+```
+
+Use an [OTLP/HTTP JSON trace export](https://opentelemetry.io/docs/specs/otlp/#json-protobuf-encoding).
+Alpha accepts one `resourceSpans` request object or one such object per nonempty
+line. It reads the file locally even when Langfuse keys are configured. The
+default workspace is keyed by the file's resolved path. Use **Rediscover** to
+read the same file again. Run all automated checks to score the saved sample.
+
+The import keeps span names and IDs, parent links, timestamps, status, and
+standard GenAI model and token fields when present. Use exports with
+non-sensitive span and model names. Alpha skips prompts, replies, events,
+resource attributes, and other span attributes. Cost stays unmeasured.
+Alpha imports the last 100 distinct spans in file order by default. Use
+`--startup-limit` to change the cap up to 500. The file limit is 20 MiB.
+The Langfuse lookback setting does not apply to file imports.
+
+The generated checks describe recorded performance and span errors. Use a
+[fresh application evaluation](#review-and-iterate) to check whether an
+agent gave the right answer or changed application state correctly.
 
 ## Connect an instrumented project
 

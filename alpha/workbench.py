@@ -15,6 +15,7 @@ import uuid
 import webbrowser
 
 from . import langfuse_source as lf
+from . import otlp_source
 from . import bootstrap as boot
 from .backends import CodexBackend
 from .meta_evaluation import (reference_set, groups, optimize, compare_holdout,
@@ -169,30 +170,41 @@ def sample_snapshot():
 
 
 class Workbench:
-    def __init__(self, store, model=None):
+    def __init__(self, store, model=None, *, otel_file=None):
         self.store, self.model = store, model
+        self.otel_file = Path(otel_file).resolve() if otel_file is not None else None
         self.lock = threading.Lock()
         self.startup = {"status": "idle"}
         self.startup_options = {"include_content": True, "semantic": False, "days": 30, "limit": 100}
 
     def discover_project(self, *, include_content=True, semantic=False, days=30, limit=100):
         """Read a bounded project sample and persist a suite without replacing edits."""
-        project = boot.project_identity()
-        try:
-            raw = lf.import_observations(days=days, limit=limit, include_content=include_content)
-        except ValueError as exc:
-            if not str(exc).startswith(("Langfuse returned HTTP 404;", "Langfuse returned HTTP 405;")):
-                raise
-            raw = lf.import_observations(days=days, limit=limit, include_content=include_content, api_version="v1")
+        project = boot.project_identity(self.otel_file)
+        if self.otel_file is not None:
+            raw = otlp_source.import_traces(self.otel_file, limit=limit)
+            include_content = False
+            title = "OpenTelemetry trace file"
+            empty = "No spans in the OTLP file. Export traces, then rediscover."
+        else:
+            try:
+                raw = lf.import_observations(days=days, limit=limit, include_content=include_content)
+            except ValueError as exc:
+                if not str(exc).startswith(("Langfuse returned HTTP 404;", "Langfuse returned HTTP 405;")):
+                    raise
+                raw = lf.import_observations(days=days, limit=limit, include_content=include_content,
+                                             api_version="v1")
+            title = "Langfuse · automatic discovery"
+            empty = "No recent observations. Send a trace to Langfuse or widen the lookback in Data."
         if not raw["rows"]:
-            return {"status": "empty", "message": "No recent observations. Send a trace to Langfuse or widen the lookback in Data."}
+            return {"status": "empty", "message": empty}
         result = boot.construct_suite(raw)
-        sample_key = fingerprint({"rows": raw["rows"], "api_version": raw["api_version"],
-                                  "content": include_content})
+        sample = raw if self.otel_file is not None else {
+            "rows": raw["rows"], "api_version": raw["api_version"], "content": include_content,
+        }
+        sample_key = fingerprint(sample)
         previous = [r for r in self.store.list("bootstraps") if r["project"] == project]
         same = next((r for r in previous if r["sample_key"] == sample_key), None)
-        source = self.store.get("snapshots", same["snapshot_id"]) if same else self.store.add_snapshot(
-            raw, "Langfuse · automatic discovery")
+        source = self.store.get("snapshots", same["snapshot_id"]) if same else self.store.add_snapshot(raw, title)
         # Reuse generated families if their structure is unchanged. The most
         # recent saved revision is selected, including the operator's edits.
         existing = {}
@@ -237,14 +249,14 @@ class Workbench:
             next((p["structure"] for p in entries if p["structure"].startswith("semantic-")), None),
             "observation_count": result["observation_count"], "operation_count": result["operation_count"],
             "omitted_operations": result["omitted_operations"], "content_included": include_content,
-            "api_version": raw["api_version"], "truncated": raw["truncated"], "semantic_note": semantic_note})
+            "api_version": raw.get("api_version"), "truncated": raw["truncated"], "semantic_note": semantic_note})
         return {"status": "ready", **{k: v for k, v in record.items() if k not in ("project", "sample_key")}}
 
     def initialize(self):
         with self.lock:
             self.startup = {"status": "loading"}
             try:
-                if not lf.configured():
+                if self.otel_file is None and not lf.configured():
                     self.startup = {"status": "unconfigured", "message": "No complete Langfuse credentials found in the environment or current project."}
                 else:
                     self.startup = self.discover_project(**self.startup_options)
@@ -266,8 +278,8 @@ class Workbench:
             return self.startup
         if route == "/api/bootstrap/run":
             record = self.store.get("bootstraps", data["bootstrap_id"])
-            if record["project"] != boot.project_identity():
-                raise ValueError("This suite belongs to a different Langfuse project.")
+            if record["project"] != boot.project_identity(self.otel_file):
+                raise ValueError("This suite belongs to a different trace source.")
             source = self.store.get("snapshots", record["snapshot_id"])
             results = []
             saved_plans = self.store.list("plans")
@@ -438,8 +450,8 @@ class Workbench:
 
 
 def serve(path, *, port=8765, model=None, open_browser=True, auto_discover=True,
-          include_content=True, startup_ai=False, startup_days=30, startup_limit=100):
-    app = Workbench(WorkbenchStore(path), model)
+          include_content=True, startup_ai=False, startup_days=30, startup_limit=100, otel_file=None):
+    app = Workbench(WorkbenchStore(path), model, otel_file=otel_file)
     app.startup_options = {"include_content": include_content, "semantic": startup_ai,
                            "days": startup_days, "limit": startup_limit}
     app.startup = {"status": "loading" if auto_discover else "disabled"}
@@ -487,7 +499,8 @@ def serve(path, *, port=8765, model=None, open_browser=True, auto_discover=True,
                 return
             try:
                 if route == "/api/index":
-                    self.send_json(200, {**app.store.index(), "startup": app.startup})
+                    self.send_json(200, {**app.store.index(), "startup": app.startup,
+                                         "discovery_source": "otlp" if app.otel_file is not None else "langfuse"})
                     return
                 parts = route.strip("/").split("/")
                 if len(parts) == 3 and parts[0] == "api" and parts[1] in TABLES:
