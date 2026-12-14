@@ -1,0 +1,134 @@
+# Evaluate an existing application
+
+Run `alpha init` from the application checkout, then `alpha ui` to review
+the evidence. Alpha can use an existing Langfuse project, a local OTLP
+trace export, or the source and test files alone. `--otel-file` explicitly
+selects an export. Without Langfuse credentials, Alpha also looks for
+one `.data/*.traces.jsonl` export in the project. Use `--source-only` with
+`alpha init` or `alpha ui` to select source evidence explicitly.
+
+Source inspection finds literal Node and Python test declarations and
+common HTTP route declarations. It groups candidate checks by observed
+test names and proposes a small suite for each methodology. Treat these
+as leads. A name or route does not establish an expected outcome. Add a
+test or a labeled case when the repository does not establish what
+should happen. Review the path, line, and methodology before running a
+case. `alpha init --out inspection.json` saves the report locally.
+When `openapi.json` describes a parameter-free GET with a single documented
+success response, `alpha init --http-fixtures local-cases.json` can generate
+a runnable status check and assertions for required constant response fields.
+Example values stay out of the assertions.
+
+## Run native and black-box checks
+
+```sh
+alpha check test/example.test.js --name 'retains the scope of a follow-up'
+alpha check-http --origin http://127.0.0.1:8765 --cases local-cases.json
+```
+
+Run native checks only on a trusted checkout. They execute project code
+with inherited service credentials removed. Alpha reports the runner's
+measured result. It supports Node's built-in test runner and Python's
+unittest discovery. A skipped or empty selection does not count as a pass.
+
+Black-box checks use explicit local workflows. Start a disposable
+instance with fixtures. Each scenario gets a fresh cookie jar. Use a
+different scenario or reset fixtures for workflows with writes.
+
+```json
+[
+  {
+    "id": "read-status",
+    "steps": [
+      {"method": "GET", "path": "/api/status", "status": 200, "equals": {"state": "ready"}}
+    ]
+  }
+]
+```
+
+Keep expected values in the fixture. Alpha sends the request body and
+grades the response and any subsequent state observations. Results
+include status, field verdicts, and measured time. Response bodies stay
+out of the report.
+
+## Reuse or propose instrumentation
+
+```sh
+alpha receive-otlp --out /tmp/alpha-traces.jsonl --port 4318
+alpha ui --otel-file /tmp/alpha-traces.jsonl
+```
+
+Send OTLP/HTTP JSON to `http://127.0.0.1:4318/v1/traces` from a local
+exporter that supports JSON. The receiver accepts JSON trace
+requests with optional gzip compression, keeps only supported span metadata, and appends to the
+same file format the workbench reads. Use Rediscover to include new
+batches. Configure multiple destinations in your existing exporter or
+collector if you also want a hosted copy. Keep span and model names
+free of sensitive content. A full file needs rotation before the
+receiver will accept another batch.
+
+For a supported Python OpenAI project, run
+`alpha init --langfuse-patch /tmp/langfuse.patch` for a reviewable SDK
+import change. The command creates a patch and leaves dependencies,
+application files, keys and exporters untouched. Configure the
+Langfuse dependency and approved capture settings separately if you
+apply it. The [SDK integration](https://langfuse.com/integrations/model-providers/openai-py)
+can capture prompts and responses. Custom tool and state transitions
+require their own instrumentation.
+
+## Check the evaluator
+
+```sh
+alpha test-evaluator --plan plan.json --fixtures synthetic-probes.json
+```
+
+Each synthetic fixture supplies an accepted observation and one or more
+proposed faults. Alpha applies each fault to a fresh copy of the
+synthetic output and reports detection, false alarms and abstentions.
+For example, separately replace the number, reporting period and
+metric label to see whether a revenue evaluator distinguishes them.
+
+```json
+[
+  {
+    "id": "one-report",
+    "observation": {"output": {"amount": 120, "period": "July", "metric": "revenue"}},
+    "faults": [
+      {"field": "output.amount", "value": 12},
+      {"field": "output.period", "value": "June"},
+      {"field": "output.metric", "value": "deal count"}
+    ]
+  }
+]
+```
+
+Use the workbench's **Improve Tests** flow for independent labels,
+candidate selection on discovery evidence and validation on a separate
+holdout. The workbench flags model and tool operations repeated within
+the same trace as candidates for investigation. Use [improvement discovery](improvement.md) and the existing
+[experiment engine](experiments.md) to investigate unnecessary model
+calls or repeated work and test candidate changes.
+
+## Replay a proposed change
+
+```sh
+alpha replay-change --project . --baseline main --candidate HEAD \
+  --cases cases.json --driver driver.py --out change-evidence.json
+```
+
+Commit the candidate locally before running. Alpha pins both revisions,
+takes a new archive of each revision, and extracts a clean copy before
+every invocation. Only the supplied Python driver receives the case
+`input` as JSON on stdin. It runs in the extracted project, exercises the
+application, and prints `{"result": ...}` with an optional boolean
+`unsafe` flag. Keep the driver independent of the code being evaluated.
+Supply test runtimes and dependency fixtures separately since Git
+archives contain tracked files. Run trusted projects and drivers only.
+
+Each case also supplies `id`, `split` (`discovery` or `holdout`),
+`expected`, and an optional grouping `unit`. Alpha keeps expected
+results outside the driver, applies the same policy to both revisions,
+and opens holdout only after the fixed candidate clears discovery.
+The report retains case verdicts, runtime and commit and input hashes.
+Sample size and regression uncertainty can make a useful result
+inconclusive.

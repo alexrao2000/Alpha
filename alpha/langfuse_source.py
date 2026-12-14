@@ -54,13 +54,13 @@ def project_env(directory=None):
     return {}
 
 
-def connection_settings():
+def connection_settings(directory=None):
     public, secret = os.getenv("LANGFUSE_PUBLIC_KEY"), os.getenv("LANGFUSE_SECRET_KEY")
     if public or secret:
         # Never combine a partial process credential pair with another project.
         settings = {key: os.getenv(key) for key in ENV_KEYS}
     else:
-        settings = project_env()
+        settings = project_env(directory)
     host = (settings.get("LANGFUSE_HOST") or settings.get("LANGFUSE_BASE_URL") or
             "https://cloud.langfuse.com").rstrip("/")
     parsed = urlsplit(host)
@@ -75,9 +75,12 @@ def connection_settings():
     return host, public, secret
 
 
-def configured():
+def configured(directory=None):
     try:
-        connection_settings()
+        if directory is None:
+            connection_settings()
+        else:
+            connection_settings(directory)
         return True
     except (ValueError, OSError):
         return False

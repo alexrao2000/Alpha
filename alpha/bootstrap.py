@@ -33,6 +33,18 @@ def default_database(otel_file=None):
     return base / "workbench.sqlite"
 
 
+def repeated_operations(rows):
+    """Surface repeated model or tool activity worth testing against a replay."""
+    within_trace = Counter()
+    for row in rows:
+        trace, name, kind = (row.get(key) for key in ("traceId", "name", "type"))
+        if kind in ("GENERATION", "TOOL") and all(isinstance(part, str) and part for part in (trace, name)):
+            within_trace[(trace, name, kind)] += 1
+    by_operation = Counter((name, kind) for (_, name, kind), count in within_trace.items() if count > 1)
+    return [{"name": name, "type": kind, "traces": count}
+            for (name, kind), count in by_operation.most_common(5)]
+
+
 def json_type(value):
     if value is None:
         return "null"
