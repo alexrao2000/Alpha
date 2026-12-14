@@ -101,13 +101,71 @@ require their own instrumentation.
 
 ## Check the evaluator
 
+Alpha distinguishes three research questions:
+
+- **Objective validity:** Does an evaluator detect independently established
+  incorrect results without rejecting correct ones? Use reference calculations,
+  executable checks, verified state, or mutation probes with justified labels.
+- **Subjective validity:** Does an evaluator predict independent human
+  preferences or judgments? Use blinded comparisons, repeated judgments,
+  consistency and held-out task groups. A mutation is not automatically a
+  negative example for subjective quality.
+- **Practical contribution:** Does using the evaluator improve final outcomes
+  enough to justify its cost? Run matched workflows with and without the
+  evaluator (and optionally self-review or an alternative evaluator), using
+  independent final grading. Removing the entire harness instead measures
+  the harness as a whole, not the validity of its evaluator.
+
+A task can contain objective and subjective criteria. The type of judge
+does not determine which applies. For example, an LLM can judge against
+a verified reference answer, and a deterministic heuristic can be a proxy
+for subjective preference.
+
+Run:
+
+```sh
+alpha meta-plan --plan plan.json
+```
+
+This recommends validation methods per check, with a provisional basis and
+the evidence each method needs. The workbench displays the same recommendations
+automatically for the selected methodology under **Improve the evaluator**.
+All recommendations start unvalidated. Deterministic predicates are classified
+as objective at the predicate level; their intended threshold or expected
+value still needs justification. Semantic checks without clear reference
+or preference clues remain unknown. Decision uncertainty is a diagnostic
+signal and requires calibration against correct decisions or downstream
+outcomes, not a correctness claim.
+
+Override a proposed classification when an independent reference is known:
+
+```sh
+alpha meta-plan --plan plan.json --references references.json
+```
+
+For example, a reference description keyed by an existing check ID:
+
+```json
+{"revenue": {"basis": "objective", "reference": "Independent ledger calculation for the same reporting period"}}
+```
+
+These descriptions are not verified by Alpha. The planner does not execute
+experiments or infer ground truth from the evaluator under test.
+
+### Objective mutation probes
+
 ```sh
 alpha test-evaluator --plan plan.json --fixtures synthetic-probes.json
 ```
 
 Each synthetic fixture supplies an accepted observation and one or more
-proposed faults. Alpha applies each fault to a fresh copy of the
-synthetic output and reports detection, false alarms and abstentions.
+independently justified faults. Optionally provide harmless variations that
+remain correct under the same requirement. Alpha applies each change to a fresh
+copy and reports detection, false alarms, abstentions, and separate counts by
+probe type. Semantic and decision-diagnostic checks are excluded explicitly;
+a plan must contain at least one deterministic objective predicate.
+The operator supplies labels. Synthetic probe coverage does not establish
+coverage of natural model failures.
 For example, separately replace the number, reporting period and
 metric label to see whether a revenue evaluator distinguishes them.
 
@@ -120,7 +178,8 @@ metric label to see whether a revenue evaluator distinguishes them.
       {"field": "output.amount", "value": 12},
       {"field": "output.period", "value": "June"},
       {"field": "output.metric", "value": "deal count"}
-    ]
+    ],
+    "variations": [{"field": "output.amount", "value": 120.0}]
   }
 ]
 ```

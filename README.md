@@ -27,6 +27,16 @@ rubric. Fresh independent preferences, not the adapted judge's own scores,
 measure revision quality. The experiment is opt-in and does not alter the
 existing redundant-work search. See [the experimental guide](docs/adversarial.md).
 
+## Validate the evaluations themselves
+
+Alpha recommends validation methods per criterion: independently verified
+answers and fault/harmless-variation probes for objective requirements,
+held-out human preferences for subjective requirements, and controlled
+with/without comparisons for practical contribution. Mixed tasks can use
+both kinds of reference. Run `alpha meta-plan --plan plan.json` or view
+the recommendations under **Improve the evaluator**. Inferred criteria
+start unvalidated. See [evaluator validation](docs/project-evaluation.md#check-the-evaluator).
+
 ## Proactive improvement and decision confidence
 
 ```sh

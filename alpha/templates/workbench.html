@@ -73,6 +73,7 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
     <div class="section-title"><div><div class="eyebrow">05 / Meta-evaluation</div><h2>Improve the evaluator</h2></div><button id="metaDemo">Load labeled demo</button></div>
     <p class="muted">Find problems your existing checks miss. Use independent labels, test candidate criteria on discovery examples, then assess one frozen proposal on untouched holdout task units.</p>
     <label>Baseline methodology<select id="metaPlan"></select></label>
+    <details open><summary>Recommended validation methods</summary><p class="muted">Each criterion starts unvalidated. The type of judge does not determine whether its judgment is objective or subjective.</p><ul id="metaMethods"></ul><p class="note" id="metaContribution"></p></details>
     <div class="cols"><label>Discovery snapshot<select id="metaDiscovery"></select></label><label>Fresh holdout snapshot<select id="metaHoldout"></select></label></div>
     <p class="note">Human and LLM checks are not scored in this optimizer yet. Automated failures or uncertainty signals count as flags; missing evidence counts as abstention. A signal is not itself a correctness verdict.</p>
     <label>Candidate telemetry fields (comma-separated)<input id="metaFields" placeholder="metadata.correction_count, latency, totalUsage"></label>
@@ -197,8 +198,16 @@ function renderMetaIndex(){
  refill("metaPlan",index.plans,x=>x.plan.title+" · v"+x.revision);
  for(const id of ["metaDiscovery","metaHoldout"])refill(id,index.snapshots,x=>x.title+" · "+x.inventory.count+" rows");
  const list=$("metaHistory");list.replaceChildren();for(const cycle of index.cycles||[])list.append(card(cycle.title,cycle.status+" · "+dateLabel(cycle.created_at),activeCycle?.id===cycle.id,async()=>{activeCycle=await api("/api/cycles/"+encodeURIComponent(cycle.id));renderMetaIndex();renderCycle();view("improve")}));if(!list.children.length)empty(list,"No frozen cycles yet.");
- showMetaFields();
+ showMetaFields();showMetaMethods();
 }
+function showMetaMethods(){
+ const plan=index.plans.find(p=>p.id===$("metaPlan").value)?.meta_validation;
+ const target=$("metaMethods");target.replaceChildren();
+ if(!plan){target.append(nodes("li","Select a saved methodology."));$("metaContribution").textContent="";return;}
+ for(const c of plan.checks){const item=nodes("li");item.append(nodes("strong",c.label+" · "+c.basis+" · "+c.status),nodes("p",c.reason,"muted"));const methods=nodes("ul");for(const m of c.methods)methods.append(nodes("li",m.evidence+" "+m.measure));item.append(methods);target.append(item);}
+ $("metaContribution").textContent="Practical contribution — "+plan.practical_contribution.method+" "+plan.practical_contribution.note;
+}
+$("metaPlan").addEventListener("change",showMetaMethods);
 function showMetaFields(){const item=index.snapshots.find(x=>x.id===$("metaDiscovery").value);$("metaAvailable").textContent=item?Object.entries(item.inventory.fields).map(([k,v])=>k+" · "+v+"/"+item.inventory.count).join("\n"):"Select a discovery snapshot."}
 function readMetaLabels(which){const text=$("meta"+which+"Labels").value.trim();if(!text)return [];let value;try{value=JSON.parse(text)}catch{throw new Error(which+" labels are not valid JSON.")}if(!Array.isArray(value))throw new Error(which+" labels must be an array.");return value}
 function writeMetaLabels(which,labels){$("meta"+which+"Labels").value=JSON.stringify(labels,null,2)}
@@ -226,7 +235,7 @@ for(const which of ["Discovery","Holdout"]){
 event("metaPrev",async()=>{if(metaReview?.position>0){metaReview.position--;showMetaReview()}});
 event("metaNext",async()=>{if(metaReview&&metaReview.position+1<metaReview.rows.length){metaReview.position++;showMetaReview()}});
 event("metaSaveLabel",async()=>saveMetaLabel());
-event("metaDemo",async()=>{const d=await api("/api/cycle/demo",{});await refresh();$("metaPlan").value=d.plan_id;$("metaDiscovery").value=d.discovery_snapshot_id;$("metaHoldout").value=d.holdout_snapshot_id;writeMetaLabels("Discovery",d.discovery_labels);writeMetaLabels("Holdout",d.holdout_labels);$("metaFields").value=d.fields.join(", ");$("metaAttest").checked=false;clearMetaReview();showMetaFields();status("Synthetic example loaded. Labels are authored demo data, not real independent observations.")});
+event("metaDemo",async()=>{const d=await api("/api/cycle/demo",{});await refresh();$("metaPlan").value=d.plan_id;$("metaDiscovery").value=d.discovery_snapshot_id;$("metaHoldout").value=d.holdout_snapshot_id;writeMetaLabels("Discovery",d.discovery_labels);writeMetaLabels("Holdout",d.holdout_labels);$("metaFields").value=d.fields.join(", ");$("metaAttest").checked=false;clearMetaReview();showMetaFields();showMetaMethods();status("Synthetic example loaded. Labels are authored demo data, not real independent observations.")});
 event("metaDiscover",async()=>{clearMetaReview();const useAI=$("metaAI").checked;const result=await api("/api/cycle/discover",{plan_id:$("metaPlan").value,discovery_snapshot_id:$("metaDiscovery").value,holdout_snapshot_id:$("metaHoldout").value,discovery_labels:readMetaLabels("Discovery"),holdout_labels:readMetaLabels("Holdout"),fields:$("metaFields").value.split(",").map(s=>s.trim()).filter(Boolean),tolerance:Number($("metaTolerance").value),min_units:Number($("metaMinUnits").value),confidence:Number($("metaConfidence").value),reference_attested:$("metaAttest").checked,llm:useAI,allow_examples:useAI});activeCycle=result;await refresh();renderCycle()},"Searching discovery criteria…");
 event("metaValidate",async()=>{if(!activeCycle?.id)throw new Error("Select a frozen cycle.");activeCycle=await api("/api/cycle/validate",{cycle_id:activeCycle.id});await refresh();renderCycle()},"Evaluating frozen holdout…");
 event("metaAdopt",async()=>{const result=await api("/api/cycle/adopt",{cycle_id:activeCycle.id});activeCycle=result.cycle;await refresh();renderCycle();loadPlan(result.plan.plan,result.plan);view("build")});
