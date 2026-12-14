@@ -181,3 +181,22 @@ class ModalityDiscovery:
                 "Recommendations are not runnable multimodal judges or verified outcomes.",
             ],
         }
+
+
+def attach_observations(source_report, rows):
+    """Combine previously inspected source with a bounded trace sample."""
+    report = ModalityDiscovery().report(rows)
+    if not source_report:
+        return report
+    by_id = {entry["id"]: entry for entry in source_report["modalities"]}
+    for entry in report["modalities"]:
+        source = by_id[entry["id"]]
+        for key in ("direct_source_files", "hint_source_files", "test_candidates",
+                    "source_evidence", "dependency_hints"):
+            entry[key] = source[key]
+        if not entry["observed_rows"]:
+            entry["applicability"] = source["applicability"]
+    report["source_files_scanned"] = source_report["source_files_scanned"]
+    report["modalities"].sort(key=lambda e: (
+        {"high": 0, "possible": 1, "unknown": 2}[e["applicability"]], e["id"]))
+    return report
