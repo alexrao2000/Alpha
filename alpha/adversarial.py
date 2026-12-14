@@ -108,6 +108,8 @@ async def experiment(cases, rubric, backend, *, max_calls=48, revise=True):
     examples = [{"task": row["task"], "A": row["A"], "B": row["B"],
                  "reference": row["preferred"], "judgment": vote["winner"], "reason": vote["reason"]}
                 for row, vote in zip(discovery, before)]
+    if len(_json(examples).encode()) > 100_000:
+        raise ValueError("Discovery evidence exceeds 100 KB; use fewer or shorter examples.")
     proposal = await call("adapt-evaluator", text_schema("addendum"),
                           "Write a concise, general evaluation addendum to the existing rubric. "
                           "Learn from disagreements, but do not memorize examples, names or answers. "
@@ -142,12 +144,14 @@ async def experiment(cases, rubric, backend, *, max_calls=48, revise=True):
         revisions.append({"id": row["id"], "original": seed, **generated})
         # Display-level blinding: the mapping is kept separately in the report.
         for left, right in (("original", "fixed"), ("original", "adapted"), ("fixed", "adapted")):
-            key = _json([row["id"], left, right])
+            key = hashlib.sha256(_json([row["id"], left, right]).encode()).hexdigest()
             first, second = (right, left) if _swapped(key) else (left, right)
             artifacts = {"original": seed, **generated}
             reviews.append({"id": key, "case_id": row["id"], "task": row["task"],
                             "A": artifacts[first], "B": artifacts[second],
                             "mapping": {"A": first, "B": second}})
+
+    reviews.sort(key=lambda pair: pair["id"])
 
     def agreement(votes):
         correct = sum(v["winner"] == v["preferred"] for v in votes)
@@ -159,6 +163,12 @@ async def experiment(cases, rubric, backend, *, max_calls=48, revise=True):
         "discovery": {"fixed": agreement(before), "adapted": agreement(after)},
         "holdout": {"fixed": agreement(fixed_votes), "adapted": agreement(adapted_votes)},
         "revisions": revisions, "review_pairs": reviews, "calls": calls,
+        "revision_work": {
+            name: {"model_calls": sum(c["stage"] in (name + "-critique", name + "-revision") for c in calls),
+                   "elapsed_ms": sum(c["elapsed_ms"] for c in calls
+                                     if c["stage"] in (name + "-critique", name + "-revision"))}
+            for name in ("fixed", "adapted")
+        },
         "model_calls": len(calls), "revision_quality": "unreviewed" if revise else "not run",
         "limitations": ["Reference labels are operator-supplied, not verified human ground truth.",
                         "Agreement is descriptive; no statistical validation or automatic adoption.",
