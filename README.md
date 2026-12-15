@@ -67,6 +67,15 @@ alpha decisions decisions.json
 
 Discovery inspects baseline discovery evidence, optional feedback, agent observations, and decision API distributions to suggest improvements, even on successful tasks. The optional read-only model call generates hypotheses; explicit approval exports supported prompt candidates to the existing experiment engine. Holdout data is excluded from discovery. Decisions default to argmax and report uncertainty separately; escalation and expected-loss policies are explicit alternatives, not implicit overrides. See [the improvement guide](docs/improvement.md) for data formats, privacy, validation, and runtime policy boundaries.
 
+## Cross-workflow work reuse
+
+Use `alpha reuse` to annotate recorded requests with semantic tags, discover
+chronological reuse opportunities across separate agent workflows, and compare
+no reuse, exact caching and semantic reuse against independent reference
+outcomes. The experiment includes annotation budgets and conservative
+authorization, dependency and freshness gates. Recorded substitution is not
+proof of downstream savings; see [cross-workflow reuse](docs/cross-workflow-reuse.md).
+
 ## Workflow experiments
 
 - **Uncertainty-aware decisions:** exact task-level confidence bounds, repeated trials, imperfect baselines, and explicit inconclusive results.
