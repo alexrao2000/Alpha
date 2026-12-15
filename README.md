@@ -55,6 +55,17 @@ project-family partitions and industry/difficulty breakdowns.
 See [benchmark infrastructure](docs/eval-generator-benchmark.md) and
 [upstream candidate projects](docs/benchmark-candidates.md).
 
+### Benchmark datasets
+
+The planned public dataset repository is [Alpha Evals on Hugging Face](https://huggingface.co/datasets/arao519/browser-workflow-evals)
+(current repository name: `browser-workflow-evals`; intended name: `alpha-evals`).
+It is intended for versioned, redistributable development benchmark data,
+including recorded agent executions, task specifications and provenance.
+The initial synthetic smoke fixture lives in
+[`examples/eval-generator-benchmark`](examples/eval-generator-benchmark).
+Private holdout tasks and reference labels must remain outside the public dataset.
+No external benchmark release is claimed yet.
+
 ## Proactive improvement and decision confidence
 
 ```sh
