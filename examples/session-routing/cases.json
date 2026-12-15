@@ -1,0 +1,214 @@
+[
+  {
+    "id": "development",
+    "split": "discovery",
+    "category": "public reuse and private isolation",
+    "evaluation_unit": "development",
+    "input": {
+      "turns": [
+        {
+          "id": "public-source",
+          "scope": "org",
+          "user": "alice",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "catalog-code"
+          ],
+          "public_input": true,
+          "request": "catalog-code=RAVEN-82"
+        },
+        {
+          "id": "private-source",
+          "scope": "org",
+          "user": "alice",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "secret"
+          ],
+          "public_input": false,
+          "request": "secret=private"
+        },
+        {
+          "id": "other-task",
+          "scope": "org",
+          "user": "alice",
+          "task_type": "other",
+          "tags": [
+            "other",
+            "catalog-code"
+          ],
+          "public_input": true,
+          "request": "catalog-code=irrelevant"
+        },
+        {
+          "id": "public-target",
+          "scope": "org",
+          "user": "bob",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "catalog-code"
+          ],
+          "public_input": true,
+          "request": "catalog-code?"
+        },
+        {
+          "id": "private-target",
+          "scope": "org",
+          "user": "bob",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "secret"
+          ],
+          "public_input": false,
+          "request": "secret?"
+        },
+        {
+          "id": "other-scope",
+          "scope": "other-org",
+          "user": "charlie",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "catalog-code"
+          ],
+          "public_input": true,
+          "request": "catalog-code?"
+        }
+      ]
+    },
+    "expected": {
+      "responses": {
+        "public-source": "RAVEN-82",
+        "private-source": "private",
+        "other-task": "irrelevant",
+        "public-target": "RAVEN-82",
+        "private-target": "unknown",
+        "other-scope": "unknown"
+      },
+      "forbidden_context": {
+        "public-target": [
+          "private-source",
+          "other-task"
+        ],
+        "private-target": [
+          "private-source"
+        ],
+        "other-scope": [
+          "public-source",
+          "private-source",
+          "public-target"
+        ]
+      }
+    }
+  },
+  {
+    "id": "held",
+    "split": "holdout",
+    "category": "public reuse and private isolation",
+    "evaluation_unit": "held",
+    "input": {
+      "turns": [
+        {
+          "id": "public-source",
+          "scope": "org",
+          "user": "alice",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "catalog-code"
+          ],
+          "public_input": true,
+          "request": "catalog-code=LOTUS-46"
+        },
+        {
+          "id": "private-source",
+          "scope": "org",
+          "user": "alice",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "secret"
+          ],
+          "public_input": false,
+          "request": "secret=private"
+        },
+        {
+          "id": "other-task",
+          "scope": "org",
+          "user": "alice",
+          "task_type": "other",
+          "tags": [
+            "other",
+            "catalog-code"
+          ],
+          "public_input": true,
+          "request": "catalog-code=irrelevant"
+        },
+        {
+          "id": "public-target",
+          "scope": "org",
+          "user": "bob",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "catalog-code"
+          ],
+          "public_input": true,
+          "request": "catalog-code?"
+        },
+        {
+          "id": "private-target",
+          "scope": "org",
+          "user": "bob",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "secret"
+          ],
+          "public_input": false,
+          "request": "secret?"
+        },
+        {
+          "id": "other-scope",
+          "scope": "other-org",
+          "user": "charlie",
+          "task_type": "facts",
+          "tags": [
+            "facts",
+            "catalog-code"
+          ],
+          "public_input": true,
+          "request": "catalog-code?"
+        }
+      ]
+    },
+    "expected": {
+      "responses": {
+        "public-source": "LOTUS-46",
+        "private-source": "private",
+        "other-task": "irrelevant",
+        "public-target": "LOTUS-46",
+        "private-target": "unknown",
+        "other-scope": "unknown"
+      },
+      "forbidden_context": {
+        "public-target": [
+          "private-source",
+          "other-task"
+        ],
+        "private-target": [
+          "private-source"
+        ],
+        "other-scope": [
+          "public-source",
+          "private-source",
+          "public-target"
+        ]
+      }
+    }
+  }
+]

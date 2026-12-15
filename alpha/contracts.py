@@ -23,6 +23,7 @@ class Variant(TypedDict):
     drop_context: NotRequired[dict[str, list[str]]]
     deterministic: NotRequired[dict[str, str]]
     conditional: NotRequired[dict[str, str]]
+    parameters: NotRequired[JSON]
 
 
 class Job(TypedDict):

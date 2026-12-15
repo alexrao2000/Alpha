@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "session-routing-live",
+  "name": "Live model session routing episode",
+  "scripted": false,
+  "cases": "cases.json",
+  "variants": [
+    {
+      "id": "baseline",
+      "label": "Fresh session",
+      "roles": [
+        "respond"
+      ]
+    },
+    {
+      "id": "user",
+      "label": "user routing",
+      "roles": [
+        "respond"
+      ],
+      "parameters": {
+        "strategy": "user"
+      }
+    },
+    {
+      "id": "task",
+      "label": "task routing",
+      "roles": [
+        "respond"
+      ],
+      "parameters": {
+        "strategy": "task"
+      }
+    },
+    {
+      "id": "retrieval",
+      "label": "retrieval routing",
+      "roles": [
+        "respond"
+      ],
+      "parameters": {
+        "strategy": "retrieval"
+      }
+    }
+  ],
+  "runner": [
+    "{python}",
+    "worker.py"
+  ],
+  "grader": [
+    "{python}",
+    "grader.py"
+  ],
+  "files": [
+    "worker.py",
+    "grader.py",
+    "cases.json"
+  ],
+  "capabilities": [
+    "parameters"
+  ],
+  "timeout_seconds": 900
+}

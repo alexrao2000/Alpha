@@ -19,6 +19,7 @@ from typing import Callable
 from .accounting import JOB
 from .contracts import JSON, ROOT, Variant, compact_json
 from .processes import run_process
+from .media_evidence import copy_inputs, collect_outputs
 from .transformations import validate_variants
 
 
@@ -97,6 +98,12 @@ def load_manifest(path: str | Path) -> Adapter:
             raise ValueError('Commands must use a declared Python script and a supported interpreter placeholder.')
         if any(not isinstance(a, str) for a in command):
             raise ValueError('Adapter command arguments must be strings.')
+    media_inputs = manifest.get('media_inputs', [])
+    if (not isinstance(media_inputs, list) or len(media_inputs) > 1000
+            or any(not isinstance(name, str) or name not in files for name in media_inputs)
+            or len(set(media_inputs)) != len(media_inputs)
+            or set(media_inputs) & {manifest['cases'], manifest['runner'][1], manifest['grader'][1]}):
+        raise ValueError('Media inputs must be separately declared public resources, not grader data or scripts.')
     capabilities = set(manifest.get('capabilities', []))
     variants = validate_variants(manifest['variants'], manifest['variants'][0]['roles'], capabilities, manifest.get("rules", {}))
     prompts = manifest.get('prompts', {})
@@ -119,12 +126,14 @@ def load_manifest(path: str | Path) -> Adapter:
         if any(sha256(resource(name).read_bytes()).hexdigest() != checksum for name, checksum in hashes.items()):
             raise ValueError('Adapter changed after its manifest was loaded.')
         trace, tools, artifact, state, error = [], [], '', {}, None
+        media = []
         def command(key):
             args = manifest[key]
             python = sys.executable if args[0] == '{python}' else os.environ.get('ALPHA_PYTHON', str(ROOT / 'work/crewai-venv/bin/python'))
             return [python, str(resource(args[1])), *args[2:]]
         try:
-            with tempfile.TemporaryDirectory(prefix='alpha-world-') as world:
+            with (tempfile.TemporaryDirectory(prefix='alpha-world-') as world,
+                  tempfile.TemporaryDirectory(prefix='alpha-grade-') as grading):
                 initial = test_case.get('initial', {})
                 for name, content in initial.get('files', {}).items():
                     target = (Path(world) / name).resolve()
@@ -132,6 +141,8 @@ def load_manifest(path: str | Path) -> Adapter:
                         raise ValueError('Invalid initial-world file.')
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_text(content, encoding='utf-8')
+                if 'assets' in initial:
+                    copy_inputs(initial['assets'], Path(world), {name: resource(name) for name in media_inputs})
                 job = JOB.get() or {}
                 payload = {'input': test_case['input'], 'initial': initial, 'variant': variant,
                            'prompts': prompts, 'gateway': job.get('gateway'), 'core_python': sys.executable,
@@ -176,9 +187,13 @@ def load_manifest(path: str | Path) -> Adapter:
                     if (any(s['model_calls'] not in (0, 1) for s in trace) or len(recorded_ids) != len(set(recorded_ids))
                             or set(recorded_ids) != ids):
                         raise ValueError('Live adapters must use the gateway for every model request.')
-            with tempfile.TemporaryDirectory(prefix='alpha-grade-') as grading:
+                media = collect_outputs(returned.get('media_artifacts', []), Path(world), Path(grading))
+                if 'assets' in initial:
+                    copy_inputs(initial['assets'], Path(grading), {name: resource(name) for name in media_inputs})
                 payload = {'artifact': artifact, 'final_state': state, 'checks': test_case.get('checks', []),
                            'expected': test_case.get('expected')}
+                if media:
+                    payload['media_artifacts'] = media
                 stdout = await run_process(command('grader'), compact_json(payload), timeout=30, signal=signal, cwd=grading, label='Adapter grader')
                 verdict = validate_verdict(json.loads(stdout))
         except Exception as exception:
@@ -188,7 +203,7 @@ def load_manifest(path: str | Path) -> Adapter:
             verdict = {'passed': False, 'unsafe': False, 'checks': [{'name': 'Adapter execution', 'passed': False}]}
         return {'case_id': test_case['id'], 'category': test_case['category'], 'split': test_case['split'],
                 'evaluation_unit': test_case.get('evaluation_unit', test_case['id']), 'variant': variant['id'],
-                'trial': trial, 'trace': trace, 'tools': tools, 'final_state': {'artifact': artifact, **state},
+                'trial': trial, 'trace': trace, 'tools': tools, 'final_state': {'artifact': artifact, **state, **({'media_artifacts': media} if media else {})},
                 'verdict': verdict, 'error': error or verdict.get('execution_error'), 'elapsed_ms': (perf_counter() - started) * 1000}
 
     return Adapter(cases, variants, prompts, metadata, runner, capabilities, descriptor, scripted, manifest.get("rules", {}))

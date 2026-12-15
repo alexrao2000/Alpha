@@ -5,12 +5,13 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from typing import cast
 
 from .contracts import JSON, Variant
 from .domain import ROLES
 
-OPTIONS = {'models', 'prompt_overrides', 'drop_context', 'deterministic', 'conditional'}
+OPTIONS = {'models', 'prompt_overrides', 'drop_context', 'deterministic', 'conditional', 'parameters'}
 
 
 def validate_variants(variants: list, roles: list[str], capabilities: set[str], rules: JSON | None = None) -> list[Variant]:
@@ -31,6 +32,16 @@ def validate_variants(variants: list, roles: list[str], capabilities: set[str], 
         for option in OPTIONS & variant.keys():
             if option not in capabilities or not isinstance(variant[option], dict):
                 raise ValueError(f'Adapter does not support {option}.')
+            if option == 'parameters':
+                if any(not isinstance(k, str) or not k.strip() for k in variant[option]):
+                    raise ValueError('Experimental parameter names must be nonempty strings.')
+                try:
+                    encoded = json.dumps(variant[option], allow_nan=False)
+                except (TypeError, ValueError) as exc:
+                    raise ValueError('Experimental parameters must be finite JSON data.') from exc
+                if len(encoded.encode()) > 16000:
+                    raise ValueError('Experimental parameters exceed 16 KB.')
+                continue
             for role, setting in variant[option].items():
                 if role not in selected:
                     raise ValueError('Candidate setting targets a removed or unknown role.')
