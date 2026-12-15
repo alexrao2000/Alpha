@@ -1,8 +1,20 @@
 # Alpha
 
-Alpha discovers and tests evaluations for existing applications and measures what each agent step contributes. It reexecutes complete workflows from fresh state, compares candidate changes, freezes the choices on discovery tasks, and measures their quality, cost, and latency on holdout tasks. Statistical uncertainty can make the result inconclusive.
+Alpha is an open-source evaluation workbench for agent applications. Use existing traces, tests, or browser fixtures to define what a workflow should do, check whether your evaluators catch real failures, and replay candidate harness changes from fresh state. Compare task success, latency, and model usage with the same inputs and grader.
 
-The first fleet handles simulated customer support. Its five roles are **planner → researcher → policy → resolver → reviewer**. Each role has its own prompt and output contract. Research chooses an order to look up; the host executes that tool. The final proposed action changes a fresh local order database. An independent grader checks the resulting state.
+The goal is to make agent improvements reproducible. Alpha separates discovery from holdout, keeps reference outcomes outside the agent runtime, and reports when the evidence is too limited to support a change.
+
+## Public benchmark data
+
+[Alpha Evals on Hugging Face](https://huggingface.co/datasets/arao519/alpha-evals) is an MIT-licensed collection of **183 synthetic browser workflow cases** and a small **evaluator-generation benchmark**. Each browser case specifies where the user starts, what they want, and what observable behavior counts as success. The collection covers routine checks such as a download or clipboard round trip as well as multi-step workflows like streaming chat and undoing a reviewed edit.
+
+Load the browser cases from the `discovery` split. The cases specify what to test. A browser fixture and a grader exercise the behavior. Use unseen workflows and independently verified outcomes to assess generalization.
+
+```python
+from datasets import load_dataset
+
+cases = load_dataset("arao519/alpha-evals", split="discovery")
+```
 
 ## Evaluation workbench
 
@@ -55,7 +67,7 @@ alpha decisions decisions.json
 
 Discovery inspects baseline discovery evidence, optional feedback, agent observations, and decision API distributions to suggest improvements, even on successful tasks. The optional read-only model call generates hypotheses; explicit approval exports supported prompt candidates to the existing experiment engine. Holdout data is excluded from discovery. Decisions default to argmax and report uncertainty separately; escalation and expected-loss policies are explicit alternatives, not implicit overrides. See [the improvement guide](docs/improvement.md) for data formats, privacy, validation, and runtime policy boundaries.
 
-## New experiment capabilities
+## Workflow experiments
 
 - **Uncertainty-aware decisions:** exact task-level confidence bounds, repeated trials, imperfect baselines, and explicit inconclusive results.
 - **Bring your own fleet:** a command adapter protocol with separate workflow and grader processes, plus three pinned native workflows.
@@ -175,7 +187,7 @@ See [the real agent runner guide](docs/agent-runner.md) for identities, leases,
 limits, usage, and implementation boundaries. `alpha orch demo` remains a
 separate simulator, not proof of real execution.
 
-## Run the prototype
+## Getting started
 
 The experiment engine, CLI, model transport, and HTML report renderer use Python 3.14 or newer with no third-party runtime dependencies. Run these commands from the repository checkout. Node.js 24 or newer is needed only for the optional eve agent-authoring runtime.
 
