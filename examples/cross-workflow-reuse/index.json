@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "annotator": "synthetic-authored",
+  "entries": {
+    "1d7201faf402a004bd81de3a4231a5524667dbe9aed1738b7cf6f49740a5c082": {
+      "operation": "aggregate",
+      "tags": [
+        "q3",
+        "revenue"
+      ]
+    },
+    "4e8e51f9acb0b0059889337439518dd0c167b579a31a2ee6d3b57889a9c22b79": {
+      "operation": "aggregate",
+      "tags": [
+        "q3",
+        "revenue"
+      ]
+    },
+    "12789b3ee957390d92debbc2dbf14f1d50244412bf4835264d35a93230f9a73e": {
+      "operation": "aggregate",
+      "tags": [
+        "q3",
+        "revenue"
+      ]
+    }
+  }
+}
