@@ -45,6 +45,16 @@ test one frozen candidate on holdout. The report includes agreement,
 abstention, usage, timing and an exploratory methodology proposal.
 See [judge prompt discovery](docs/judge-discovery.md).
 
+## Benchmark the evaluation generator
+
+Use `alpha benchmark-eval-generator` to compare automatic evaluation
+generation against a generic LLM baseline on frozen application traces.
+Each suite is generated once per project and scored against independent
+reference labels; reports separate generation and evaluation costs, with
+project-family partitions and industry/difficulty breakdowns.
+See [benchmark infrastructure](docs/eval-generator-benchmark.md) and
+[upstream candidate projects](docs/benchmark-candidates.md).
+
 ## Proactive improvement and decision confidence
 
 ```sh
