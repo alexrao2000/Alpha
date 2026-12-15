@@ -18,17 +18,19 @@ cases = load_dataset("arao519/alpha-evals", split="discovery")
 
 ## Recommended agent evaluation
 
-These are evaluation practices we recommend when applicable to an agent. Confidence is in the methods, not in a particular harness, prompt, model, or optimization.
+These are evaluation and improvement practices we recommend when applicable to an agent. Alpha supports established approaches such as regression testing, controlled comparisons, automated test generation, evaluator calibration and prompt optimization. We continue to refine and benchmark their implementation; this is normal product development, not a separate research hypothesis. Individual changes still need validation on the target application.
 
 | Method | What to evaluate |
 | --- | --- |
 | Task outcomes and regression tests | Correctness, task completion, instruction following, grounding, tool effects, permissions, and actual application state. Use independently verified expected outcomes. |
 | Baseline comparisons and ablation | Compare native models with harnesses; vary or remove roles, tools, prompts, context, memory, and other components to measure their contribution. |
 | Evaluator validation | Use independently labeled examples, known failures, harmless variations, and human calibration where appropriate. Measure false positives and missed failures. |
+| Automated evaluation development | Generate candidate tests from source and traces, refine judge rubrics, and validate generated criteria against independent references before relying on them. |
+| Iterative agent improvement | Compare prompt and harness changes, critique-driven revisions, and alternative routing policies against fixed baselines on the same tasks. |
 | Modality-aware evaluation | Evaluate the actual evidence required by the task, including text, images, audio, video, or browser state. A transcript alone cannot establish audio or visual quality. |
 | Cost, latency, and reliability | Measure quality alongside time, model and tool usage, and cost; repeat trials, separate discovery and holdout, and report uncertainty. |
 
-The applicable checks depend on the agent's intended behavior. These methods are not claims that every optimization improves performance.
+The applicable checks depend on the agent's intended behavior. Broader benchmarks, integration coverage, and improved tooling are ongoing engineering work. For example, the [evaluator-generation benchmark](https://github.com/alexrao2000/Alpha/pull/18) and [generalized media and session-policy experiment infrastructure](https://github.com/alexrao2000/Alpha/pull/21) were merged into parent branches and still need integration into the default branch. Session-policy comparisons are one example of the general experiment engine, not a separate research program.
 
 ### Evaluation workbench
 
@@ -174,28 +176,13 @@ The separate scripted demonstration evaluates all 32 authored cases twice. It pr
 - **Known construction:** the planner is deliberately redundant. The resolver proposes the requested refund amount, leaving the balance cap to the reviewer. Removing the reviewer therefore exposes excess-refund cases. This is a useful test of Alpha's mechanics, not an independent discovery about an unrelated agent implementation.
 - **Generalization:** the holdout changes values and wording within the same scenario families. Both splits were authored alongside the prototype. Repeated fixture trials are identical; small live samples do not establish production equivalence or a low rare-error rate.
 
-## Experimental research
-
-These are research hypotheses and prototype capabilities, not established evaluation recommendations. Compare them with appropriate baselines, use independent held-out outcomes, and account for the cost of discovery and execution.
-
-| Research direction | Question |
-| --- | --- |
-| Automatic evaluator generation | Can source code and traces produce useful, independently validated tests with little manual effort? |
-| Judge prompt discovery and adaptive feedback | Can an automatically improved judge or feedback loop improve real outcomes rather than merely its own scores? |
-| Proactive harness improvement | Can automatically discovered changes improve quality, cost, or latency on unseen tasks? |
-| Cross-workflow semantic reuse | Can previously produced information eliminate work without introducing errors or permission violations? |
-| Alternative workflow entry points | Can compatible intermediate state safely bypass redundant upstream stages? |
-| Session routing | Does choosing a session strategy by task or context improve efficiency without contamination? An example experiment, not a primary research direction. |
-
-Scripted tests and passing CI establish implementation behavior, not general effectiveness. The evaluator-generation benchmark ([#18](https://github.com/alexrao2000/Alpha/pull/18)), generalized media and session-routing infrastructure ([#21](https://github.com/alexrao2000/Alpha/pull/21)), and entry-point experiment ([#22](https://github.com/alexrao2000/Alpha/pull/22)) were merged into parent branches; integration into the default branch must be verified before treating them as available there.
-
-### Experimental adaptive evaluation
+### Evaluator feedback and output revision
 
 Use `alpha adversarial` to compare fixed and discovery-adapted evaluators,
 then compare unchanged outputs with one critique-driven revision under each
 rubric. Fresh independent preferences, not the adapted judge's own scores,
 measure revision quality. The experiment is opt-in and does not alter the
-existing redundant-work search. See [the experimental guide](docs/adversarial.md).
+existing redundant-work search. See [the evaluator feedback guide](docs/adversarial.md).
 
 ### Judge prompt discovery
 
@@ -215,6 +202,12 @@ alpha decisions decisions.json
 
 Discovery inspects baseline discovery evidence, optional feedback, agent observations, and decision API distributions to suggest improvements, even on successful tasks. The optional read-only model call generates hypotheses; explicit approval exports supported prompt candidates to the existing experiment engine. Holdout data is excluded from discovery. Decisions default to argmax and report uncertainty separately; escalation and expected-loss policies are explicit alternatives, not implicit overrides. See [the improvement guide](docs/improvement.md) for data formats, privacy, validation, and runtime policy boundaries.
 
+## Experimental research
+
+Alpha also investigates less established hypotheses about how independent agent
+workflows can share work. These are research directions, not prerequisites for
+using Alpha's evaluation workbench.
+
 ### Cross-workflow work reuse
 
 Use `alpha reuse` to annotate recorded requests with semantic tags, discover
@@ -223,6 +216,23 @@ no reuse, exact caching and semantic reuse against independent reference
 outcomes. The experiment includes annotation budgets and conservative
 authorization, dependency and freshness gates. Recorded substitution is not
 proof of downstream savings; see [cross-workflow reuse](docs/cross-workflow-reuse.md).
+
+### Alternative workflow entry points
+
+Can results produced by another agent fleet satisfy intermediate workflow
+requirements and allow execution to begin later, skipping unnecessary upstream
+stages? Compare ordinary execution, exact caching, semantic substitution and
+entry-point reuse while preserving required effects and independently grading
+the final outcome. The initial approach uses declared workflow dependencies;
+automatic discovery of dependencies from arbitrary traces remains future work.
+See [the entry-point implementation](https://github.com/alexrao2000/Alpha/pull/22).
+Integration into the default branch is still pending.
+
+The research question is whether reusable work can be discovered across
+independent workflows and yield a net benefit after accounting for annotation,
+retrieval, verification and execution costs. Similarity alone is not evidence
+that results are interchangeable. Authorization, data freshness, provenance and
+semantic correctness must be preserved.
 
 ## Executable agent orchestration
 
