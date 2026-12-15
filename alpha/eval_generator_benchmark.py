@@ -12,9 +12,9 @@ from pathlib import Path
 import re
 from time import perf_counter
 
-from .accounting import BudgetPolicy, BudgetStop, Controller, usage_summary
+from .accounting import BudgetPolicy, BudgetStop, Controller, usage_summary, validate_prices
 from .bootstrap import construct_suite, semantic_suite
-from .meta_evaluation import groups, reference_set
+from .meta_evaluation import reference_set
 from .methodologies import fingerprint, matches, run_methodology, suggest_plan, validate_plan, validate_snapshot
 
 ARMS = ("alpha-local", "alpha-semantic", "raw-llm")
@@ -88,7 +88,9 @@ def prepare(manifest, references):
             mode = label.get("failure_mode", "unspecified")
             if not isinstance(mode, str) or not 1 <= len(mode) <= 100:
                 raise ValueError("Invalid failure mode.")
-            modes[label.get("observation_id")] = mode
+            if not isinstance(label.get("observation_id"), str):
+                raise ValueError("Reference labels need an observation ID.")
+            modes[label["observation_id"]] = mode
             cleaned.append({k: v for k, v in label.items() if k != "failure_mode"})
         cases = reference_set(evaluation, cleaned)
         if len(cases) != len(evaluation["rows"]):
@@ -182,6 +184,8 @@ async def benchmark(manifest, references, *, partition="development", arms=("alp
         raise ValueError("Set a per-project, per-arm call cap between zero and 500.")
     if any(a != "alpha-local" for a in arms) and (backend is None or max_calls < 1):
         raise ValueError("Model arms require an explicit backend and positive call cap.")
+    policy = BudgetPolicy(max_calls=max(1, max_calls), max_tokens=max_tokens)
+    prices = validate_prices(prices)
     selected = [p for p in projects if p[0]["partition"] == partition]
     if not selected:
         raise ValueError("No projects in the requested partition.")
@@ -205,8 +209,7 @@ async def benchmark(manifest, references, *, partition="development", arms=("alp
             def persist():
                 if ledger_path:
                     write_json(ledger_path, state)
-            controller = Controller(BudgetPolicy(max_calls=max(1, max_calls), max_tokens=max_tokens),
-                                    state, persist, prices=prices)
+            controller = Controller(policy, state, persist, prices=prices)
             generation_backend = MeteredBackend(backend, controller, "generation") if arm != "alpha-local" else None
             judge_backend = MeteredBackend(backend, controller, "evaluation") if arm != "alpha-local" else None
             start = perf_counter()
@@ -223,15 +226,19 @@ async def benchmark(manifest, references, *, partition="development", arms=("alp
                     # Persist the frozen suite before accessing evaluation evidence.
                     write_json(out / "report.json", report)
                 verdicts = defaultdict(list)
-                # Never favor the first evaluation rows by silently exhausting a
-                # call cap. If the full plan would not fit, run it locally and
-                # mark its model checks unavailable for every row.
-                for plan in plans:
-                    needed = sum(c["kind"] == "llm" and r.get("output") is not None
-                                 and matches(r, plan["scope"]) and matches(r, c["scope"])
-                                 for r in evaluation["rows"] for c in plan["checks"])
-                    remaining = max_calls - len(controller.attempts)
-                    allowed = needed if judge_backend and needed <= min(remaining, 50) else 0
+                # Preflight the entire frozen suite, so a small request cap
+                # cannot silently give early observations/criteria extra work.
+                needs = [sum(c["kind"] == "llm" and r.get("output") is not None
+                             and matches(r, plan["scope"]) and matches(r, c["scope"])
+                             for r in evaluation["rows"] for c in plan["checks"])
+                         for plan in plans]
+                remaining = max_calls - len(controller.attempts)
+                fits = bool(judge_backend) and sum(needs) <= remaining and max(needs, default=0) <= 50
+                result["planned_judge_calls"] = sum(needs)
+                if sum(needs) and not fits:
+                    result["budget_stop"] = "Frozen suite exceeds remaining request budget or per-methodology limit."
+                for plan, needed in zip(plans, needs):
+                    allowed = needed if fits else 0
                     run = await run_methodology(plan, evaluation, backend=judge_backend,
                                                 max_judgments=allowed)
                     for row in run["results"]:
@@ -242,7 +249,8 @@ async def benchmark(manifest, references, *, partition="development", arms=("alp
                 result["grade"] = grade(cases, modes, verdicts)
                 statuses = Counter(r["status"] for run in result["runs"] for r in run["results"])
                 result["status"] = ("incomplete" if not plans or statuses["error"] or statuses["unavailable"]
-                                    or statuses["pending"] or controller.stop_reason else "complete")
+                                    or statuses["pending"] or controller.stop_reason
+                                    or result["grade"]["coverage"] < 1 else "complete")
             except BudgetStop as exc:
                 result.update(status="budget-stopped", error=str(exc))
             except (ValueError, OSError, RuntimeError, KeyError, TypeError):
@@ -256,18 +264,24 @@ async def benchmark(manifest, references, *, partition="development", arms=("alp
             if out:
                 write_json(out / "report.json", report)
     report["status"] = "finished"
-    report["summary"] = {}
-    for arm in arms:
-        rows = [p["results"][arm] for p in report["projects"]]
+    def aggregate(projects, arm):
+        rows = [p["results"][arm] for p in projects]
         scored = [r["grade"] for r in rows if r["grade"] is not None]
-        report["summary"][arm] = {
-            "projects": len(rows), "scored_projects": len(scored),
-            "statuses": dict(Counter(r["status"] for r in rows)),
-            "macro_balanced_accuracy_scored": (sum(g["balanced_accuracy"] for g in scored) / len(scored)
-                                                if scored else None),
-            "macro_balanced_accuracy_all": sum(g["balanced_accuracy"] for g in scored) / len(rows),
-            "model_calls": sum(v["attempted_calls"] for r in rows for v in r["accounting"].values()),
-        }
+        return {"projects": len(rows), "scored_projects": len(scored),
+                "statuses": dict(Counter(r["status"] for r in rows)),
+                "macro_balanced_accuracy_scored": (sum(g["balanced_accuracy"] for g in scored) / len(scored)
+                                                    if scored else None),
+                "macro_balanced_accuracy_all": sum(g["balanced_accuracy"] for g in scored) / len(rows),
+                "model_calls": sum(v["attempted_calls"] for r in rows for v in r["accounting"].values())}
+
+    report["summary"] = {arm: aggregate(report["projects"], arm) for arm in arms}
+    report["strata"] = {}
+    for field in ("industry", "task_difficulty", "evaluation_difficulty"):
+        buckets = defaultdict(list)
+        for project in report["projects"]:
+            buckets[project[field]].append(project)
+        report["strata"][field] = {key: {arm: aggregate(items, arm) for arm in arms}
+                                  for key, items in sorted(buckets.items())}
     report["limitations"] = [
         "Recorded observation-level benchmark; no live agent execution or source inspection.",
         "Reference independence and private data separation depend on the benchmark operator.",
