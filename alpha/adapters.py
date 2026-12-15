@@ -98,6 +98,12 @@ def load_manifest(path: str | Path) -> Adapter:
             raise ValueError('Commands must use a declared Python script and a supported interpreter placeholder.')
         if any(not isinstance(a, str) for a in command):
             raise ValueError('Adapter command arguments must be strings.')
+    media_inputs = manifest.get('media_inputs', [])
+    if (not isinstance(media_inputs, list) or len(media_inputs) > 1000
+            or any(not isinstance(name, str) or name not in files for name in media_inputs)
+            or len(set(media_inputs)) != len(media_inputs)
+            or set(media_inputs) & {manifest['cases'], manifest['runner'][1], manifest['grader'][1]}):
+        raise ValueError('Media inputs must be separately declared public resources, not grader data or scripts.')
     capabilities = set(manifest.get('capabilities', []))
     variants = validate_variants(manifest['variants'], manifest['variants'][0]['roles'], capabilities, manifest.get("rules", {}))
     prompts = manifest.get('prompts', {})
@@ -135,8 +141,8 @@ def load_manifest(path: str | Path) -> Adapter:
                         raise ValueError('Invalid initial-world file.')
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_text(content, encoding='utf-8')
-                if initial.get('assets'):
-                    copy_inputs(initial['assets'], Path(world), {name: resource(name) for name in files})
+                if 'assets' in initial:
+                    copy_inputs(initial['assets'], Path(world), {name: resource(name) for name in media_inputs})
                 job = JOB.get() or {}
                 payload = {'input': test_case['input'], 'initial': initial, 'variant': variant,
                            'prompts': prompts, 'gateway': job.get('gateway'), 'core_python': sys.executable,
@@ -182,8 +188,8 @@ def load_manifest(path: str | Path) -> Adapter:
                             or set(recorded_ids) != ids):
                         raise ValueError('Live adapters must use the gateway for every model request.')
                 media = collect_outputs(returned.get('media_artifacts', []), Path(world), Path(grading))
-                if initial.get('assets'):
-                    copy_inputs(initial['assets'], Path(grading), {name: resource(name) for name in files})
+                if 'assets' in initial:
+                    copy_inputs(initial['assets'], Path(grading), {name: resource(name) for name in media_inputs})
                 payload = {'artifact': artifact, 'final_state': state, 'checks': test_case.get('checks', []),
                            'expected': test_case.get('expected')}
                 if media:
