@@ -45,6 +45,26 @@ test one frozen candidate on holdout. The report includes agreement,
 abstention, usage, timing and an exploratory methodology proposal.
 See [judge prompt discovery](docs/judge-discovery.md).
 
+## Benchmark the evaluation generator
+
+Use `alpha benchmark-eval-generator` to compare automatic evaluation
+generation against a generic LLM baseline on frozen application traces.
+Each suite is generated once per project and scored against independent
+reference labels; reports separate generation and evaluation costs, with
+project-family partitions and industry/difficulty breakdowns.
+See [benchmark infrastructure](docs/eval-generator-benchmark.md) and
+[upstream candidate projects](docs/benchmark-candidates.md).
+
+### Benchmark datasets
+
+[Alpha Evals on Hugging Face](https://huggingface.co/datasets/arao519/alpha-evals)
+is a private repository for versioned development benchmarks. It includes 183
+synthetic browser workflow specifications and the synthetic calculator fixture
+under `software-engineering/eval-generator-smoke/`. The calculator fixture is
+also available in [`examples/eval-generator-benchmark`](examples/eval-generator-benchmark).
+Private holdout tasks and reference labels must remain outside the public dataset.
+No external benchmark release is claimed yet.
+
 ## Proactive improvement and decision confidence
 
 ```sh

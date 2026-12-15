@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "synthetic-calculator",
+      "family": "synthetic-calculator",
+      "partition": "development",
+      "industry": "education",
+      "task_difficulty": "simple",
+      "evaluation_difficulty": "simple",
+      "discovery": {
+        "rows": [
+          {
+            "id": "d1",
+            "name": "answer",
+            "type": "GENERATION",
+            "input": "2+2",
+            "output": {
+              "value": 4
+            }
+          },
+          {
+            "id": "d2",
+            "name": "answer",
+            "type": "GENERATION",
+            "input": "2+3",
+            "output": {
+              "value": 5
+            }
+          },
+          {
+            "id": "d3",
+            "name": "answer",
+            "type": "GENERATION",
+            "input": "2+4",
+            "output": {
+              "value": 6
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "rows": [
+          {
+            "id": "e1",
+            "name": "answer",
+            "type": "GENERATION",
+            "input": "3+4",
+            "output": {
+              "value": 7
+            }
+          },
+          {
+            "id": "e2",
+            "name": "answer",
+            "type": "GENERATION",
+            "input": "3+4",
+            "output": {
+              "value": "wrong"
+            }
+          },
+          {
+            "id": "e3",
+            "name": "answer",
+            "type": "GENERATION",
+            "input": "5+2",
+            "output": {
+              "value": 8
+            }
+          },
+          {
+            "id": "e4",
+            "name": "answer",
+            "type": "GENERATION",
+            "input": "5+2",
+            "output": {
+              "value": 7
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

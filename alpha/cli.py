@@ -62,6 +62,17 @@ def parser() -> argparse.ArgumentParser:
     probes = commands.add_parser('test-evaluator', help='Measure which authored synthetic faults a methodology detects')
     probes.add_argument('--plan', type=Path, required=True)
     probes.add_argument('--fixtures', type=Path, required=True)
+    eval_bench = commands.add_parser('benchmark-eval-generator', help='Benchmark evaluation generation on frozen agent observations')
+    eval_bench.add_argument('--manifest', type=Path, required=True)
+    eval_bench.add_argument('--references', type=Path, required=True, help='Independent private grader labels')
+    eval_bench.add_argument('--partition', choices=('development', 'holdout'), default='development')
+    eval_bench.add_argument('--arms', nargs='+', choices=('alpha-local', 'alpha-semantic', 'raw-llm'), default=['alpha-local'])
+    eval_bench.add_argument('--allow-model', action='store_true', help='Allow sending selected evidence to the model')
+    eval_bench.add_argument('--model')
+    eval_bench.add_argument('--max-calls', type=int, default=0, help='Per project, per arm')
+    eval_bench.add_argument('--max-tokens', type=int, help='Per project, per arm; reported tokens')
+    eval_bench.add_argument('--prices', type=Path, help='Existing Alpha pricing JSON format')
+    eval_bench.add_argument('--out', type=Path, required=True, help='New report directory')
     judge_search = commands.add_parser('discover-judge', help='Discover and compare judge prompts using independent reference labels')
     judge_search.add_argument('--plan', type=Path, required=True)
     judge_search.add_argument('--check', required=True, help='Existing LLM check ID')
@@ -554,6 +565,26 @@ def main(argv=None) -> int:
             print(rendered)
             return 0 if args.command == 'init' or result['status'] == 'passed' else 1
         except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command == 'benchmark-eval-generator':
+        from .eval_generator_benchmark import benchmark
+        try:
+            if any(arm != 'alpha-local' for arm in args.arms) and not args.allow_model:
+                raise ValueError('Model arms require --allow-model and a positive --max-calls budget.')
+            result = asyncio.run(benchmark(
+                json.loads(args.manifest.read_text(encoding='utf-8')),
+                json.loads(args.references.read_text(encoding='utf-8')),
+                partition=args.partition, arms=args.arms,
+                backend=CodexBackend(model=args.model) if args.allow_model else None,
+                max_calls=args.max_calls, max_tokens=args.max_tokens,
+                prices=json.loads(args.prices.read_text(encoding='utf-8')) if args.prices else None,
+                out=args.out))
+            print(json.dumps(result['summary'], indent=2))
+            return 0 if all(r['scored_projects'] == r['projects'] for r in result['summary'].values()) else 1
+        except (KeyboardInterrupt, asyncio.CancelledError):
+            return 130
+        except (ValueError, OSError, TypeError, KeyError) as error:
             print(f'Alpha: {error}', file=sys.stderr)
             return 1
     if args.command == 'discover-judge':

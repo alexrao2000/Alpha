@@ -1,0 +1,33 @@
+{
+  "reference_attested": true,
+  "projects": {
+    "synthetic-calculator": [
+      {
+        "observation_id": "e1",
+        "problem": false,
+        "unit": "addition-a",
+        "failure_mode": "none"
+      },
+      {
+        "observation_id": "e2",
+        "problem": true,
+        "unit": "addition-a",
+        "failure_mode": "type",
+        "reason": "Non-numeric output."
+      },
+      {
+        "observation_id": "e3",
+        "problem": true,
+        "unit": "addition-b",
+        "failure_mode": "arithmetic",
+        "reason": "5 + 2 is 7, not 8."
+      },
+      {
+        "observation_id": "e4",
+        "problem": false,
+        "unit": "addition-b",
+        "failure_mode": "none"
+      }
+    ]
+  }
+}
