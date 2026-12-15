@@ -240,6 +240,32 @@ def totals(records, field):
     return sum(values) if all(v is not None for v in values) else None
 
 
+def dependent_units(cases, matches, turns):
+    """Merge declared task units when candidate arms share a source run.
+
+    Counting every hit from a single producer as independent would overstate
+    confidence. This conservative grouping also handles transitive overlap.
+    """
+    components = []
+    for case in cases:
+        target = turns[case["target_id"]]
+        keys = {("unit", case["unit"]), ("run", target["run_id"])}
+        for arm in ARMS:
+            match = matches[target["id"]][arm]
+            if match:
+                keys.add(("run", turns[match["source_id"]]["run_id"]))
+        ids = [target["id"]]
+        remainder = []
+        for old_keys, old_ids in components:
+            if keys & old_keys:
+                keys |= old_keys
+                ids.extend(old_ids)
+            else:
+                remainder.append((old_keys, old_ids))
+        components = remainder + [(keys, ids)]
+    return {key: min(ids) for _, ids in components for key in ids}
+
+
 async def test_reuse(raw, index, frozen, references, *, partition="holdout", replay=None,
                      trials=1, policy=None, annotation_accounting=None):
     """Run fixed exact/semantic policies; never tune on held-out references.
@@ -260,6 +286,7 @@ async def test_reuse(raw, index, frozen, references, *, partition="holdout", rep
     if not cases:
         raise ValueError("No independent references in this partition.")
     matches = {m["target_id"]: m for m in frozen["matches"]}
+    units = dependent_units(cases, matches, turns)
     rows = {a: [] for a in ("baseline", *ARMS)}
     policy = policy or ValidationPolicy()
     for case in cases:
@@ -285,7 +312,7 @@ async def test_reuse(raw, index, frozen, references, *, partition="holdout", rep
                     passed = not answer.get("unsafe", False) and equal(answer["output"], case["expected"])
                 except (ValueError, RuntimeError, OSError, TypeError, KeyError):
                     answer, passed, error = {}, False, "Replay or grading failed."
-                rows[arm].append({"case_id": target["id"], "evaluation_unit": case["unit"],
+                rows[arm].append({"case_id": target["id"], "evaluation_unit": units[target["id"]], "declared_unit": case["unit"],
                                   "trial": trial, "source_id": source["id"] if source else None,
                                   "verdict": {"passed": passed, "unsafe": answer.get("unsafe", False)},
                                   "error": error, "tokens": answer.get("tokens"),
@@ -306,16 +333,21 @@ async def test_reuse(raw, index, frozen, references, *, partition="holdout", rep
             "baseline_tokens": baseline, "arm_tokens": used,
             "baseline_elapsed_ms": totals(rows["baseline"], "elapsed_ms"),
             "arm_elapsed_ms": totals(data, "elapsed_ms")}
+    annotation_tokens = (annotation_accounting or {}).get("reported_tokens")
+    semantic_gross = comparisons["semantic"]["gross_tokens_saved"]
+    net = (semantic_gross - annotation_tokens if semantic_gross is not None and annotation_tokens is not None
+           and (annotation_accounting or {}).get("usage_complete") is True else None)
     return {"version": VERSION, "mode": "live_adapter" if replay else "recorded_substitution",
             "partition": partition, "frozen_sha256": fingerprint(frozen),
             "references_sha256": fingerprint(references), "policy": policy.to_dict(),
             "rows": rows, "comparisons": comparisons, "annotation_accounting": annotation_accounting,
+            "semantic_gross_less_supplied_annotation_tokens": net,
             "status": "exploratory", "limitations": [
                 "Semantic similarity is a hypothesis, not proof of equivalence.",
                 "Trusted scope, dependency, contract, read-only and expiry keys are supplied by the operator.",
                 "Recorded substitution measures turn-level correctness and hypothetical gross token savings, not downstream effects or real latency.",
-                "Net savings require amortizing annotation, retrieval, validation and fallback overhead; unknown usage is not zero.",
+                "Gross less supplied annotation tokens excludes earlier cache costs, retrieval, validation and other overhead; unknown usage is not zero.",
                 "The live adapter must supply fresh execution and independent final outcomes; no arbitrary upstream code is executed by the CLI.",
-                "Shared sources can correlate outcomes; group all dependent reference units conservatively before interpreting confidence bounds.",
+                "Shared source runs are grouped across both arms; undeclared dependencies still require curator review.",
                 "No automatic adoption or production cache writes."
             ]}
