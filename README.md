@@ -32,6 +32,12 @@ These are evaluation and improvement practices we recommend when applicable to a
 
 The applicable checks depend on the agent's intended behavior. Broader benchmarks, integration coverage, and improved tooling are ongoing engineering work. For example, the [evaluator-generation benchmark](https://github.com/alexrao2000/Alpha/pull/18) and [generalized media and session-policy experiment infrastructure](https://github.com/alexrao2000/Alpha/pull/21) were merged into parent branches and still need integration into the default branch. Session-policy comparisons are one example of the general experiment engine, not a separate research program.
 
+### Side-by-side case reports
+
+Experiment reports show the recorded outcome, criteria, tool calls, model attempts, and wall time for each variant on the same case and trial. Expand the original run evidence to inspect its trace. A missed criterion stays distinct from an unobserved criterion or a run that was never executed.
+
+Use `alpha report experiment.json --cases-only --out runs/case-review` to render a focused HTML comparison from saved evidence without rerunning the agents.
+
 ### Evaluation workbench
 
 Install Alpha once and run `alpha ui` from an application directory that already uses Langfuse. Alpha detects existing exported keys or literal project `.env`/`.env.local` settings, imports a bounded sample automatically, and constructs ready-to-run methodologies scoped to the project's observed operations. No goal, schema, or manual import is required. Run all automated checks with one click, or edit the generated methodologies. Captured content stays local by default; `--metadata-only` avoids importing it, `--no-auto-discover` disables startup import, and `--startup-ai` explicitly enables an optional semantic drafting call. Use the AI drafting action or create your own tests, save revisions, execute them and compare results without an assistant. Snapshots and runs are stored in local SQLite. See [the workbench guide](docs/workbench.md) for setup, data boundaries and the distinction between retrospective scoring and fresh application execution.

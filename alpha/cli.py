@@ -17,6 +17,7 @@ from .contracts import JSON, compact_json
 from .engine import experiment, summarize, timestamp
 from .evaluation import ValidationPolicy
 from .accounting import BudgetPolicy
+from .case_report import render_cases_only
 from .report import render_report
 from .transformations import expanded_variants, validate_variants
 from .qualitative import CodexJudge, evaluate, human_review_template, calibrate_saved
@@ -187,6 +188,7 @@ def parser() -> argparse.ArgumentParser:
     report = commands.add_parser('report')
     report.add_argument('path', type=Path)
     report.add_argument('--out', type=Path)
+    report.add_argument('--cases-only', action='store_true', help='Render only the side-by-side case comparison')
     qualitative = commands.add_parser('qualitative', help='Run opt-in, post-hoc quality evaluations over a saved experiment')
     qualitative.add_argument('path', type=Path, help='Existing experiment.json')
     qualitative.add_argument('--out', type=Path, help='Output directory (default: experiment directory)')
@@ -431,6 +433,13 @@ async def run(args) -> int:
     if args.command == 'report':
         report = json.loads(args.path.read_text(encoding='utf-8'))
         out = (args.out or Path('runs') / timestamp().replace(':', '-').replace('.', '-')).resolve()
+        if args.cases_only:
+            rendered = render_cases_only(report)
+            out.mkdir(parents=True, exist_ok=True)
+            destination = out / 'report.html'
+            destination.write_text(rendered, encoding='utf-8')
+            print(json.dumps({'report': str(destination)}))
+            return 0
     else:
         if args.resume and args.out:
             raise ValueError('Use --resume or --out, not both.')

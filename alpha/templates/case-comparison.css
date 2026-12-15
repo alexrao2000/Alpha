@@ -1,0 +1,70 @@
+.case-comparison {
+  --case-bg: #101724;
+  --case-border: #29364a;
+  --case-subtle: #a5b5cd;
+  --case-text: #e8edf7;
+  --case-heading: #152034;
+  --case-accent: #c3ef9b;
+  --case-error: #ffadad;
+  color: var(--case-text);
+  margin: 36px 0;
+}
+.case-comparison h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.4px; }
+.case-comparison .case-intro { margin: 0 0 18px; font-size: 13px; }
+.case-comparison-card {
+  margin: 0 0 16px;
+  border: 1px solid var(--case-border);
+  border-radius: 10px;
+  background: var(--case-bg);
+  overflow: hidden;
+}
+.case-heading { padding: 16px 20px; }
+.case-heading h3 { font-size: 17px; margin: 0; overflow-wrap: anywhere; }
+.case-heading p { color: var(--case-subtle); margin: 3px 0 0; font-size: 11px; }
+.case-table-scroll { overflow-x: auto; }
+.case-table-scroll:focus-visible { outline: 2px solid var(--case-accent); outline-offset: -2px; }
+.case-comparison table {
+  width: 100%;
+  min-width: max(100%, calc((var(--case-variants) - 2) * 9rem + 19rem));
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  white-space: normal;
+  background: var(--case-bg);
+}
+.case-comparison td, .case-comparison th {
+  width: auto;
+  color: var(--case-text);
+  padding: 10px 16px;
+  border-top: 1px solid var(--case-border);
+  font-size: 13px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  letter-spacing: normal;
+}
+.case-comparison th:first-child { width: 40%; }
+.case-comparison th { font-weight: 600; }
+.case-comparison thead th { background: var(--case-heading); }
+.case-comparison tbody th { background: none; }
+.case-comparison .case-criterion th { color: var(--case-subtle); font-size: 12px; font-weight: 400; }
+.case-badge {
+  display: inline-block;
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.case-good { background: #203129; color: var(--case-accent); }
+.case-bad { background: #382831; color: var(--case-error); }
+.case-neutral { background: var(--case-heading); color: var(--case-subtle); }
+.case-comparison .case-effort-row { background: #121c2c; }
+.case-efficiency { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
+.case-efficiency dt { color: var(--case-subtle); font-size: 10px; }
+.case-efficiency dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (max-width: 540px) {
+  .case-heading { padding: 13px 12px; }
+  .case-comparison td, .case-comparison th { padding: 9px 8px; }
+  .case-efficiency { gap: 6px 10px; }
+  .case-efficiency dt { font-size: 9px; }
+}

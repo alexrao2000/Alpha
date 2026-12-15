@@ -19,7 +19,7 @@ packages = ["alpha"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-alpha = ["templates/*.html"]
+alpha = ["templates/*.html", "templates/*.css"]
 
 [tool.setuptools.data-files]
 "share/alpha-agent-lab" = ["fleet.config.json"]
