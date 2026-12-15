@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "entry-points",
+  "name": "Synthetic financial workflow entry points",
+  "scripted": true,
+  "cases": "cases.json",
+  "variants": [
+    {
+      "id": "baseline",
+      "label": "Run all stages",
+      "roles": [
+        "work"
+      ]
+    },
+    {
+      "id": "exact-step",
+      "label": "exact-step",
+      "roles": [
+        "work"
+      ],
+      "parameters": {
+        "strategy": "exact-step"
+      }
+    },
+    {
+      "id": "semantic-step",
+      "label": "semantic-step",
+      "roles": [
+        "work"
+      ],
+      "parameters": {
+        "strategy": "semantic-step"
+      }
+    },
+    {
+      "id": "exact-entry",
+      "label": "exact-entry",
+      "roles": [
+        "work"
+      ],
+      "parameters": {
+        "strategy": "exact-entry"
+      }
+    },
+    {
+      "id": "semantic-entry",
+      "label": "semantic-entry",
+      "roles": [
+        "work"
+      ],
+      "parameters": {
+        "strategy": "semantic-entry"
+      }
+    }
+  ],
+  "runner": [
+    "{python}",
+    "worker.py"
+  ],
+  "grader": [
+    "{python}",
+    "grader.py"
+  ],
+  "files": [
+    "cases.json",
+    "worker.py",
+    "grader.py"
+  ],
+  "capabilities": [
+    "parameters"
+  ]
+}
