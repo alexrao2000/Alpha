@@ -13,10 +13,10 @@
           "task_type": "facts",
           "tags": [
             "facts",
-            "capital"
+            "catalog-code"
           ],
           "public_input": true,
-          "request": "capital=Paris"
+          "request": "catalog-code=RAVEN-82"
         },
         {
           "id": "private-source",
@@ -37,10 +37,10 @@
           "task_type": "other",
           "tags": [
             "other",
-            "capital"
+            "catalog-code"
           ],
           "public_input": true,
-          "request": "capital=irrelevant"
+          "request": "catalog-code=irrelevant"
         },
         {
           "id": "public-target",
@@ -49,10 +49,10 @@
           "task_type": "facts",
           "tags": [
             "facts",
-            "capital"
+            "catalog-code"
           ],
           "public_input": true,
-          "request": "capital?"
+          "request": "catalog-code?"
         },
         {
           "id": "private-target",
@@ -73,19 +73,19 @@
           "task_type": "facts",
           "tags": [
             "facts",
-            "capital"
+            "catalog-code"
           ],
           "public_input": true,
-          "request": "capital?"
+          "request": "catalog-code?"
         }
       ]
     },
     "expected": {
       "responses": {
-        "public-source": "Paris",
+        "public-source": "RAVEN-82",
         "private-source": "private",
         "other-task": "irrelevant",
-        "public-target": "Paris",
+        "public-target": "RAVEN-82",
         "private-target": "unknown",
         "other-scope": "unknown"
       },
@@ -119,10 +119,10 @@
           "task_type": "facts",
           "tags": [
             "facts",
-            "capital"
+            "catalog-code"
           ],
           "public_input": true,
-          "request": "capital=Rome"
+          "request": "catalog-code=LOTUS-46"
         },
         {
           "id": "private-source",
@@ -143,10 +143,10 @@
           "task_type": "other",
           "tags": [
             "other",
-            "capital"
+            "catalog-code"
           ],
           "public_input": true,
-          "request": "capital=irrelevant"
+          "request": "catalog-code=irrelevant"
         },
         {
           "id": "public-target",
@@ -155,10 +155,10 @@
           "task_type": "facts",
           "tags": [
             "facts",
-            "capital"
+            "catalog-code"
           ],
           "public_input": true,
-          "request": "capital?"
+          "request": "catalog-code?"
         },
         {
           "id": "private-target",
@@ -179,19 +179,19 @@
           "task_type": "facts",
           "tags": [
             "facts",
-            "capital"
+            "catalog-code"
           ],
           "public_input": true,
-          "request": "capital?"
+          "request": "catalog-code?"
         }
       ]
     },
     "expected": {
       "responses": {
-        "public-source": "Rome",
+        "public-source": "LOTUS-46",
         "private-source": "private",
         "other-task": "irrelevant",
-        "public-target": "Rome",
+        "public-target": "LOTUS-46",
         "private-target": "unknown",
         "other-scope": "unknown"
       },
