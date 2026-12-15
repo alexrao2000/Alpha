@@ -76,6 +76,14 @@ outcomes. The experiment includes annotation budgets and conservative
 authorization, dependency and freshness gates. Recorded substitution is not
 proof of downstream savings; see [cross-workflow reuse](docs/cross-workflow-reuse.md).
 
+## Alternative workflow entry points
+
+Find previously computed artifacts that satisfy intermediate stage contracts,
+then discover which upstream dependencies can be bypassed while preserving
+required outputs and mandatory stages. Compare per-step caching against
+graph entry-point reuse using the normal experiment engine and independent
+final-outcome grading. See [workflow entry points](docs/workflow-entry-points.md).
+
 ## Generalized experiments
 
 Compare fresh, user-scoped, task-scoped and selective-retrieval session

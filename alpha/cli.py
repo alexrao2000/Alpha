@@ -87,6 +87,18 @@ def parser() -> argparse.ArgumentParser:
     reuse_replay.add_argument('--prices', type=Path)
     reuse_replay.add_argument('--partition', choices=('discovery', 'holdout'), default='holdout')
     reuse_replay.add_argument('--out', type=Path, required=True)
+    entry_discovery = reuse_commands.add_parser('entry-points', help='Discover alternative execution entry points')
+    entry_cases = reuse_commands.add_parser('entry-cases', help='Compile frozen entry plans and independent outcomes into experiment cases')
+    entry_prospective = reuse_commands.add_parser('entry-requests', help='Export history and prospective stage requests for annotation')
+    for sub in (entry_discovery, entry_cases, entry_prospective):
+        sub.add_argument('--history', type=Path, required=True)
+        sub.add_argument('--targets', type=Path, required=True)
+        sub.add_argument('--out', type=Path, required=True)
+    for sub in (entry_discovery, entry_cases):
+        sub.add_argument('--index', type=Path)
+    entry_discovery.add_argument('--threshold', type=float, default=.6)
+    entry_cases.add_argument('--discovery', type=Path, required=True)
+    entry_cases.add_argument('--references', type=Path, required=True)
     judge_search = commands.add_parser('discover-judge', help='Discover and compare judge prompts using independent reference labels')
     judge_search.add_argument('--plan', type=Path, required=True)
     judge_search.add_argument('--check', required=True, help='Existing LLM check ID')
@@ -586,6 +598,25 @@ def main(argv=None) -> int:
         def read_reuse(path):
             return json.loads(path.read_text(encoding='utf-8'))
         try:
+            if args.reuse_command in ('entry-points', 'entry-cases', 'entry-requests'):
+                from .entry_points import discover_entries, prepare_cases, prospective_manifest
+                if args.out.exists():
+                    raise ValueError('Choose a new output path.')
+                history, targets = read_reuse(args.history), read_reuse(args.targets)
+                if args.reuse_command == 'entry-requests':
+                    report = prospective_manifest(history, targets)
+                else:
+                    index = read_reuse(args.index) if args.index else {
+                        'version': 1, 'annotator': 'none', 'entries': {}}
+                    if args.reuse_command == 'entry-points':
+                        report = discover_entries(history, targets, index, threshold=args.threshold)
+                    else:
+                        report = prepare_cases(history, targets, index, read_reuse(args.discovery),
+                                               read_reuse(args.references))
+                with args.out.open('x', encoding='utf-8') as stream:
+                    json.dump(report, stream, indent=2, ensure_ascii=False)
+                print(f"Reuse {args.reuse_command}: saved to {args.out}.")
+                return 0
             turns = read_reuse(args.turns)
             if args.reuse_command == 'annotate':
                 if not args.allow_model:
