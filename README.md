@@ -16,7 +16,21 @@ from datasets import load_dataset
 cases = load_dataset("arao519/alpha-evals", split="discovery")
 ```
 
-## Evaluation workbench
+## Recommended agent evaluation
+
+These are evaluation practices we recommend when applicable to an agent. Confidence is in the methods, not in a particular harness, prompt, model, or optimization.
+
+| Method | What to evaluate |
+| --- | --- |
+| Task outcomes and regression tests | Correctness, task completion, instruction following, grounding, tool effects, permissions, and actual application state. Use independently verified expected outcomes. |
+| Baseline comparisons and ablation | Compare native models with harnesses; vary or remove roles, tools, prompts, context, memory, and other components to measure their contribution. |
+| Evaluator validation | Use independently labeled examples, known failures, harmless variations, and human calibration where appropriate. Measure false positives and missed failures. |
+| Modality-aware evaluation | Evaluate the actual evidence required by the task, including text, images, audio, video, or browser state. A transcript alone cannot establish audio or visual quality. |
+| Cost, latency, and reliability | Measure quality alongside time, model and tool usage, and cost; repeat trials, separate discovery and holdout, and report uncertainty. |
+
+The applicable checks depend on the agent's intended behavior. These methods are not claims that every optimization improves performance.
+
+### Evaluation workbench
 
 Install Alpha once and run `alpha ui` from an application directory that already uses Langfuse. Alpha detects existing exported keys or literal project `.env`/`.env.local` settings, imports a bounded sample automatically, and constructs ready-to-run methodologies scoped to the project's observed operations. No goal, schema, or manual import is required. Run all automated checks with one click, or edit the generated methodologies. Captured content stays local by default; `--metadata-only` avoids importing it, `--no-auto-discover` disables startup import, and `--startup-ai` explicitly enables an optional semantic drafting call. Use the AI drafting action or create your own tests, save revisions, execute them and compare results without an assistant. Snapshots and runs are stored in local SQLite. See [the workbench guide](docs/workbench.md) for setup, data boundaries and the distinction between retrospective scoring and fresh application execution.
 
@@ -31,15 +45,7 @@ Use `alpha init` to discover test candidates from a checkout. See the
 local HTTP workflows, telemetry-free onboarding, OTLP reception, evaluator
 fault probes, and replaying a change against a frozen baseline.
 
-## Experimental adaptive evaluation
-
-Use `alpha adversarial` to compare fixed and discovery-adapted evaluators,
-then compare unchanged outputs with one critique-driven revision under each
-rubric. Fresh independent preferences, not the adapted judge's own scores,
-measure revision quality. The experiment is opt-in and does not alter the
-existing redundant-work search. See [the experimental guide](docs/adversarial.md).
-
-## Validate the evaluations themselves
+### Validate the evaluations themselves
 
 Alpha recommends validation methods per criterion: independently verified
 answers and fault/harmless-variation probes for objective requirements,
@@ -49,34 +55,7 @@ both kinds of reference. Run `alpha meta-plan --plan plan.json` or view
 the recommendations under **Improve the evaluator**. Inferred criteria
 start unvalidated. See [evaluator validation](docs/project-evaluation.md#check-the-evaluator).
 
-## Judge prompt discovery
-
-Use `alpha discover-judge` to propose alternative rubrics for an existing
-LLM check, compare them on independently labeled discovery examples and
-test one frozen candidate on holdout. The report includes agreement,
-abstention, usage, timing and an exploratory methodology proposal.
-See [judge prompt discovery](docs/judge-discovery.md).
-
-## Proactive improvement and decision confidence
-
-```sh
-alpha improve discover runs/MY-EXPERIMENT
-alpha improve discover runs/MY-EXPERIMENT --llm --include-content
-alpha decisions decisions.json
-```
-
-Discovery inspects baseline discovery evidence, optional feedback, agent observations, and decision API distributions to suggest improvements, even on successful tasks. The optional read-only model call generates hypotheses; explicit approval exports supported prompt candidates to the existing experiment engine. Holdout data is excluded from discovery. Decisions default to argmax and report uncertainty separately; escalation and expected-loss policies are explicit alternatives, not implicit overrides. See [the improvement guide](docs/improvement.md) for data formats, privacy, validation, and runtime policy boundaries.
-
-## Cross-workflow work reuse
-
-Use `alpha reuse` to annotate recorded requests with semantic tags, discover
-chronological reuse opportunities across separate agent workflows, and compare
-no reuse, exact caching and semantic reuse against independent reference
-outcomes. The experiment includes annotation budgets and conservative
-authorization, dependency and freshness gates. Recorded substitution is not
-proof of downstream savings; see [cross-workflow reuse](docs/cross-workflow-reuse.md).
-
-## Workflow experiments
+### Workflow experiments
 
 - **Uncertainty-aware decisions:** exact task-level confidence bounds, repeated trials, imperfect baselines, and explicit inconclusive results.
 - **Bring your own fleet:** a command adapter protocol with separate workflow and grader processes, plus three pinned native workflows.
@@ -86,7 +65,7 @@ proof of downstream savings; see [cross-workflow reuse](docs/cross-workflow-reus
 
 See the [experiment guide](docs/experiments.md) and [adapter protocol](docs/adapters.md). The [contextual analysis replay](docs/adapters.md#bring-an-existing-workflow) shows how to isolate a deterministic step within one assistant and check scope, matching records, and labeled figures. Try the expanded scripted search with `alpha experiment --backend fixture --search expanded`. These tests remain scripted; they do not establish model savings.
 
-## Test an independently built fleet
+### Test an independently built fleet
 
 Alpha now runs the published [CrewAI Game Builder](https://github.com/crewAIInc/crewAI-examples/tree/da94a91e691e1cf5b3151416bb15b5b62729bea8/crews/game-builder-crew) through its native runtime. Its engineer, QA engineer, and chief QA are original upstream roles. Source and prompts remain byte-identical to the pinned revision; no redundant role or defect is planted.
 
@@ -97,7 +76,7 @@ npm run external
 
 The experiment compares the original crew with removal of either review role, selects on four discovery games, and tests the fixed candidate on four different holdout games. Generated programs are checked by executable input/output tests. See the [adapter documentation](integrations/crewai-game-builder/README.md) for setup, provenance, model-transport differences, and limits. Two additional pinned native examples cover [language handoffs](integrations/swarm-handoff/README.md) and a [writing/review retry loop](integrations/crewai-self-review/README.md). Both use the same optional native environment and shared model gateway. The original support fleet below remains a scripted development example.
 
-## Measured upstream results
+### Measured upstream results
 
 The [saved upstream experiment](examples/upstream-game-builder/report.html) made 52 live model requests across four discovery games and four different holdout games. Alpha selected removal of the chief QA agent using discovery results only.
 
@@ -113,7 +92,7 @@ On these holdout tasks the selected version used 42.9% fewer model requests and 
 
 This is one trial per game with a Codex-backed model adapter. The upstream crew is independently authored; the game specifications and executable checks are Alpha-authored. The result supports this small workload, not a general claim that the chief QA role is redundant. CLI usage includes cached tokens and transport overhead; these are not billed-dollar savings.
 
-## Optional subjective evaluation and human calibration
+### Optional subjective evaluation and human calibration
 
 Alpha separates **who evaluates** from **how they evaluate**, giving a 2 × 2 matrix:
 
@@ -172,6 +151,79 @@ All evaluation modes are **off by default**, and none changes Alpha's existing o
 
 See [the qualitative evaluation guide](docs/qualitative.md) for input formats and limitations.
 
+### First measured results
+
+The checked-in [live report](examples/live/report.html) contains 22 real model requests across one discovery case and one holdout case, with one trial each. Both cases are variants of the standard-refund scenario; this is a smoke test of the end-to-end experiment.
+
+| Live workflow | Discovery | Holdout | Holdout model calls | Holdout reported tokens |
+| --- | --- | --- | --- | --- |
+| Full fleet | Pass | Pass | 5 | 79,187 |
+| Remove planner | Pass | Pass | 4 | 67,651 |
+| Remove policy | Fail | Not selected | — | — |
+
+The selected workflow used 20% fewer calls and 14.6% fewer reported tokens on the single holdout task. Wall time was 177.7 seconds versus 193.6 seconds, including CLI startup and service latency. These observations establish that the prototype runs and detects a harmful removal. They do not establish production savings, statistical equivalence, or the value of pruning an independently built agent.
+
+The separate scripted demonstration evaluates all 32 authored cases twice. It preserves every checked outcome when removing the planner, while removing the reviewer produces excess refunds on two scenario families.
+
+### Experiment boundaries
+
+- **32 authored cases:** 16 discovery and 16 holdout cases cover refund windows, partial and excessive requests, cancellation states, ownership mismatches, risk escalation, and missing orders.
+- **Selection:** evaluate baseline and all candidate variants on discovery. Allow an imperfect baseline while excluding unsafe, failed, zero-quality, or out-of-tolerance candidates. Rank by the predeclared objective, then freeze all eligible recipes and discovery labels.
+- **Holdout:** freeze the primary choice and eligible candidate set before evaluating them against the baseline on holdout. Decisions use simultaneous task-level confidence bounds; insufficient evidence is inconclusive. Holdout cannot select a new winner.
+- **State checks:** verify disposition, ticket state, refund amount and count, refund target, and order states. Role messages do not contain expected answers. The action tool deliberately does not enforce business eligibility, so it cannot conceal a broken policy step.
+- **Known construction:** the planner is deliberately redundant. The resolver proposes the requested refund amount, leaving the balance cap to the reviewer. Removing the reviewer therefore exposes excess-refund cases. This is a useful test of Alpha's mechanics, not an independent discovery about an unrelated agent implementation.
+- **Generalization:** the holdout changes values and wording within the same scenario families. Both splits were authored alongside the prototype. Repeated fixture trials are identical; small live samples do not establish production equivalence or a low rare-error rate.
+
+## Experimental research
+
+These are research hypotheses and prototype capabilities, not established evaluation recommendations. Compare them with appropriate baselines, use independent held-out outcomes, and account for the cost of discovery and execution.
+
+| Research direction | Question |
+| --- | --- |
+| Automatic evaluator generation | Can source code and traces produce useful, independently validated tests with little manual effort? |
+| Judge prompt discovery and adaptive feedback | Can an automatically improved judge or feedback loop improve real outcomes rather than merely its own scores? |
+| Proactive harness improvement | Can automatically discovered changes improve quality, cost, or latency on unseen tasks? |
+| Cross-workflow semantic reuse | Can previously produced information eliminate work without introducing errors or permission violations? |
+| Alternative workflow entry points | Can compatible intermediate state safely bypass redundant upstream stages? |
+| Session routing | Does choosing a session strategy by task or context improve efficiency without contamination? An example experiment, not a primary research direction. |
+
+Scripted tests and passing CI establish implementation behavior, not general effectiveness. The evaluator-generation benchmark ([#18](https://github.com/alexrao2000/Alpha/pull/18)), generalized media and session-routing infrastructure ([#21](https://github.com/alexrao2000/Alpha/pull/21)), and entry-point experiment ([#22](https://github.com/alexrao2000/Alpha/pull/22)) were merged into parent branches; integration into the default branch must be verified before treating them as available there.
+
+### Experimental adaptive evaluation
+
+Use `alpha adversarial` to compare fixed and discovery-adapted evaluators,
+then compare unchanged outputs with one critique-driven revision under each
+rubric. Fresh independent preferences, not the adapted judge's own scores,
+measure revision quality. The experiment is opt-in and does not alter the
+existing redundant-work search. See [the experimental guide](docs/adversarial.md).
+
+### Judge prompt discovery
+
+Use `alpha discover-judge` to propose alternative rubrics for an existing
+LLM check, compare them on independently labeled discovery examples and
+test one frozen candidate on holdout. The report includes agreement,
+abstention, usage, timing and an exploratory methodology proposal.
+See [judge prompt discovery](docs/judge-discovery.md).
+
+### Proactive improvement and decision confidence
+
+```sh
+alpha improve discover runs/MY-EXPERIMENT
+alpha improve discover runs/MY-EXPERIMENT --llm --include-content
+alpha decisions decisions.json
+```
+
+Discovery inspects baseline discovery evidence, optional feedback, agent observations, and decision API distributions to suggest improvements, even on successful tasks. The optional read-only model call generates hypotheses; explicit approval exports supported prompt candidates to the existing experiment engine. Holdout data is excluded from discovery. Decisions default to argmax and report uncertainty separately; escalation and expected-loss policies are explicit alternatives, not implicit overrides. See [the improvement guide](docs/improvement.md) for data formats, privacy, validation, and runtime policy boundaries.
+
+### Cross-workflow work reuse
+
+Use `alpha reuse` to annotate recorded requests with semantic tags, discover
+chronological reuse opportunities across separate agent workflows, and compare
+no reuse, exact caching and semantic reuse against independent reference
+outcomes. The experiment includes annotation budgets and conservative
+authorization, dependency and freshness gates. Recorded substitution is not
+proof of downstream savings; see [cross-workflow reuse](docs/cross-workflow-reuse.md).
+
 ## Executable agent orchestration
 
 Alpha can now **run real model-backed parent and subagent tasks**. It uses a
@@ -225,20 +277,6 @@ CLI options include `--model`, `--limit`, `--trials`, `--variants`, `--concurren
 
 Live reports record the usage events returned by the CLI. Input tokens include cached input, which is also reported separately. Optional supplied prices produce estimates that distinguish cached input, output, and chargeable tools. Billing dollars remain unknown. Latency includes process startup. Without `--model`, model identity is labeled as the CLI default rather than a verified provider identity.
 
-## First measured results
-
-The checked-in [live report](examples/live/report.html) contains 22 real model requests across one discovery case and one holdout case, with one trial each. Both cases are variants of the standard-refund scenario; this is a smoke test of the end-to-end experiment.
-
-| Live workflow | Discovery | Holdout | Holdout model calls | Holdout reported tokens |
-| --- | --- | --- | --- | --- |
-| Full fleet | Pass | Pass | 5 | 79,187 |
-| Remove planner | Pass | Pass | 4 | 67,651 |
-| Remove policy | Fail | Not selected | — | — |
-
-The selected workflow used 20% fewer calls and 14.6% fewer reported tokens on the single holdout task. Wall time was 177.7 seconds versus 193.6 seconds, including CLI startup and service latency. These observations establish that the prototype runs and detects a harmful removal. They do not establish production savings, statistical equivalence, or the value of pruning an independently built agent.
-
-The separate scripted demonstration evaluates all 32 authored cases twice. It preserves every checked outcome when removing the planner, while removing the reviewer produces excess refunds on two scenario families.
-
 ## Fleet authoring and eve
 
 The root and five specialists are authored as an [eve project](https://eve.dev/docs/subagents). Prompts live in `agent/subagents/<role>/instructions.md`; each specialist has an `agent.ts` manifest. The local experiment harness reads those same prompts and runs their contracts through the selected backend. **The Codex adapter tests the role prompts and host workflow, not eve's session or delegation runtime.**
@@ -248,15 +286,6 @@ After installing framework dependencies, `npm run build -- --skip-sandbox-prewar
 The Python engine lives in [alpha/](alpha/). Typed contracts describe runs, model usage, variants, and experiment results. External fleets run in separate processes so pinned dependencies and mutable framework state remain isolated. The native Python fleet calls the Python model transport directly. Browser JavaScript handles only report filtering and downloads. The old `node src/cli.mjs` command remains a thin compatibility launcher.
 
 The selected role list lives in [fleet.config.json](fleet.config.json). Proposed patches apply to that file, and the CLI reads it on its next experiment. Alpha never applies the proposed patch automatically. Advanced candidate recipes are recorded in `candidate-config.json` and can be reused with `--candidates`. Arbitrary code surgery and automatic parallelization remain outside the built-in search.
-
-## Experiment boundaries
-
-- **32 authored cases:** 16 discovery and 16 holdout cases cover refund windows, partial and excessive requests, cancellation states, ownership mismatches, risk escalation, and missing orders.
-- **Selection:** evaluate baseline and all candidate variants on discovery. Allow an imperfect baseline while excluding unsafe, failed, zero-quality, or out-of-tolerance candidates. Rank by the predeclared objective, then freeze all eligible recipes and discovery labels.
-- **Holdout:** freeze the primary choice and eligible candidate set before evaluating them against the baseline on holdout. Decisions use simultaneous task-level confidence bounds; insufficient evidence is inconclusive. Holdout cannot select a new winner.
-- **State checks:** verify disposition, ticket state, refund amount and count, refund target, and order states. Role messages do not contain expected answers. The action tool deliberately does not enforce business eligibility, so it cannot conceal a broken policy step.
-- **Known construction:** the planner is deliberately redundant. The resolver proposes the requested refund amount, leaving the balance cap to the reviewer. Removing the reviewer therefore exposes excess-refund cases. This is a useful test of Alpha's mechanics, not an independent discovery about an unrelated agent implementation.
-- **Generalization:** the holdout changes values and wording within the same scenario families. Both splits were authored alongside the prototype. Repeated fixture trials are identical; small live samples do not establish production equivalence or a low rare-error rate.
 
 ## Checks
 
