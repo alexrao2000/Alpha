@@ -65,7 +65,8 @@ class CrossWorkflowTests(unittest.IsolatedAsyncioTestCase):
             {"finished_ms": 60}, {"valid_until_ms": 59},
             {"output": None}):
             with self.subTest(change=change):
-                source = turn("source", "total Q3 revenue", 42, 50, **change)
+                source = turn("source", "total Q3 revenue", 42, 50)
+                source.update(change)
                 raw = {"version": 1, "turns": [source, target]}
                 report = discover(raw, index)
                 match = next(r for r in report["matches"] if r["target_id"] == "target")
