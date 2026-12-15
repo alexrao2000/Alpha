@@ -112,7 +112,8 @@ async def annotate(raw, index, backend, *, max_calls, max_tokens=None, prices=No
         raise ValueError("Use a separate annotation index for each pinned model.")
     if type(max_calls) is not int or not 1 <= max_calls <= 5000:
         raise ValueError("Choose an explicit annotation call cap of 1–5000.")
-    state = {}
+    state = {"attempts": []}
+    persist_ledger(state)
     controller = Controller(BudgetPolicy(max_calls=max_calls, max_tokens=max_tokens),
                             state, lambda: persist_ledger(state), prices=prices)
     missing = failures = hits = 0
