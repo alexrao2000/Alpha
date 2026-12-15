@@ -12,6 +12,7 @@ def fixture():
     discovery = {"rows": [
         {"id": "d1", "name": "answer", "type": "GENERATION", "input": "2+2", "output": {"value": 4}},
         {"id": "d2", "name": "answer", "type": "GENERATION", "input": "2+3", "output": {"value": 5}},
+        {"id": "d3", "name": "answer", "type": "GENERATION", "input": "2+4", "output": {"value": 6}},
     ]}
     evaluation = {"rows": [
         {"id": "e1", "name": "answer", "type": "GENERATION", "input": "3+4", "output": {"value": 7}},
@@ -58,6 +59,27 @@ class BenchmarkTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(report["strata"]["industry"]["education"]["alpha-local"]["projects"], 1)
             self.assertEqual(json.loads((out / "report.json").read_text()), report)
 
+    async def test_nested_shape_requires_three_discovery_examples(self):
+        manifest, refs = fixture()
+        manifest["projects"][0]["discovery"]["rows"].pop()
+        report = await benchmark(manifest, refs)
+        result = report["projects"][0]["results"]["alpha-local"]
+        self.assertFalse(any(c["field"] == "output.value"
+                             for p in result["plans"] for c in p["checks"]))
+        self.assertEqual(result["grade"]["recall"], 0)
+        self.assertEqual(result["grade"]["false_alarm_rate"], 0)
+
+    async def test_bundled_smoke_fixture_distinguishes_shape_from_arithmetic(self):
+        root = Path(__file__).resolve().parents[1] / "examples" / "eval-generator-benchmark"
+        manifest = json.loads((root / "manifest.json").read_text())
+        refs = json.loads((root / "references.json").read_text())
+        report = await benchmark(manifest, refs)
+        result = report["projects"][0]["results"]["alpha-local"]
+        self.assertEqual(result["grade"]["recall"], .5)
+        self.assertEqual(result["grade"]["false_alarm_rate"], 0)
+        self.assertEqual(result["grade"]["failure_modes"]["type"]["recall"], 1)
+        self.assertEqual(result["grade"]["failure_modes"]["arithmetic"]["recall"], 0)
+
     async def test_generator_only_receives_discovery_and_suite_is_reused(self):
         manifest, refs = fixture()
         seen = []
@@ -67,7 +89,7 @@ class BenchmarkTests(unittest.IsolatedAsyncioTestCase):
                      "label": "Numeric", "field": "output.value", "value": "number"}]}]
         report = await benchmark(manifest, refs, generator=custom)
         self.assertEqual(len(seen), 1)
-        self.assertEqual({r["id"] for r in seen[0]["rows"]}, {"d1", "d2"})
+        self.assertEqual({r["id"] for r in seen[0]["rows"]}, {"d1", "d2", "d3"})
         self.assertNotIn("PRIVATE_REFERENCE", json.dumps(seen))
         self.assertEqual(report["projects"][0]["results"]["alpha-local"]["grade"]["recall"], 1)
 
