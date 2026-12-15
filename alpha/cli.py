@@ -62,6 +62,29 @@ def parser() -> argparse.ArgumentParser:
     probes = commands.add_parser('test-evaluator', help='Measure which authored synthetic faults a methodology detects')
     probes.add_argument('--plan', type=Path, required=True)
     probes.add_argument('--fixtures', type=Path, required=True)
+    reuse = commands.add_parser('reuse', help='Discover and test reusable work across agent workflows')
+    reuse_commands = reuse.add_subparsers(dest='reuse_command', required=True)
+    annotate = reuse_commands.add_parser('annotate', help='Build a cached semantic index of requests')
+    annotate.add_argument('--turns', type=Path, required=True)
+    annotate.add_argument('--index', type=Path, required=True)
+    annotate.add_argument('--ledger', type=Path, required=True)
+    annotate.add_argument('--model', required=True)
+    annotate.add_argument('--allow-model', action='store_true')
+    annotate.add_argument('--max-calls', type=int, required=True)
+    annotate.add_argument('--max-tokens', type=int)
+    annotate.add_argument('--prices', type=Path)
+    reuse_discovery = reuse_commands.add_parser('discover', help='Find chronological exact and semantic reuse candidates')
+    reuse_discovery.add_argument('--turns', type=Path, required=True)
+    reuse_discovery.add_argument('--index', type=Path)
+    reuse_discovery.add_argument('--threshold', type=float, default=.6)
+    reuse_discovery.add_argument('--out', type=Path, required=True)
+    reuse_replay = reuse_commands.add_parser('test', help='Compare frozen candidates against independent recorded outcomes')
+    reuse_replay.add_argument('--turns', type=Path, required=True)
+    reuse_replay.add_argument('--index', type=Path)
+    reuse_replay.add_argument('--discovery', type=Path, required=True)
+    reuse_replay.add_argument('--references', type=Path, required=True)
+    reuse_replay.add_argument('--partition', choices=('discovery', 'holdout'), default='holdout')
+    reuse_replay.add_argument('--out', type=Path, required=True)
     judge_search = commands.add_parser('discover-judge', help='Discover and compare judge prompts using independent reference labels')
     judge_search.add_argument('--plan', type=Path, required=True)
     judge_search.add_argument('--check', required=True, help='Existing LLM check ID')
@@ -554,6 +577,49 @@ def main(argv=None) -> int:
             print(rendered)
             return 0 if args.command == 'init' or result['status'] == 'passed' else 1
         except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command == 'reuse':
+        from .cross_workflow import annotate, discover, test_reuse, write_json
+        def read_reuse(path):
+            return json.loads(path.read_text(encoding='utf-8'))
+        try:
+            turns = read_reuse(args.turns)
+            if args.reuse_command == 'annotate':
+                if not args.allow_model:
+                    raise ValueError('Explicitly allow sending request data to the model with --allow-model.')
+                if args.index.resolve() == args.ledger.resolve() or args.ledger.exists():
+                    raise ValueError('Choose a separate, new annotation ledger path.')
+                if args.turns.resolve() in (args.index.resolve(), args.ledger.resolve()):
+                    raise ValueError('Index and ledger must not overwrite the turn manifest.')
+                backend = CodexBackend(model=args.model)
+                index = read_reuse(args.index) if args.index.exists() else {
+                    'version': 1, 'annotator': backend.model, 'entries': {}}
+                report = asyncio.run(annotate(
+                    turns, index, backend, max_calls=args.max_calls, max_tokens=args.max_tokens,
+                    prices=read_reuse(args.prices) if args.prices else None,
+                    persist_index=lambda data: write_json(args.index, data),
+                    persist_ledger=lambda data: write_json(args.ledger, data)))
+                write_json(args.index, report.pop('index'))
+                print(json.dumps(report, indent=2))
+                return 0 if not report['unannotated'] else 1
+            index = read_reuse(args.index) if args.index else {
+                'version': 1, 'annotator': 'none', 'entries': {}}
+            if args.out.exists():
+                raise ValueError('Choose a new output path.')
+            if args.reuse_command == 'discover':
+                report = discover(turns, index, threshold=args.threshold)
+            else:
+                report = asyncio.run(test_reuse(
+                    turns, index, read_reuse(args.discovery), read_reuse(args.references),
+                    partition=args.partition))
+            with args.out.open('x', encoding='utf-8') as stream:
+                json.dump(report, stream, indent=2, ensure_ascii=False)
+            print(f"Reuse {args.reuse_command}: report saved to {args.out}.")
+            return 0
+        except (KeyboardInterrupt, asyncio.CancelledError):
+            return 130
+        except (ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
             print(f'Alpha: {error}', file=sys.stderr)
             return 1
     if args.command == 'discover-judge':
