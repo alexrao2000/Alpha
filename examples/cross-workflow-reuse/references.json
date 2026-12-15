@@ -1,0 +1,20 @@
+{
+  "reference_attested": true,
+  "cases": [
+    {
+      "target_id": "exact",
+      "unit": "synthetic-revenue",
+      "expected": 42
+    },
+    {
+      "target_id": "semantic",
+      "unit": "synthetic-revenue",
+      "expected": 42
+    },
+    {
+      "target_id": "wrong",
+      "unit": "synthetic-revenue",
+      "expected": 37
+    }
+  ]
+}
