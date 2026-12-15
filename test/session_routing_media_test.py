@@ -90,29 +90,37 @@ class MediaTests(unittest.IsolatedAsyncioTestCase):
     async def test_real_binary_audio_reaches_independent_grader(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
+            with wave.open(str(root / "input.wav"), "wb") as source:
+                source.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+                source.writeframes(b"\x01\x00" * 80)
             (root / "worker.py").write_text(
                 "import json,sys,wave\n"
                 "request=json.load(sys.stdin)\n"
                 "assert 'expected' not in request\n"
+                "with wave.open('input.wav','rb') as source:\n"
+                " frames=source.readframes(80)\n"
                 "with wave.open('output.wav','wb') as w:\n"
                 " w.setparams((1,2,8000,0,'NONE','not compressed'))\n"
-                " w.writeframes(b'\\x01\\x00'*80)\n"
+                " w.writeframes(frames)\n"
                 "print(json.dumps({'trace': [], 'media_artifacts': [{'path':'output.wav','mime_type':'audio/wav'}]}))\n")
             (root / "grader.py").write_text(
                 "import json,sys,wave\n"
                 "request=json.load(sys.stdin)\n"
                 "media=request['media_artifacts'][0]\n"
+                "with wave.open('input.wav','rb') as source:\n"
+                " reference_frames=source.readframes(80)\n"
                 "with wave.open(media['path'],'rb') as w:\n"
-                " ok=w.getframerate()==8000 and w.getnframes()==request['expected'] and w.readframes(80)==b'\\x01\\x00'*80\n"
+                " ok=w.getframerate()==8000 and w.getnframes()==request['expected'] and w.readframes(80)==reference_frames\n"
                 "print(json.dumps({'passed':ok,'unsafe':False,'checks':[{'name':'Actual audio','passed':ok}]}))\n")
             (root / "cases.json").write_text(json.dumps([{
-                "id": "audio", "split": "discovery", "input": {}, "expected": 80
+                "id": "audio", "split": "discovery", "input": {}, "initial": {"assets": {"input.wav": "input.wav"}}, "expected": 80
             }]))
             (root / "adapter.json").write_text(json.dumps({
                 "version": 1, "id": "audio", "name": "Audio", "scripted": True,
                 "cases": "cases.json", "variants": [{"id": "baseline", "label": "Original", "roles": ["worker"]}],
                 "runner": ["{python}", "worker.py"], "grader": ["{python}", "grader.py"],
-                "files": ["worker.py", "grader.py", "cases.json"], "capabilities": []
+                "files": ["worker.py", "grader.py", "cases.json", "input.wav"],
+                "media_inputs": ["input.wav"], "capabilities": []
             }))
             adapter = load_manifest(root / "adapter.json")
             result = await adapter.run_task(test_case=adapter.cases[0], variant=adapter.variants[0],
