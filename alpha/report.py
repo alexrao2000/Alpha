@@ -12,6 +12,7 @@ import re
 from urllib.parse import urlsplit
 from typing import Any
 
+from .case_report import case_styles, render_case_section
 from .contracts import JSON, compact_json
 from .engine import compare, summarize
 
@@ -290,6 +291,8 @@ def render_report(report: JSON) -> str:
         tradeoffs_html += '<div class="notice">Admitted model requests: ' + num(accounting.get('attempted_calls', 0)) + ' · failed: ' + num(accounting.get('failed_calls', 0)) + ' · interrupted: ' + num(accounting.get('interrupted_calls', 0)) + ' · unknown usage: ' + num(accounting.get('unknown_usage_attempts', 0)) + '<br>Active seconds: ' + num(accounting.get('active_seconds', 0)) + '. Reported token ceilings stop new requests after observed usage reaches the threshold; in-flight work can overshoot.</div>'
     tradeoffs_html += qualitative_html(report.get("qualitative"))
     values = {
+        "CASE_STYLES": case_styles(),
+        "CASE_COMPARISON": render_case_section(report),
         "STATUS": "SCRIPTED DEMO" if report["fixture"] else "LIVE MODEL RUN",
         "ID": esc(report["id"][:8]),
         "TITLE": "A smaller fleet.\nMeasured against the same work." if report["validated"] else "Every agent step should earn its place.",
