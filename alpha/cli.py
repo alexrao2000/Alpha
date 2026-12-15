@@ -83,6 +83,8 @@ def parser() -> argparse.ArgumentParser:
     reuse_replay.add_argument('--index', type=Path)
     reuse_replay.add_argument('--discovery', type=Path, required=True)
     reuse_replay.add_argument('--references', type=Path, required=True)
+    reuse_replay.add_argument('--annotation-ledger', type=Path, action='append', default=[], help='Include annotation request costs from previous indexing runs')
+    reuse_replay.add_argument('--prices', type=Path)
     reuse_replay.add_argument('--partition', choices=('discovery', 'holdout'), default='holdout')
     reuse_replay.add_argument('--out', type=Path, required=True)
     judge_search = commands.add_parser('discover-judge', help='Discover and compare judge prompts using independent reference labels')
@@ -610,9 +612,17 @@ def main(argv=None) -> int:
             if args.reuse_command == 'discover':
                 report = discover(turns, index, threshold=args.threshold)
             else:
+                from .accounting import usage_summary, validate_prices
+                if len({p.resolve() for p in args.annotation_ledger}) != len(args.annotation_ledger):
+                    raise ValueError('Do not count the same annotation ledger twice.')
+                attempts = [a for path in args.annotation_ledger for a in read_reuse(path)['attempts']]
+                if any(a.get('role') != 'annotation' for a in attempts):
+                    raise ValueError('Expected annotation-only ledgers.')
+                accounting = usage_summary(attempts, validate_prices(
+                    read_reuse(args.prices) if args.prices else None)) if args.annotation_ledger else None
                 report = asyncio.run(test_reuse(
                     turns, index, read_reuse(args.discovery), read_reuse(args.references),
-                    partition=args.partition))
+                    partition=args.partition, annotation_accounting=accounting))
             with args.out.open('x', encoding='utf-8') as stream:
                 json.dump(report, stream, indent=2, ensure_ascii=False)
             print(f"Reuse {args.reuse_command}: report saved to {args.out}.")
