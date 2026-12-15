@@ -76,6 +76,16 @@ outcomes. The experiment includes annotation budgets and conservative
 authorization, dependency and freshness gates. Recorded substitution is not
 proof of downstream savings; see [cross-workflow reuse](docs/cross-workflow-reuse.md).
 
+## Generalized experiments
+
+Compare fresh, user-scoped, task-scoped and selective-retrieval session
+strategies using the [session routing adapter](examples/session-routing).
+Custom adapter parameters and bounded binary evidence transport support
+experiments over speech, video, OCR, browser interaction and other modalities.
+The grader receives actual files, not just media labels. See
+[generalized experiments](docs/generalized-experiments.md) for setup, safety
+boundaries and current provider limitations.
+
 ## Workflow experiments
 
 - **Uncertainty-aware decisions:** exact task-level confidence bounds, repeated trials, imperfect baselines, and explicit inconclusive results.
