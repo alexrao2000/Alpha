@@ -308,7 +308,8 @@ async def test_reuse(raw, index, frozen, references, *, partition="holdout", rep
                                   "tokens": 0 if source else target.get("tokens"),
                                   "elapsed_ms": None, "unsafe": False}
                     else:
-                        visible = {k: deepcopy(target[k]) for k in REQUIRED if k != "output"}
+                        visible = {k: deepcopy(target[k]) for k in REQUIRED
+                                   if k not in ("output", "finished_ms", "valid_until_ms")}
                         answer = measured(await replay(visible, replacement))
                     passed = not answer.get("unsafe", False) and equal(answer["output"], case["expected"])
                 except (ValueError, RuntimeError, OSError, TypeError, KeyError):
