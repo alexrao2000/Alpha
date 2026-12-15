@@ -1,5 +1,12 @@
 from copy import deepcopy
+import json
+from pathlib import Path
+import runpy
+import shutil
+from tempfile import TemporaryDirectory
 import unittest
+
+from alpha.adapters import load_manifest
 
 from alpha.cross_workflow import annotation_key
 from alpha.entry_points import (STRATEGIES, discover_entries, prepare_cases,
@@ -141,6 +148,34 @@ class EntryPointsTest(unittest.TestCase):
         targets["targets"][0]["stages"][0]["parents"] = ["forecast"]
         with self.assertRaisesRegex(ValueError, "earlier"):
             validate_targets(targets)
+
+
+class EntryAdapterTest(unittest.IsolatedAsyncioTestCase):
+    async def test_example_replays_real_stages_and_grades_final_outcome(self):
+        example = Path(__file__).resolve().parents[1] / "examples" / "workflow-entry"
+        history, targets, index, refs = runpy.run_path(str(example / "prepare.py"))["fixture"]()
+        frozen = discover_entries(history, targets, index)
+        cases = prepare_cases(history, targets, index, frozen, refs)
+        with TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for name in ("adapter.json", "worker.py", "grader.py"):
+                shutil.copyfile(example / name, directory / name)
+            (directory / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+            adapter = load_manifest(directory / "adapter.json")
+            by_id = {c["id"]: c for c in adapter.cases}
+            for variant in adapter.variants:
+                for case_id in ("held-good", "held-bad"):
+                    with self.subTest(variant=variant["id"], case=case_id):
+                        result = await adapter.run_task(test_case=by_id[case_id], variant=variant,
+                                                        backend=None, trial=1)
+                        self.assertIsNone(result["error"])
+                        semantic = variant["id"].startswith("semantic-")
+                        self.assertEqual(result["verdict"]["passed"], not (semantic and case_id == "held-bad"))
+                        if variant["id"] == "semantic-entry":
+                            self.assertEqual(result["final_state"]["executed"], ["forecast"])
+                            self.assertEqual(result["final_state"]["skipped"], ["retrieve"])
+                        elif variant["id"] == "semantic-step":
+                            self.assertEqual(result["final_state"]["executed"], ["retrieve", "forecast"])
 
 
 if __name__ == "__main__":
