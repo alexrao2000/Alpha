@@ -44,6 +44,25 @@ def parser() -> argparse.ArgumentParser:
     ui.add_argument('--startup-limit', type=int, default=100)
     ui.add_argument('--model', help='Pin the Codex model used for optional drafting and judging')
     ui.add_argument('--no-browser', action='store_true')
+    harness = commands.add_parser('harness', help='Discover and replay harness component ablations')
+    hc = harness.add_subparsers(dest='harness_command', required=True)
+    hd = hc.add_parser('discover', help='Inspect source registrations, adapters and optional trace nesting')
+    hd.add_argument('--project', type=Path, default=Path.cwd())
+    hd.add_argument('--snapshot', type=Path, help='Normalized observation snapshot')
+    hr = hc.add_parser('run', help='Run paired fresh-state experiments')
+    hr.add_argument('--project', type=Path, default=Path.cwd())
+    hr.add_argument('--adapter', default='support', help='support or project-relative adapter.json')
+    hr.add_argument('--roles', nargs='+', help='Components to remove individually; default all supported')
+    hr.add_argument('--include-raw', action='store_true')
+    hr.add_argument('--trials', type=int, default=1)
+    hr.add_argument('--limit', type=int, default=5)
+    hr.add_argument('--concurrency', type=int, default=4)
+    hr.add_argument('--model')
+    hr.add_argument('--allow-live', action='store_true')
+    hr.add_argument('--max-calls', type=int, default=100)
+    hr.add_argument('--deadline', type=int, default=300)
+    hr.add_argument('--prices', type=Path)
+    hr.add_argument('--out', type=Path, required=True)
     init = commands.add_parser('init', help='Inspect project evidence and suggest an evaluation plan')
     init.add_argument('--project', type=Path, default=Path.cwd())
     init_source = init.add_mutually_exclusive_group()
@@ -560,6 +579,29 @@ def main(argv=None) -> int:
             print(f'Alpha: {error}', file=sys.stderr)
             return 1
         return 0
+    if args.command == 'harness':
+        from .harness import discover as discover_harness, describe, resolve_adapter, run_ablation
+        try:
+            if args.harness_command == 'discover':
+                rows = json.loads(args.snapshot.read_text(encoding='utf-8'))['rows'] if args.snapshot else []
+                result = discover_harness(args.project, rows)
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+                return 0
+            adapter = resolve_adapter(args.project, args.adapter)
+            roles = args.roles if args.roles is not None else [
+                r['name'] for r in describe(adapter)['roles'] if r['variant'] is not None]
+            result = asyncio.run(run_ablation(
+                adapter, roles=roles, include_raw=args.include_raw, trials=args.trials,
+                limit=args.limit, concurrency=args.concurrency, model=args.model,
+                allow_live=args.allow_live, max_calls=args.max_calls, deadline=args.deadline,
+                prices=json.loads(args.prices.read_text(encoding='utf-8')) if args.prices else None))
+            with args.out.open('x', encoding='utf-8') as stream:
+                json.dump(result, stream, indent=2, ensure_ascii=False, allow_nan=False)
+            print(json.dumps({'status': result['experiment']['status'], 'report': str(args.out)}))
+            return 0 if result['experiment']['status'] == 'complete' else 3
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
     if args.command in ('init', 'check'):
         from .project import check_project, inspect_project, instrumentation_patch
         try:

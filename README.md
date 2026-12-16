@@ -46,6 +46,13 @@ With a local OpenTelemetry trace export, run `alpha ui --otel-file traces.jsonl`
 Alpha generates and runs metadata checks from OTLP JSON or JSONL without a
 Langfuse account or a collector connection. See [OpenTelemetry file import](docs/workbench.md#open-a-local-opentelemetry-export).
 
+The **Harness** workspace discovers source-registered steps, candidate functions, and trace nesting, then finds compatible local replay adapters. Select components to remove individually, compare them with the full harness using fresh task state, and inspect quality, latency, estimated cost (when priced), and paired case outcomes. See [harness discovery and ablation](docs/harness.md).
+
+```sh
+alpha harness discover --project .
+alpha harness run --project . --adapter examples/adapter/adapter.json --limit 2 --concurrency 4 --out ablation.json
+```
+
 The **Improve tests** workspace evaluates your evaluator against independently labeled observations. It searches for missed-problem criteria on discovery examples, freezes the best candidate, and compares it on fresh holdout task units. Validated candidates can become a new methodology revision. Load the labeled synthetic demo to explore the loop without credentials. See [the meta-evaluation guide](docs/workbench.md#improve-the-testing-methodology-itself).
 
 Use `alpha init` to discover test candidates from a checkout. See the

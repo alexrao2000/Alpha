@@ -9,10 +9,13 @@
 :root{color-scheme:light dark;--bg:#f5f6f8;--surface:#fff;--text:#172133;--muted:#627083;--line:#d9e0e8;--accent:#245c56;--accentText:#fff;--soft:#e9f3f0;--bad:#a23939;--good:#26704e;--shadow:0 1px 2px #1823330b}
 @media(prefers-color-scheme:dark){:root{--bg:#121719;--surface:#1c2428;--text:#edf2f3;--muted:#a8b8bf;--line:#35434a;--accent:#a3d8ca;--accentText:#102522;--soft:#203b36;--bad:#f69c9c;--good:#8cd1ab;--shadow:none}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}header{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--line);padding:15px max(24px,calc((100vw - 1460px)/2));display:flex;gap:24px;align-items:center;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:-.6px}h2{font-size:21px;letter-spacing:-.4px}h3{font-size:15px}small,.muted{color:var(--muted)}nav{display:flex;gap:6px;margin-left:auto}main{max-width:1460px;margin:auto;padding:24px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px}aside,section{min-width:0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.stack{display:grid;gap:12px}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.divider{border-top:1px solid var(--line);margin:16px 0}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;font-weight:700;color:var(--muted);margin-bottom:6px}label{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}input,textarea,select,button{font:inherit;color:var(--text)}input:not([type=checkbox]),textarea,select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}textarea{resize:vertical;min-height:70px}button{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-weight:600;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:var(--accentText);border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}.check{display:flex;align-items:flex-start;gap:8px;font-weight:400}.check input{margin:4px 0 0}.item{border:1px solid var(--line);border-radius:7px;padding:12px;display:grid;gap:5px;background:var(--surface);width:100%;text-align:left;font-weight:400}.item.active{border-color:var(--accent);background:var(--soft)}.list{display:grid;gap:7px;max-height:360px;overflow:auto}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:14px 0}.metric{border:1px solid var(--line);border-radius:7px;padding:12px}.metric b{display:block;font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}.rule{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;display:grid;gap:10px}.rule .section-title{margin:0}.note{border-left:3px solid var(--line);padding:8px 12px;color:var(--muted)}.status{position:sticky;bottom:12px;z-index:4;background:var(--surface);border:1px solid var(--line);padding:10px 14px;border-radius:8px;margin-top:16px;box-shadow:var(--shadow)}.status.error{color:var(--bad)}.status:empty{display:none}pre{white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;background:var(--bg);padding:12px;border-radius:6px;font:12px/1.5 ui-monospace,monospace}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{font-size:12px;color:var(--muted)}.scroll{overflow:auto;max-height:560px}.verdict{font-weight:700;text-transform:capitalize}.pass,.clear{color:var(--good)}.fail,.error,.signal{color:var(--bad)}.unavailable,.pending{color:var(--muted)}.hidden{display:none!important}.truncate{overflow-wrap:anywhere}details summary{cursor:pointer;font-weight:600;color:var(--muted)}#history button{overflow-wrap:anywhere}@media(max-width:850px){main{grid-template-columns:1fr;padding:14px}header{position:static;padding:14px}.three{grid-template-columns:1fr}.panel{padding:15px}}@media(max-width:480px){.cols{grid-template-columns:1fr}nav{margin-left:0}}
+
+body[data-view="harness"] main{grid-template-columns:minmax(0,1fr);max-width:1248px}body[data-view="harness"] aside{display:none}body[data-view="harness"] .status[data-ready="true"]{display:none}#harnessView .panel{padding:16px}#harnessView .harness-config>.stack{align-content:start}#harnessView .recipe{align-content:start}.harness-impact{display:block;font-size:12px;font-weight:600;margin-top:4px}.harness-results:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#harnessView .harness-config{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#harnessView .recipe{display:grid;gap:8px}.harness-node{display:grid;grid-template-columns:1fr 20px;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:12px;min-height:56px;background:var(--surface);color:var(--text)}.harness-node:has(input:checked){border-color:var(--accent);background:var(--soft)}.harness-node input{width:16px;height:16px;margin:0;justify-self:center;accent-color:var(--accent)}.harness-node:focus-within{outline:2px solid var(--accent);outline-offset:2px}.harness-node small{font-weight:400;display:block}.harness-arrow{text-align:center;color:var(--muted);line-height:1}.harness-node.disabled{background:var(--bg)}.harness-results{overflow-x:auto}.harness-results td{white-space:nowrap;vertical-align:middle;font-variant-numeric:tabular-nums}.harness-results td:first-child{white-space:normal;min-width:140px}.quality-track{display:inline-block;width:76px;height:8px;margin-right:8px;background:var(--bg);border-radius:4px;overflow:hidden;vertical-align:middle}.quality-fill{display:block;height:100%;background:var(--accent);border-radius:4px}.harness-detail{margin-top:12px}.harness-graph-nodes{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.harness-graph-node{border:1px solid var(--line);border-radius:6px;padding:8px 12px;max-width:100%;overflow-wrap:anywhere}.harness-graph-node small{display:block}.harness-edge{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.harness-graph{border-bottom:1px solid var(--line);padding:12px 0}.harness-graph:last-child{border-bottom:0}nav{flex-wrap:wrap}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(max-width:720px){#harnessView .harness-config{grid-template-columns:1fr}.harness-results{margin:0}.quality-track{width:48px}}
 </style>
 </head>
 <body>
-<header><div><div class="eyebrow">Alpha / Workbench</div><h1>Evaluation lab</h1></div><div class="muted" id="connection">Checking local configuration…</div><nav><button data-view="data">Data</button><button data-view="build" class="primary">Methodologies</button><button data-view="results">Runs</button><button data-view="improve">Improve tests</button></nav></header>
+<header><div><div class="eyebrow">Alpha / Workbench</div><h1>Evaluation lab</h1></div><div class="muted" id="connection">Checking local configuration…</div><nav><button data-view="data">Data</button><button data-view="build" class="primary">Methodologies</button><button data-view="results">Runs</button><button data-view="improve">Improve tests</button><button data-view="harness">Harness</button></nav></header>
 <main>
 <aside>
   <div class="panel"><div class="section-title"><h3>Data snapshots</h3><button id="refresh">Refresh</button></div><p class="muted">Frozen observations for repeatable evaluations.</p><div class="divider"></div><div id="snapshots" class="list"></div><div class="divider"></div><button id="goData">Import observations</button></div>
@@ -99,6 +102,33 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
     <p class="note">Holdout is used once per frozen cycle. An inconclusive result is not validation; a revised check needs a new holdout. No production behavior is automatically changed.</p>
   </div>
 </div>
+<div id="harnessView" class="hidden">
+  <div class="panel stack">
+    <div class="section-title"><h2>Harness Discovery</h2><button id="harnessDiscover">Discover</button></div>
+    <div class="cols"><label>Replay Adapter<select id="harnessAdapter"></select></label><label>Trace Snapshot<select id="harnessSnapshot"></select></label></div>
+    <p class="muted" id="harnessDiscoveryStatus">Discover project adapters and graph registrations.</p>
+    <details id="harnessEvidence"><summary>Discovered Graphs</summary><div id="harnessGraphs"></div></details>
+  </div>
+  <div class="panel stack">
+    <div class="section-title"><h2>Run Ablations</h2><button id="harnessSelectAll">Select All</button></div>
+    <div class="harness-config">
+      <div class="stack"><h3>Baseline Recipe</h3><p class="muted">Select each component to remove in a separate run. The full harness always runs.</p><div id="harnessRecipe" class="recipe"></div><label class="check hidden" id="harnessRawRow"><input id="harnessRaw" type="checkbox">Include declared raw-model comparison</label></div>
+      <div class="stack"><h3>Experiment Settings</h3><div class="cols"><label>Cases per Split<input id="harnessLimit" type="number" min="1" max="100" value="5"></label><label>Trials<input id="harnessTrials" type="number" min="1" max="10" value="1"></label></div>
+      <label>Parallel Runs<input id="harnessConcurrency" type="number" min="1" max="8" value="4"></label>
+      <p class="muted" id="harnessDataset"></p>
+      <div class="stack hidden" id="harnessLive"><label>Pinned Model<input id="harnessModel" placeholder="Model ID"></label><label>Maximum Model Calls<input id="harnessCalls" type="number" min="1" max="5000" value="100"></label><details><summary>Model prices (optional)</summary><label>USD per million tokens (JSON)<textarea id="harnessPrices" placeholder='{"model":{"input":1,"cached_input":0.2,"output":5}}'></textarea></label></details><label class="check"><input id="harnessAllowLive" type="checkbox">Allow live model requests for this experiment.</label></div>
+      <label>Deadline (Seconds)<input id="harnessDeadline" type="number" min="1" max="3600" value="300"></label>
+      <label class="check"><input id="harnessTrusted" type="checkbox">I trust this adapter to execute using isolated test resources.</label>
+      <button id="harnessRun" class="primary" disabled>Run Ablations</button><p id="harnessCount" class="muted"></p></div>
+    </div>
+  </div>
+  <div class="panel stack">
+    <div class="section-title"><h2>Component Contributions</h2><button id="harnessExport" disabled>Export Results</button></div>
+    <label>Saved Experiment<select id="harnessHistory"></select></label><p id="harnessRunStatus" class="muted">Run an experiment to measure component contributions.</p>
+    <div id="harnessMetrics" class="metric-grid"></div><details id="harnessObserved" class="hidden"><summary>Observed Baseline Trace Graph</summary><div id="harnessObservedGraph"></div></details><div class="harness-results" id="harnessResults" tabindex="0" aria-label="Scrollable ablation comparison"></div>
+    <div class="harness-detail" id="harnessDetail"></div>
+  </div>
+</div>
 <div class="status" role="status" aria-live="polite" id="status"></div>
 </section>
 </main>
@@ -110,9 +140,9 @@ let index={snapshots:[],plans:[],runs:[]},snapshot=null,saved=null,activeRun=nul
 const kinds={required:"Required field",equals:"Equals JSON value",not_equals:"Does not equal JSON value",contains:"Contains text",max:"At most",min:"At least",type:"JSON type",decision:"Decision confidence",llm:"LLM judge",human:"Human review"};
 const nodes=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
 const clone=x=>JSON.parse(JSON.stringify(x));
-function status(message,error=false){$("status").textContent=message;$("status").classList.toggle("error",error)}
+function status(message,error=false){$("status").dataset.ready=String(message==="Ready");$("status").textContent=message;$("status").classList.toggle("error",error)}
 async function api(path,data){const options={headers:{"X-Alpha-Token":token}};if(data!==undefined){options.method="POST";options.headers["Content-Type"]="application/json";options.body=JSON.stringify(data)}const res=await fetch(path,options);const result=await res.json();if(!res.ok)throw new Error(result.error||"Request failed");return result}
-function view(name){for(const key of ["data","build","results","improve"])$(key+"View").classList.toggle("hidden",key!==name);for(const b of document.querySelectorAll("nav button"))b.classList.toggle("primary",b.dataset.view===name)}
+function view(name){document.body.dataset.view=name;try{sessionStorage.setItem("alpha.workbench.view",name)}catch{};for(const key of ["data","build","results","improve","harness"])$(key+"View").classList.toggle("hidden",key!==name);for(const b of document.querySelectorAll("nav button"))b.classList.toggle("primary",b.dataset.view===name)}
 function guard(label,fn){return async()=>{if(busy)return;busy=true;status(label);try{await fn();status("Ready")}catch(e){status(e.message||String(e),true)}finally{busy=false;updateTarget()}}}
 function event(id,fn,label="Working…"){$(id).addEventListener("click",guard(label,fn))}
 function empty(el,text){el.replaceChildren(nodes("p",text,"muted"))}
@@ -126,7 +156,7 @@ function renderIndex(){
  const p=$("plans");p.replaceChildren();for(const item of index.plans)p.append(card(item.plan.title,"Revision "+item.revision+" · "+item.plan.checks.length+" checks",saved?.id===item.id,async()=>{loadPlan(item.plan,item);view("build")}));if(!index.plans.length)empty(p,"No saved methodologies.");
  const h=$("history");h.replaceChildren();for(const item of index.runs)h.append(card(item.title+" · v"+item.revision,dateLabel(item.created_at)+" · "+item.summary.measured+" measured",activeRun?.id===item.id,async()=>{await selectRun(item.id)}));if(!index.runs.length)empty(h,"No runs yet.");
  const previous=$("compare").value;$("compare").replaceChildren(new Option("None",""));for(const r of index.runs)if(r.id!==activeRun?.id)$("compare").add(new Option(r.title+" v"+r.revision+" · "+dateLabel(r.created_at),r.id));if([...$("compare").options].some(o=>o.value===previous))$("compare").value=previous;
- updateTarget();renderMetaIndex();renderStartup();renderProject();
+ updateTarget();renderMetaIndex();renderStartup();renderProject();renderHarnessIndex();
 }
 async function refresh(){index=await api("/api/index");renderIndex()}
 async function selectSnapshot(id){snapshot=await api("/api/snapshots/"+encodeURIComponent(id));renderIndex();renderSnapshot()}
@@ -176,7 +206,7 @@ function renderRun(){if(!activeRun)return;const r=activeRun;$("resultTitle").tex
 }
 async function inspectResult(result){selectedResult=result;const check=activeRun.methodology.checks.find(c=>c.id===result.check_id);const source=snapshot?.id===activeRun.snapshot_id?snapshot:await api("/api/snapshots/"+encodeURIComponent(activeRun.snapshot_id));const row=source.snapshot.rows.find(x=>x.id===result.observation_id);$("reviewTarget").textContent=check.label+" · "+result.observation_id;$("reviewEvidence").textContent=JSON.stringify({rubric:check.rubric,check,observation:row,result},null,2);$("reviewForm").classList.toggle("hidden",check.kind!=="human");$("humanReason").value="";}
 async function compareRuns(){const otherId=$("compare").value;if(!otherId){$("comparison").classList.add("hidden");return}const other=await api("/api/runs/"+encodeURIComponent(otherId));const same=other.snapshot_sha256===activeRun.snapshot_sha256&&other.methodology_sha256===activeRun.methodology_sha256&&other.evaluated_rows===activeRun.evaluated_rows;const text="Current "+percent(activeRun.summary.pass_rate)+" ("+activeRun.summary.measured+" measured) vs. selected "+percent(other.summary.pass_rate)+" ("+other.summary.measured+" measured). "+(same?"Same frozen methodology and snapshot, with equal row counts. Review individual verdicts before drawing conclusions.":"Different data, coverage or criteria — descriptive comparison only, not evidence of a regression or improvement.");$("comparison").textContent=text;$("comparison").classList.remove("hidden")}
-for(const b of document.querySelectorAll("nav button"))b.onclick=()=>view(b.dataset.view);
+for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{view(b.dataset.view);if(b.dataset.view==="harness"&&!harnessDiscovery)$("harnessDiscover").click();};
 $("goData").onclick=()=>view("data");$("newPlan").onclick=newPlan;$("addCheck").onclick=()=>addRule();$("addDecision").onclick=()=>addRule({label:"Routing uncertainty",kind:"decision",field:"metadata.decision",value:{min_probability:.6,min_margin:.15}});
 event("refresh",refresh);
 event("demo",async()=>addSnapshot(await api("/api/snapshot/demo",{})));
@@ -285,7 +315,113 @@ async function pollStartup(){
 event("startupRefresh",async()=>{await api("/api/bootstrap/refresh",{});await refresh();autoSelected=false;await chooseStartup()},"Discovering project evaluations…");
 event("startupRun",async()=>{const s=index.startup;if(s?.status!=="ready")throw new Error("No generated suite.");const result=await api("/api/bootstrap/run",{bootstrap_id:s.id});await refresh();if(result.runs.length){await selectRun(result.runs[0].id);$("resultMeta").textContent+=" · "+result.runs.length+" suite runs saved"}}, "Running generated evaluation suites…");
 event("startupData",async()=>view("data"));
-newPlan();guard("Loading workbench…",async()=>{await refresh();if(index.startup?.status==="ready"){await chooseStartup()}else if(index.startup?.status==="loading"){await pollStartup()}else{if(index.snapshots.length)await selectSnapshot(index.snapshots[0].id);if(index.plans.length)loadPlan(index.plans[0].plan,index.plans[0])}})();
+let harnessDiscovery=null,harnessInfo=null,harnessResult=null;
+function renderHarnessIndex(){
+  refill("harnessSnapshot",index.snapshots||[],x=>x.title);
+  if(!harnessDiscovery&&snapshot)$("harnessSnapshot").value=snapshot.id;
+  refill("harnessHistory",index.harness_runs||[],x=>x.title+" · "+dateLabel(x.created_at));
+  if(harnessResult) $("harnessHistory").value=harnessResult.id;
+}
+function harnessSelections(){return [...$("harnessRecipe").querySelectorAll("input:checked")].map(e=>e.value)}
+function updateHarnessCount(){
+  const selected=new Set(harnessInfo?.roles.filter(r=>harnessSelections().includes(r.name)).map(r=>r.variant?.id)||[]);
+  if($("harnessRaw").checked&&harnessInfo?.raw_model_variant)selected.add(harnessInfo.raw_model_variant.id);
+  const count=selected.size+1;
+  const cases=Math.min(harnessInfo?.dataset.discovery||0,Number($("harnessLimit").value));
+  $("harnessCount").textContent=harnessInfo&&!harnessInfo.scripted&&index.source_only?"Live execution is disabled in source-only mode.":count+" variants · "+count*cases*Number($("harnessTrials").value)+" discovery executions, plus eligible holdout runs.";
+  $("harnessRun").disabled=!harnessInfo||count<2||!$("harnessTrusted").checked||(!harnessInfo.scripted&&(index.source_only||!$("harnessAllowLive").checked||!$("harnessModel").value.trim()));
+}
+function renderHarnessGraphs(){
+  const target=$("harnessGraphs");target.replaceChildren();
+  for(const graph of harnessDiscovery.graphs){
+    const block=nodes("div",undefined,"harness-graph");block.append(nodes("h3",graph.kind));
+    const list=nodes("div",undefined,"harness-graph-nodes");
+    for(const n of graph.nodes){const item=nodes("div",n.name,"harness-graph-node");item.append(nodes("small",n.evidence+(n.observations?" · "+n.observations+" observations":"")));list.append(item)}
+    block.append(list);const names=new Map(graph.nodes.map(n=>[n.id,n.name]));
+    for(const edge of graph.edges)block.append(nodes("div",names.get(edge.from)+" → "+names.get(edge.to),"harness-edge"));
+    target.append(block);
+  }
+  if(!target.children.length)empty(target,"No graph registrations or parent spans found. Select an imported trace snapshot.");
+}
+async function describeHarness(){
+  harnessInfo=null;$("harnessRecipe").replaceChildren();$("harnessTrusted").checked=false;updateHarnessCount();
+  harnessInfo=await api("/api/harness/describe",{adapter:$("harnessAdapter").value});
+  const recipe=$("harnessRecipe");recipe.replaceChildren();
+  for(const [i,r] of harnessInfo.roles.entries()){
+    if(i)recipe.append(nodes("div","↓","harness-arrow"));
+    const label=nodes("label",undefined,"harness-node"+(!r.variant?" disabled":""));const text=nodes("span",r.name);text.dataset.role=r.name;
+    text.append(nodes("small",r.variant?"Remove in separate experiment":"No supported bypass"));
+    const input=nodes("input");input.type="checkbox";input.value=r.name;input.disabled=!r.variant;input.checked=!!r.variant;input.setAttribute("aria-label","Ablate "+r.name);input.onchange=updateHarnessCount;
+    label.append(text,input);recipe.append(label);
+  }
+  $("harnessRawRow").classList.toggle("hidden",!harnessInfo.raw_model_variant);$("harnessRaw").checked=false;
+  $("harnessLive").classList.toggle("hidden",harnessInfo.scripted);
+  $("harnessDataset").textContent=(harnessInfo.scripted?"Scripted development fixture · ":"")+harnessInfo.dataset.discovery+" discovery cases · "+harnessInfo.dataset.holdout+" holdout cases";
+  $("harnessTrusted").checked=false;$("harnessAllowLive").checked=false;renderHarnessImpacts();updateHarnessCount();
+}
+async function discoverHarness(){
+  const selected=$("harnessAdapter").value;
+  harnessDiscovery=await api("/api/harness/discover",{snapshot_id:$("harnessSnapshot").value||null});
+  $("harnessAdapter").replaceChildren(...harnessDiscovery.adapters.map(a=>new Option(a==="support"?"Built-in Support Fixture":a,a)));
+  if(harnessDiscovery.adapters.includes(selected))$("harnessAdapter").value=selected;
+  $("harnessDiscoveryStatus").textContent=harnessDiscovery.adapters.length+" replay adapters · "+harnessDiscovery.graphs.length+" discovered graphs. A discovered step requires a supported bypass before it can run.";
+  renderHarnessGraphs();await describeHarness();
+}
+function renderHarnessImpacts(){
+  for(const item of $("harnessRecipe").querySelectorAll("[data-role]")){
+    item.querySelector(".harness-impact")?.remove();
+    if(!harnessResult||harnessResult.title!==$("harnessAdapter").value)continue;
+    const base=harnessResult.comparisons[0],row=harnessResult.comparisons.find(r=>r.removed.length===1&&r.removed[0]===item.dataset.role);
+    if(!row?.paired||row.summary.pass_rate==null||base.summary.pass_rate==null)continue;
+    const delta=100*(row.summary.pass_rate-base.summary.pass_rate),effect=nodes("span","Without: "+percent(row.summary.pass_rate)+" ("+(delta>0?"+":"")+delta.toFixed(1)+" pp)","harness-impact "+(delta<0?"fail":delta>0?"pass":"muted"));
+    item.append(effect);
+  }
+}
+function renderHarnessResult(){
+  const result=harnessResult,metrics=$("harnessMetrics"),target=$("harnessResults");metrics.replaceChildren();target.replaceChildren();$("harnessDetail").replaceChildren();
+  if(!result)return;
+  const base=result.comparisons[0], bs=base.summary;
+  $("harnessRunStatus").textContent=(result.experiment.fixture?"Scripted development fixture · ":"")+result.status+" · discovery comparisons; only eligible variants are tested on holdout.";
+  metrics.append(metric("Full Harness Pass Rate",percent(bs.pass_rate)),metric("Discovery Variants",result.comparisons.length),metric("Baseline Median Latency",bs.median_ms==null?"—":bs.median_ms.toFixed(1)+" ms"));
+  const graph=result.observed_baseline,graphTarget=$("harnessObservedGraph");graphTarget.replaceChildren();$("harnessObserved").classList.toggle("hidden",!graph?.nodes.length);
+  if(graph?.nodes.length){const list=nodes("div",undefined,"harness-graph-nodes");for(const n of graph.nodes){const node=nodes("div",n.name,"harness-graph-node");node.append(nodes("small",n.observations+" executions"));list.append(node)}graphTarget.append(list);for(const edge of graph.edges)graphTarget.append(nodes("div",edge.from+" → "+edge.to,"harness-edge"))}
+  const table=nodes("table"),head=nodes("thead"),tr=nodes("tr");for(const title of ["Variant","Pass Rate","Δ Quality","Median Latency","Est. Cost (USD)","Paired Runs","Holdout"])tr.append(nodes("th",title));head.append(tr);table.append(head);
+  const body=nodes("tbody");
+  for(const row of result.comparisons){
+    const s=row.summary,rate=s.pass_rate,delta=row.paired&&rate!=null&&bs.pass_rate!=null?(100*(rate-bs.pass_rate)):null;
+    const tr=nodes("tr"),name=nodes("td"),button=nodes("button",row.label);button.onclick=()=>showHarnessEvidence(row);name.append(button);
+    const quality=nodes("td"),bar=nodes("span",undefined,"quality-track"),fill=nodes("span",undefined,"quality-fill");fill.style.width=(100*(rate||0))+"%";bar.append(fill);quality.append(bar,document.createTextNode(percent(rate)));
+    const d=nodes("td",row.id==="baseline"?"—":delta==null?"Incomplete":(delta>0?"+":"")+delta.toFixed(1)+" pp",delta<0?"fail":delta>0?"pass":"");
+    const cost=row.estimated_cost_usd==null?"—":"$"+row.estimated_cost_usd.toFixed(5);
+    tr.append(name,quality,d,nodes("td",s.median_ms==null?"—":s.median_ms.toFixed(1)+" ms"),nodes("td",cost),nodes("td",s.count+"/"+row.expected_runs),nodes("td",row.holdout?.decision||(row.id==="baseline"?"Baseline":"Not validated")));
+    body.append(tr);
+  }
+  table.append(body);target.append(table);$("harnessExport").disabled=false;renderHarnessImpacts();
+}
+function showHarnessEvidence(row){
+  const host=$("harnessDetail");host.replaceChildren(nodes("h3",row.label));
+  const p=row.paired;host.append(nodes("p",p?("Regressions: "+p.regressions.length+" · improvements: "+p.improvements.length+" · baseline covered removed component in "+row.baseline_executed_removed+" runs."): "Incomplete paired evidence.","muted"));
+  const runs=harnessResult.experiment.runs.filter(r=>r.variant===row.id&&r.split==="discovery"),baseline=new Map(harnessResult.experiment.runs.filter(r=>r.variant==="baseline"&&r.split==="discovery").map(r=>[r.case_id+":"+r.trial,r]));
+  const table=nodes("table"),head=nodes("thead"),header=nodes("tr");for(const t of ["Case / Trial","Full Harness","Variant","Failed Checks"])header.append(nodes("th",t));head.append(header);table.append(head);const body=nodes("tbody");
+  for(const run of runs){const b=baseline.get(run.case_id+":"+run.trial),tr=nodes("tr");tr.append(nodes("td",run.case_id+" / "+(run.trial+1)),nodes("td",b?(b.verdict.passed?"Pass":"Fail"):"Unavailable",b?(b.verdict.passed?"pass":"fail"):"muted"),nodes("td",run.verdict.passed?"Pass":"Fail",run.verdict.passed?"pass":"fail"),nodes("td",run.verdict.checks.filter(c=>!c.passed).map(c=>c.name).join(", ")||"—"));body.append(tr)}
+  table.append(body);host.append(table);
+  const detail=nodes("details");detail.append(nodes("summary","Recorded Case Evidence"),nodes("pre",JSON.stringify(runs.map(r=>({case:r.case_id,trial:r.trial,passed:r.verdict.passed,checks:r.verdict.checks,roles:r.trace.map(s=>s.role),elapsed_ms:r.elapsed_ms})),null,2)));host.append(detail);
+}
+event("harnessDiscover",discoverHarness,"Discovering harness…");
+$("harnessAdapter").onchange=guard("Loading adapter…",describeHarness);
+$("harnessSnapshot").onchange=guard("Reading graph…",discoverHarness);
+$("harnessSelectAll").onclick=()=>{const all=[...$("harnessRecipe").querySelectorAll("input:not(:disabled)")];const next=!all.every(e=>e.checked);for(const e of all)e.checked=next;updateHarnessCount()};
+for(const id of ["harnessLimit","harnessTrials","harnessRaw","harnessTrusted","harnessAllowLive","harnessModel"])$(id).addEventListener("input",updateHarnessCount);
+event("harnessRun",async()=>{
+  const data={adapter:$("harnessAdapter").value,roles:harnessSelections(),include_raw:$("harnessRaw").checked,
+    limit:Number($("harnessLimit").value),trials:Number($("harnessTrials").value),concurrency:Number($("harnessConcurrency").value),deadline:Number($("harnessDeadline").value),trusted:$("harnessTrusted").checked};
+  if(!harnessInfo.scripted)Object.assign(data,{model:$("harnessModel").value.trim(),allow_live:$("harnessAllowLive").checked,max_calls:Number($("harnessCalls").value),prices:$("harnessPrices").value.trim()?JSON.parse($("harnessPrices").value):null});
+  $("harnessRun").disabled=true;
+  try{harnessResult=await api("/api/harness/run",data);await refresh();renderHarnessResult()}finally{updateHarnessCount()}
+},"Running paired ablation experiments…");
+$("harnessHistory").onchange=guard("Loading experiment…",async()=>{if(!$("harnessHistory").value)return;harnessResult=await api("/api/harness_runs/"+encodeURIComponent($("harnessHistory").value));if(harnessDiscovery?.adapters.includes(harnessResult.title)&&$("harnessAdapter").value!==harnessResult.title){$("harnessAdapter").value=harnessResult.title;await describeHarness()}renderHarnessResult()});
+event("harnessExport",()=>{if(harnessResult)download("harness-ablation.json",harnessResult)});
+let previousView="build";try{previousView=sessionStorage.getItem("alpha.workbench.view")||"build"}catch{};newPlan();const initializeWorkbench=guard("Loading workbench…",async()=>{await refresh();if(index.startup?.status==="ready"){await chooseStartup()}else if(index.startup?.status==="loading"){await pollStartup()}else{if(index.snapshots.length)await selectSnapshot(index.snapshots[0].id);if(index.plans.length)loadPlan(index.plans[0].plan,index.plans[0])}});initializeWorkbench().then(()=>{if(["data","build","results","improve","harness"].includes(previousView)){view(previousView);if(previousView==="harness")$("harnessDiscover").click()}});
 </script>
 </body>
 </html>
