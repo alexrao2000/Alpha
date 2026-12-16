@@ -26,7 +26,7 @@ from .methodologies import (fingerprint, inventory, now, record_human,
                             validate_plan, validate_snapshot)
 
 MAX_REQUEST = 30 * 1024 * 1024
-TABLES = ("snapshots", "plans", "runs", "cycles", "bootstraps")
+TABLES = ("snapshots", "plans", "runs", "cycles", "bootstraps", "harness_runs")
 
 
 class WorkbenchStore:
@@ -144,7 +144,9 @@ class WorkbenchStore:
                    "baseline_plan_id", "discovery_snapshot_id", "holdout_snapshot_id", "adopted_plan_id")}
                   for c in self.list("cycles")]
         return {"snapshots": snapshots, "plans": plans, "runs": runs, "cycles": cycles,
-                "langfuse_configured": check_langfuse and lf.configured()}
+                "langfuse_configured": check_langfuse and lf.configured(),
+                "harness_runs": [{k: r[k] for k in ("id", "title", "created_at", "status")}
+                                 for r in self.list("harness_runs")]}
 
 
 def public_cycle(cycle):
@@ -282,6 +284,32 @@ class Workbench:
     def action(self, route, data):
         if not isinstance(data, dict):
             raise ValueError("Request must be a JSON object.")
+        if route.startswith("/api/harness/"):
+            from .harness import discover, describe, resolve_adapter, run_ablation
+            root = Path(self.project_root or Path.cwd())
+            if route == "/api/harness/discover":
+                rows = (self.store.get("snapshots", data["snapshot_id"])["snapshot"]["rows"]
+                        if data.get("snapshot_id") else [])
+                return discover(root, rows)
+            identifier = data.get("adapter", "support")
+            adapter = resolve_adapter(root, identifier)
+            if route == "/api/harness/describe":
+                return describe(adapter)
+            if route == "/api/harness/run":
+                if data.get("trusted") is not True:
+                    raise ValueError("Confirm that this adapter is trusted and uses test resources.")
+                info = describe(adapter)
+                if self.source_only and not info["scripted"]:
+                    raise ValueError("Source-only mode does not permit live model execution.")
+                result = asyncio.run(run_ablation(
+                    adapter, roles=data.get("roles", []), include_raw=data.get("include_raw") is True,
+                    trials=data.get("trials", 1), limit=data.get("limit", 5),
+                    concurrency=data.get("concurrency", 4), model=data.get("model"),
+                    allow_live=data.get("allow_live") is True, max_calls=data.get("max_calls", 100),
+                    deadline=data.get("deadline", 300), prices=data.get("prices")))
+                return self.store.put("harness_runs", {"title": identifier,
+                    "status": result["experiment"]["status"], **result})
+            raise ValueError("Unknown harness action.")
         if route == "/api/bootstrap/refresh":
             # The HTTP handler already owns the action lock.
             try:

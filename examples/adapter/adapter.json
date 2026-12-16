@@ -34,5 +34,6 @@
     "grader.py",
     "cases.json"
   ],
+  "ablation_roles": ["normalize", "format"],
   "capabilities": []
 }
