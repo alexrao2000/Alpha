@@ -6,6 +6,10 @@ Discovery also locates project-local `adapter.json` manifests. A manifest suppli
 
 An optional `raw_model_variant` names a declared non-baseline variant that the adapter implements as the raw-model comparison using equivalent tools. Alpha cannot infer a fair raw-model configuration merely by deleting every role. The adapter author implements and verifies equivalence.
 
+## Workbench circuit
+
+The Harness tab shows the configured role order as a circuit. Each copper bypass selection generates a separate leave-one-component-out experiment; selecting multiple switches does not remove those roles together. After running, select a component's measured delta to inspect the paired cases. The observed baseline trace graph and discovered source graphs remain separate evidence, not inferred execution dependencies. The circuit scrolls on narrow screens and is operable with the keyboard. Saved experiments reopen on reload in the same browser session.
+
 ## Run
 
 ```sh
@@ -18,3 +22,15 @@ By default, all supported single-component removals run concurrently with a shar
 Trusted adapter code runs locally. Never point a replay adapter at production resources. Live adapters require explicit permission, a pinned model, and bounded request and time budgets. Scripted fixtures measure mechanics, not actual model quality or billing. Use `--prices prices.json` to supply model input, cached-input and output rates in USD per million tokens; absent or incomplete usage and prices produce unavailable estimates, not zero dollars. Results are saved in local workbench SQLite or a CLI JSON export. Nothing is deployed automatically.
 
 Interactions between steps are not inferred by a single-removal experiment. Add explicit combined variants to the existing experiment engine to study combinations. Source/telemetry discovery identifies possible components; an execution adapter is still required for real counterfactual tests.
+
+To run the optional browser regression check, install Playwright and its Chromium
+browser in a development environment, then start a fresh workbench:
+
+```sh
+alpha ui --source-only --no-browser --port 8767 --db /tmp/alpha-circuit-check.sqlite
+# In a second terminal:
+python test/harness_browser.py --url http://127.0.0.1:8767/
+```
+
+Use a new database path for each test run. Add `--screenshots DIRECTORY` to capture
+desktop, phone, and dark-mode views. The check uses only the scripted support fixture.
