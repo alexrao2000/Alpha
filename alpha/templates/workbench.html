@@ -283,7 +283,7 @@ body[data-view="harness"] main{padding:16px clamp(12px,2vw,32px) 24px;max-width:
  #harnessView .experiment-settings{grid-template-columns:minmax(0,1fr)}
  #harnessView .experiment-controls{border-top:1px solid var(--line);padding-top:12px}
 }
-@media(max-width:600px){
+@media(max-width:540px){
  body[data-view="harness"] main{padding:12px}
  #harnessView{gap:12px}
  #harnessView .harness-source{padding:12px}
@@ -471,7 +471,7 @@ body[data-view="harness"] main{padding:16px clamp(12px,2vw,32px) 24px;max-width:
   #harnessView .experiment-settings{grid-template-columns:minmax(0,1fr)}
   #harnessView .experiment-controls{border-top:0;padding-top:0}
 }
-@media(max-width:600px){
+@media(max-width:540px){
   #harnessView .circuit-board{padding:12px 8px 10px}
   #harnessView .circuit-cell{flex:none;width:100%;min-width:0;grid-template-rows:auto}
   #harnessView .harness-node{padding:9px;min-height:68px}
@@ -565,7 +565,7 @@ body[data-view="harness"] main{padding:16px clamp(12px,2vw,32px) 24px;max-width:
 #harnessView .harness-results-controls .ds-icon-button{align-self:end}
 .card-metadata{display:flex!important;gap:4px 8px;flex-wrap:wrap;align-items:baseline}
 .card-metadata span{white-space:nowrap}
-@media(max-width:600px){
+@media(max-width:540px){
  #harnessView .recipe{min-block-size:0}
  #harnessView .recipe:empty{min-block-size:var(--recipe-placeholder-height,508px)}
  #harnessView .circuit-cell{grid-template-rows:auto}
@@ -636,7 +636,8 @@ label{font-size:12px;letter-spacing:.02px}.check{font-size:12px;line-height:1.45
 @media(min-width:1161px){#harnessView .harness-results-controls label{width:225px}#harnessView .harness-results-controls select{width:100%}#harnessView .harness-results-head h2{white-space:nowrap}}
 @media(max-width:1150px){.data-workspace,.build-workspace,.results-workspace,.improve-workspace{grid-template-columns:minmax(0,1fr)}.build-editor,.run-controls,.build-context{grid-column:auto;grid-row:auto}.build-editor{order:0}.run-controls{order:-1}.build-context{order:1}.result-evidence,.cycle-workspace{position:static}.data-workspace .workspace-side{order:1}}
 @media(max-width:850px){main{grid-template-columns:1fr;gap:12px}aside{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}aside .list{max-height:130px}header{position:sticky;gap:8px}header #connection{display:none}nav{margin:0;width:100%;overflow:auto;flex-wrap:nowrap}.results-workspace .scroll table{min-width:490px}.status{bottom:6px}.panel{padding:12px}.workspace-grid{gap:10px}}
-@media(max-width:600px){.observation-workspace{grid-template-columns:1fr}.observation-workspace .list{max-height:190px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:9px}.harness-source .harness-discovery-foot{grid-column:1}#harnessView .harness-source{gap:8px}#harnessView .recipe{min-block-size:0}#harnessView .recipe:empty{min-block-size:var(--recipe-placeholder-height,508px)}#harnessView .circuit-cell{grid-template-rows:auto}#harnessView .node-outcome{min-block-size:0;padding:0}#harnessView .node-outcome button{min-block-size:48px;block-size:auto}#harnessView .harness-results-controls label{min-width:0;width:100%}#harnessDetail tr{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,.75fr) minmax(0,.7fr);gap:4px}#harnessDetail th:last-child{position:static;clip-path:none;width:auto;height:auto;padding:6px 0;overflow:visible;white-space:normal}#harnessDetail td:last-child{grid-column:auto;padding:6px 0}#harnessDetail .evidence-table-scroll{max-height:330px;overflow:auto}.check-frequency span{font-size:10px}.split-card .section-title{flex-wrap:wrap}}
+@media(max-width:600px){.observation-workspace{grid-template-columns:1fr}.observation-workspace .list{max-height:190px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:9px}.split-card .section-title{flex-wrap:wrap}}
+@media(max-width:540px){.harness-source .harness-discovery-foot{grid-column:1}#harnessView .harness-source{gap:8px}#harnessView .recipe{min-block-size:0}#harnessView .recipe:empty{min-block-size:var(--recipe-placeholder-height,508px)}#harnessView .circuit-cell{grid-template-rows:auto}#harnessView .node-outcome{min-block-size:0;padding:0}#harnessView .node-outcome button{min-block-size:48px;block-size:auto}#harnessView .harness-results-controls label{min-width:0;width:100%}#harnessDetail tr{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,.75fr) minmax(0,.7fr);gap:4px}#harnessDetail th:last-child{position:static;clip-path:none;width:auto;height:auto;padding:6px 0;overflow:visible;white-space:normal}#harnessDetail td:last-child{grid-column:auto;padding:6px 0}#harnessDetail .evidence-table-scroll{max-height:330px;overflow:auto}.check-frequency span{font-size:10px}}
 
 body[data-view="data"] #goData{display:none}.rail-mobile-select{display:none}.rail-mobile-select>label{font-size:11px}.observation-group{display:grid;gap:5px;padding:4px 0 7px}.observation-group>.section-title{min-height:22px;gap:6px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.observation-group strong{font:600 12px ui-monospace,monospace}.observation-group .item strong{font:600 12px ui-monospace,monospace}.observation-group .item{padding:7px 9px}.evidence-summary{min-height:52px;display:grid;gap:8px;font-size:12px}.evidence-summary>.status-pill{justify-self:start}.evidence-summary>.record-meta{font:11px ui-monospace,monospace}.evidence-value{background:#191c22;border:1px solid #373e49;border-radius:5px;min-width:0;padding:10px}.evidence-value h4{font-size:11px;color:var(--muted);margin:0 0 4px;font-weight:600}.evidence-value pre,.observation-workspace .evidence-value pre,.result-evidence .evidence-value pre{background:none;border:0;box-shadow:none;margin:0;padding:0;max-height:200px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 system-ui,sans-serif}.evidence-value pre.structured-evidence{font:12px/1.5 ui-monospace,monospace}.observation-workspace details,.result-evidence details{margin-top:10px}.result-evidence .evidence-summary{min-height:40px}
 #metrics{grid-template-columns:95px 90px minmax(0,1fr)}.verdict-distribution{display:grid;gap:5px;padding:9px 10px;min-width:0}.verdict-distribution>small{font-size:11px}.verdict-bar{height:12px;display:flex;gap:3px;min-width:0}.verdict-segment{height:12px;padding:0;border:0;border-radius:2px;flex-basis:0;min-width:8px;background:#777e8c;box-shadow:inset 0 1px #ffffff40}.verdict-segment.pass,.verdict-segment.clear{background:#81cda9}.verdict-segment.fail,.verdict-segment.error{background:#ee7983}.verdict-segment.signal{background:#eabf7e}.verdict-segment:hover{filter:brightness(1.2)}.verdict-counts{display:flex;gap:3px 8px;flex-wrap:wrap;font-size:11px;font-variant-numeric:tabular-nums}.verdict-counts span{white-space:nowrap}
@@ -849,6 +850,62 @@ label :is(input,textarea,select){font:600 13px/1.35 system-ui,sans-serif;color:#
 #harnessView .legend-key[tabindex]{cursor:help;position:relative}
 @media(max-width:920px){#harnessView .harness-source{grid-template-columns:minmax(0,1fr)}#harnessView .harness-source .harness-discovery-foot{grid-column:1}}
 @media(max-width:600px){#harnessCount{justify-content:start}#harnessDetail .evidence-stat strong{font-size:23px}#harnessView .circuit-head h3{font-size:17px}}
+/* In docked browser panes, keep the circuit full-width and put comparison
+   evidence alongside it before allowing the workbench to become a long page. */
+@media (min-width:541px) and (max-width:1160px){
+  body[data-view="harness"] header{gap:10px;padding:6px 12px;flex-wrap:nowrap}
+  body[data-view="harness"] header #connection{order:0;width:auto;flex:none;font-size:10px;white-space:nowrap}
+  body[data-view="harness"] header nav{width:auto;min-width:0;flex:1;margin-left:auto;overflow:auto;justify-content:flex-start}
+  body[data-view="harness"] header nav button{flex:none;white-space:nowrap}
+  body[data-view="harness"] main{padding-top:8px}
+  #harnessView .harness-source{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+  #harnessView .harness-source .harness-setup{grid-column:1;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+  #harnessView .harness-source .harness-setup button{grid-column:auto}
+  #harnessView .harness-source .harness-discovery-foot{grid-column:2;align-self:center;display:grid;gap:4px}
+  #harnessView .harness-discovery-foot>p{min-width:0;width:auto}
+  #harnessView .harness-source:has(#harnessEvidence[open]) .harness-discovery-foot{grid-column:1/-1}
+  #harnessView .harness-workspace{grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr);align-items:start;gap:10px}
+  #harnessView .harness-workarea{display:contents}
+  #harnessView .harness-instrument{grid-column:1/-1;grid-row:1}
+  #harnessResultsPanel{grid-column:1;grid-row:2;min-width:0}
+  #harnessDetail{grid-column:2;grid-row:2;min-width:0;position:static;max-height:520px;overflow:auto}
+  #harnessView .harness-results-head{display:flex;flex-wrap:wrap;gap:6px}
+  #harnessView .harness-results-controls{width:100%;min-width:0;gap:8px}
+  #harnessView .harness-results-controls label{flex:1;min-width:0;width:auto}
+  #harnessView .harness-results{overflow-x:auto}
+  #harnessResults table{min-width:650px}
+  #harnessDetail .evidence-table-scroll{overflow:auto;max-width:100%}
+  #harnessDetail table{min-width:300px}
+  #harnessDetail .evidence-stat{padding:6px}
+  #harnessDetail .evidence-stat strong{font-size:23px}
+  #harnessDetail h3{font-size:19px}
+}
+@media (min-width:541px) and (max-width:1160px) and (max-height:720px){
+  #harnessView .circuit-board{--node-height:60px;padding-block:7px}
+  #harnessView .recipe,#harnessView .recipe:empty{min-block-size:130px}
+  #harnessView .circuit-cell{grid-template-rows:20px var(--node-height) 48px}
+  #harnessView .node-outcome{min-block-size:48px;padding-top:4px}
+  #harnessView .node-outcome button{block-size:44px;min-block-size:44px}
+  #harnessView .harness-node:before,#harnessView .harness-node:after{top:27px}
+  #harnessView .circuit-terminal{grid-template-rows:66px auto}
+  #harnessView .circuit-terminal:after,#harnessView .circuit-wire:before{top:50px}
+  #harnessView .circuit-wire:after{top:47px}
+  #harnessView .circuit-scroll{padding-block:0 5px}
+  #harnessView .circuit-legend{padding-top:4px}
+}
+@media (min-width:541px) and (max-width:700px){
+  #harnessView .harness-workspace{grid-template-columns:minmax(0,1fr)}
+  #harnessView .harness-instrument{grid-column:1;grid-row:1}
+  #harnessDetail{grid-column:1;grid-row:2;max-height:360px}
+  #harnessResultsPanel{grid-column:1;grid-row:3}
+  #harnessView .harness-source{grid-template-columns:minmax(0,1fr)}
+  #harnessView .harness-source .harness-discovery-foot{grid-column:1;display:flex;justify-content:space-between}
+  #harnessView .harness-source .harness-setup button{grid-column:auto}
+}
+@media (min-width:541px) and (max-width:700px){
+  body[data-view="harness"] header nav button{padding:6px 7px;font-size:12px}
+  #harnessView .harness-discovery-foot>p{flex-basis:auto}
+}
 </style>
 </head>
 <body>

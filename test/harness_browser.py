@@ -71,10 +71,10 @@ def check_experiment_controls(page):
     }""")
     width = page.viewport_size['width']
     assert closed['summary']['width'] / closed['panel']['width'] > .90, closed
-    assert closed['summary']['height'] >= (40 if width <= 600 else 30), closed
+    assert closed['summary']['height'] >= (40 if width <= 540 else 30), closed
     assert abs(closed['count']['centerY'] - closed['run']['centerY']) <= 1, closed
-    assert 0 <= closed['run']['left'] - closed['count']['right'] <= 16 or width <= 600, closed
-    if width > 600:
+    assert 0 <= closed['run']['left'] - closed['count']['right'] <= 16 or width <= 540, closed
+    if width > 540:
         assert abs(closed['trust']['centerY'] - closed['run']['centerY']) <= 1, closed
     summary.click(position={'x': closed['summary']['width'] - 12, 'y': closed['summary']['height'] / 2})
     expect(page.locator('#harnessLimit')).to_be_visible()
@@ -83,6 +83,35 @@ def check_experiment_controls(page):
     page.keyboard.press('Enter')
     expect(page.locator('#harnessLimit')).to_be_hidden()
     return {'width': width, **closed}
+
+
+def check_pane_layout(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    page.evaluate("window.scrollTo(0,0)")
+    result = page.evaluate("""() => {
+        const selectors=['.circuit-board','.experiment-settings','#harnessResults tbody tr[data-selected=true]',
+                         '#harnessDetail h3','#harnessDetail .evidence-stats'];
+        return {overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
+                documentHeight:document.documentElement.scrollHeight,
+                regions:Object.fromEntries(selectors.map(selector=>{
+                    const r=document.querySelector(selector).getBoundingClientRect();
+                    return [selector,{top:r.top,bottom:r.bottom,visible:r.top>=0&&r.bottom<=innerHeight}];
+                }))};
+    }""")
+    assert result["overflow"] == 0, result
+    for selector in ('.circuit-board', '.experiment-settings', '#harnessDetail h3', '#harnessDetail .evidence-stats'):
+        assert result["regions"][selector]["visible"], (width, height, result)
+    if width == 856:
+        assert result["regions"]['#harnessResults tbody tr[data-selected=true]']["visible"], result
+    if width == 600:
+        component = page.locator('#harnessRecipe input').last
+        component.focus()
+        expect(component).to_be_in_viewport()
+        assert page.locator('.circuit-scroll').evaluate('e=>e.scrollLeft>0')
+        page.locator('.circuit-scroll').evaluate('e=>e.scrollLeft=0')
+        page.evaluate('window.scrollTo(0,0)')
+    expect(page.locator('#harnessDetail h3')).to_have_text('Remove Researcher')
+    return {"width":width,"height":height,**result}
 
 
 def check_impact_tooltip(page):
@@ -113,7 +142,7 @@ def tooltip_check(locator):
     locator.focus()
     expect(locator.locator(".ds-tooltip")).to_be_visible()
 
-report = {"cases": [], "chevrons": [], "layout_stability": [], "experiment_geometry": [], "convention_checks": {}}
+report = {"cases": [], "chevrons": [], "layout_stability": [], "experiment_geometry": [], "pane_layouts": [], "convention_checks": {}}
 
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=args.browser_executable,headless=True,args=["--no-sandbox"])
@@ -217,6 +246,14 @@ with sync_playwright() as p:
     report["laptop_comparison"]=laptop
     if args.screenshots:
         capture(page,args.screenshots/"Alpha-circuit-laptop.png")
+    for name, width, height in (("agent-pane",856,828),("shallow-pane",1024,640),("narrow-pane",600,760)):
+        report["pane_layouts"].append(check_pane_layout(page,width,height))
+        report["chevrons"].extend(chevrons(page))
+        report["experiment_geometry"].append(check_experiment_controls(page))
+        page.evaluate("window.scrollTo(0,0)")
+        if args.screenshots:
+            capture(page,args.screenshots/f"Alpha-circuit-{name}.png")
+    report["cases"].append("docked, shallow and narrow browser panes keep circuit, execution controls and selected evidence co-visible")
     page.set_viewport_size({"width":1440,"height":1080})
     # Verify separate variant selection and evidence restore.
     for caption, target in (("Data", "#dataView"), ("Methodologies", "#buildView"),
