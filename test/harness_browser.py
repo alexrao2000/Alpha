@@ -116,7 +116,11 @@ with sync_playwright() as p:
     report["layout_stability"].append(run_with_stability(page,initial))
     assert not page.locator("#harnessSettings").evaluate("e=>e.open")
     tooltip_check(page.locator("#harnessExport"))
-    expect(page.locator("#harnessCount")).to_have_text("25 Planned Discovery Runs")
+    expect(page.locator("#harnessCount strong")).to_have_text("25")
+    expect(page.locator("#harnessCount small")).to_have_text("Planned Runs")
+    expect(page.locator("#harnessCount")).to_have_attribute("aria-label",re.compile("^25 Planned Discovery Runs"))
+    page.locator("#harnessCount").focus()
+    expect(page.locator("#harnessCount .ds-tooltip")).to_be_visible()
     expect(page.locator("#harnessMetrics")).to_contain_text("25 / 25")
     expect(page.get_by_role("button",name="Improve Tests",exact=True)).to_be_visible()
     report["convention_checks"]["title_case"]=True
