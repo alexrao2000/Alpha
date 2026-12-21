@@ -21,25 +21,75 @@ def chevrons(page):
     assert rows and all(row["delta"] <= 1 and row["inset"] > 0 for row in rows), rows
     return rows
 
-report = {"cases": [], "chevrons": []}
+def circuit_bounds(page):
+    return page.evaluate("""() => {
+        const board=document.querySelector('.circuit-board').getBoundingClientRect();
+        const settings=document.querySelector('.experiment-settings').getBoundingClientRect();
+        return {boardHeight:board.height,boardWidth:board.width,boardTop:board.top+scrollY,settingsTop:settings.top+scrollY};
+    }""")
+
+def defer_request(page, pattern, action):
+    held = []
+    page.route(pattern, lambda route: held.append(route), times=1)
+    with page.expect_request(pattern, timeout=20000):
+        action()
+    before = circuit_bounds(page)
+    assert len(held) == 1, f"Expected one deferred request for {pattern}"
+    held[0].continue_()
+    return before
+
+def enter_recipe(page):
+    loading = defer_request(page, "**/api/harness/describe", lambda: page.get_by_role("button",name="Harness",exact=True).click())
+    expect(page.locator("#harnessRecipe input")).to_have_count(5,timeout=20000)
+    expect(page.locator("#harnessAdapter")).to_have_value("support")
+    return loading, circuit_bounds(page)
+
+def run_with_stability(page, before):
+    page.locator("#harnessTrusted").check()
+    pending = defer_request(page, "**/api/harness/run", lambda: page.locator("#harnessRun").click())
+    expect(page.locator("#harnessResults tbody tr")).to_have_count(5,timeout=30000)
+    after = circuit_bounds(page)
+    stages={"loading":before[0],"recipe":before[1],"pending_result":pending,"result":after}
+    shift=max(max(abs(values[k]-before[0][k]) for k in values) for values in stages.values())
+    assert shift<=1, stages
+    return {"width":page.viewport_size["width"],"max_shift_px":shift,"stages":stages}
+
+def capture(page, path, full_page=False):
+    page.mouse.move(0, 0)
+    page.evaluate("document.activeElement?.blur()")
+    page.screenshot(path=str(path), full_page=full_page, animations="disabled")
+
+def tooltip_check(locator):
+    label = locator.get_attribute("aria-label")
+    assert label
+    locator.hover()
+    expect(locator.locator(".ds-tooltip")).to_have_text(label)
+    expect(locator.locator(".ds-tooltip")).to_be_visible()
+    locator.focus()
+    expect(locator.locator(".ds-tooltip")).to_be_visible()
+
+report = {"cases": [], "chevrons": [], "layout_stability": [], "convention_checks": {}}
+
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=args.browser_executable,headless=True,args=["--no-sandbox"])
     page=browser.new_page(viewport={"width":1440,"height":1080},reduced_motion="reduce",color_scheme="light")
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
-    if args.template:
-        template = args.template.read_text(encoding="utf-8")
-        def override(route):
-            response = route.fetch()
-            token = re.search(r'<meta name="alpha-token" content="([^"]+)"', response.text())
-            assert token and "__ALPHA_TOKEN__" in template, "Missing workbench token placeholder."
-            route.fulfill(response=response, body=template.replace("__ALPHA_TOKEN__", token.group(1)))
-        page.route(args.url, override)
-    page.goto(args.url)
-    expect(page.locator("#status")).to_have_text("Ready",timeout=20000)
-    page.get_by_role("button",name="Harness",exact=True).click()
-    expect(page.locator("#harnessRecipe input")).to_have_count(5,timeout=20000)
-    page.locator("#harnessAdapter").select_option("support")
+    def open_fixture(target):
+        if args.template:
+            template = args.template.read_text(encoding="utf-8")
+            def override(route):
+                response = route.fetch()
+                token = re.search(r'<meta name="alpha-token" content="([^"]+)"', response.text())
+                assert token and "__ALPHA_TOKEN__" in template, "Missing workbench token placeholder."
+                route.fulfill(response=response, body=template.replace("__ALPHA_TOKEN__", token.group(1)))
+            target.route(args.url, override)
+        target.goto(args.url)
+        expect(target.locator("#status")).to_have_text("Ready",timeout=20000)
+    open_fixture(page)
+    initial=enter_recipe(page)
+    tooltip_check(page.locator("#harnessDiscover"))
+    tooltip_check(page.locator("#harnessSelectAll"))
     expect(page.locator("#harnessRecipe input")).to_have_count(5)
     expect(page.locator("#harnessRecipe input:checked")).to_have_count(4)
     expect(page.get_by_label("Ablate resolver")).to_be_disabled()
@@ -57,24 +107,38 @@ with sync_playwright() as p:
     page.locator("#harnessSelectAll").click()
     expect(page.locator("#harnessRecipe input:checked")).to_have_count(4)
     report["cases"].append("fixed component, native keyboard selection and select-all")
+    page.locator("#harnessSettings summary").click()
     page.locator("#harnessLimit").fill("5")
-    page.locator("#harnessTrusted").check()
-    page.locator("#harnessRun").click()
-    expect(page.locator("#harnessResults tbody tr")).to_have_count(5,timeout=30000)
+    page.locator("#harnessSettings summary").click()
+    report["layout_stability"].append(run_with_stability(page,initial))
     assert not page.locator("#harnessSettings").evaluate("e=>e.open")
+    tooltip_check(page.locator("#harnessExport"))
+    expect(page.locator("#harnessCount")).to_have_text("25 Planned Discovery Runs")
+    expect(page.locator("#harnessMetrics")).to_contain_text("25 / 25")
+    expect(page.get_by_role("button",name="Improve Tests",exact=True)).to_be_visible()
+    report["convention_checks"]["title_case"]=True
+    report["convention_checks"]["familiar_icon_actions"]=True
     page.locator("#harnessSettings summary").click()
     expect(page.locator("#harnessLimit")).to_be_visible()
     page.locator("#harnessSettings summary").click()
     report["cases"].append("scripted ablation and reversible settings disclosure")
-    expect(page.get_by_role("button",name="Inspect Remove reviewer result")).to_contain_text("-40.0 pp")
+    expect(page.get_by_role("button",name="Inspect Remove reviewer result")).to_contain_text("-40 pp")
     page.get_by_role("button",name="Inspect Remove reviewer result").click()
     expect(page.locator("#harnessDetail .evidence-stat").filter(has_text="Regressions").locator("strong")).to_have_text("2")
-    expect(page.locator("#harnessResults tbody tr[data-selected=true]")).to_contain_text("Remove reviewer")
+    expect(page.locator("#harnessResults tbody tr[data-selected=true]")).to_contain_text("Remove Reviewer")
     expect(page.locator('.circuit-cell.is-inspected')).to_have_attribute("data-role", "reviewer")
-    page.locator("#harnessResults tbody tr").filter(has_text="Remove researcher").locator("button").click()
+    page.locator("#harnessResults tbody tr").filter(has_text="Remove Researcher").locator("button").click()
     expect(page.locator('.circuit-cell.is-inspected')).to_have_attribute("data-role", "researcher")
-    expect(page.locator("#harnessDetail h3")).to_have_text("Remove researcher")
+    expect(page.locator("#harnessDetail h3")).to_have_text("Remove Researcher")
     expect(page.locator("#harnessDetail tbody tr")).to_have_count(5)
+    expect(page.locator("#harnessDetail thead")).to_contain_text("Discovery Case (Trial 1)")
+    assert page.locator("#harnessDetail .case-name").first.evaluate("e=>e.firstChild.textContent")=="01"
+    expect(page.locator("#harnessDetail .case-name").first).to_have_attribute("title","discovery-01 / Trial 1")
+    expect(page.locator("#harnessResults tbody tr.is-baseline")).to_contain_text("100%")
+    expect(page.locator("#harnessResults")).not_to_contain_text("100.0%")
+    expect(page.locator("#harnessDetail .verdict-icon[aria-label='Pass']")).to_have_count(5)
+    tooltip_check(page.locator("#harnessDetail .evidence-return"))
+    report["convention_checks"]["data_formatting"]=True
     report["cases"].append("bidirectional circuit and result selection with exact paired-case evidence")
     page.evaluate("window.scrollTo(0,0)")
     report["desktop"] = page.evaluate("""() => {
@@ -86,12 +150,22 @@ with sync_playwright() as p:
     }""")
     report["chevrons"].extend(chevrons(page))
     if args.screenshots:
-        page.screenshot(path=str(args.screenshots/"Alpha-circuit-desktop.png"),animations="disabled")
+        capture(page, args.screenshots/"Alpha-circuit-desktop.png")
     # Verify separate variant selection and evidence restore.
     for caption, target in (("Data", "#dataView"), ("Methodologies", "#buildView"),
-                            ("Runs", "#resultsView"), ("Improve tests", "#improveView")):
+                            ("Runs", "#resultsView"), ("Improve Tests", "#improveView")):
         page.get_by_role("button",name=caption,exact=True).click()
         expect(page.locator(target)).to_be_visible()
+        if caption == "Data":
+            expect(page.get_by_role("heading", name="Data Snapshots")).to_be_visible()
+            tooltip_check(page.get_by_role("button", name="Refresh Snapshots"))
+            tooltip_check(page.get_by_role("button", name="Download Snapshot JSON"))
+        elif caption == "Methodologies":
+            tooltip_check(page.get_by_role("button", name="Export Methodology JSON"))
+        elif caption == "Runs":
+            tooltip_check(page.get_by_role("button", name="Export Run JSON"))
+        else:
+            tooltip_check(page.get_by_role("button", name="Export Cycle JSON"))
     page.get_by_role("button",name="Harness",exact=True).click()
     expect(page.get_by_label("Ablate planner")).to_be_checked()
     page.set_viewport_size({"width":390,"height":844})
@@ -113,7 +187,7 @@ with sync_playwright() as p:
         page.locator(".circuit-scroll").evaluate("e=>e.scrollLeft=0")
     page.evaluate("window.scrollTo(0,0)")
     if args.screenshots:
-        page.screenshot(path=str(args.screenshots/"Alpha-circuit-mobile.png"),animations="disabled")
+        capture(page, args.screenshots/"Alpha-circuit-mobile.png")
     page.reload()
     expect(page.locator("#harnessView")).to_be_visible(timeout=20000)
     expect(page.locator("#harnessResults tbody tr")).to_have_count(5,timeout=20000)
@@ -122,6 +196,12 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Inspect Remove reviewer result").click()
     expect(page.locator("#harnessDetail .evidence-stat").filter(has_text="Regressions").locator("strong")).to_have_text("2")
     assert not errors,errors
+    phone=browser.new_page(viewport={"width":390,"height":844},reduced_motion="reduce")
+    open_fixture(phone)
+    phone_initial=enter_recipe(phone)
+    report["layout_stability"].append(run_with_stability(phone, phone_initial))
+    phone.close()
+    report["cases"].append("stable circuit and neighboring settings through delayed recipe and results at both widths")
     report["cases"].append("view switching, phone circuit overflow, centered dropdowns and reload restoration")
     report["passed"] = True
     if args.report:
@@ -130,6 +210,6 @@ with sync_playwright() as p:
     page.emulate_media(color_scheme="dark",reduced_motion="reduce")
     page.evaluate("window.scrollTo(0,0)")
     if args.screenshots:
-        page.screenshot(path=str(args.screenshots/"Alpha-circuit-dark.png"),full_page=True,animations="disabled")
+        capture(page, args.screenshots/"Alpha-circuit-dark.png", full_page=True)
     print("Circuit selections, keyboard, row drill-down, saved results, view switching, light/dark and mobile verified.")
     browser.close()

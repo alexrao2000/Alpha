@@ -513,36 +513,85 @@ body[data-view="harness"] main{padding:16px clamp(12px,2vw,32px) 24px;max-width:
   .mobile-check-label{display:inline;font-weight:600;color:var(--text);margin-right:6px}
 }
 
+
+/* Stable result slots and the circuit's loading footprint. */
+#harnessView .circuit-board{display:flex;flex-direction:column;min-width:0;box-shadow:inset 0 1px 8px #080a0e70}
+#harnessView .circuit-scroll{min-block-size:0;flex:1}
+#harnessView .recipe{min-block-size:164px;align-items:stretch}
+#harnessView .recipe:empty{min-block-size:var(--recipe-placeholder-height,164px)}
+#harnessView .recipe:empty:before{content:"";align-self:center;width:100%;height:80px;border:1px dashed #5a5e69;border-radius:6px;background:#202329;opacity:.6}
+#harnessView .circuit-cell{grid-template-rows:24px var(--node-height) 60px}
+#harnessView .node-outcome{min-block-size:60px;padding-top:6px}
+#harnessView .node-outcome button{block-size:54px;min-block-size:54px;overflow:hidden}
+#harnessView .node-outcome button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#harnessImpactLegend.hidden{display:inline-flex!important;visibility:hidden}
+#harnessView .harness-node{box-shadow:inset 0 1px #ffffff12,0 2px 5px #080a0e45}
+#harnessView .harness-node:has(input:checked){background:linear-gradient(155deg,#32292f,#29272d);border-color:#97616a}
+#harnessView .node-name{font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;letter-spacing:.05px;font-weight:650}
+#harnessView .node-fixed{font-size:10px;color:var(--muted)}
+#harnessView .harness-source,#harnessResultsPanel,#harnessDetail{box-shadow:0 3px 10px #08090d28,inset 0 1px #ffffff09}
+#harnessView .harness-source{background:linear-gradient(145deg,#2a2e35,#222429 66%)}
+#harnessView #harnessDetail{background:linear-gradient(140deg,#252a32,#202227 44%)}
+#harnessView .harness-results-head .status-chip{display:inline-flex;align-items:center;line-height:1.3;padding:2px 7px;color:#cbd0d9;border:1px solid #494e59;background:#292d35;border-radius:4px;font-size:11px;margin:2px 6px 0 0}
+#harnessView #harnessMetrics:not(:empty){display:block;background:transparent;border:0;box-shadow:none}
+#harnessView #harnessMetrics .metric{padding:0 0 4px;display:flex;align-items:baseline;gap:9px;border:0}
+#harnessView #harnessMetrics .metric small{order:2;margin:0}
+#harnessView #harnessMetrics .metric b{order:1;font-size:17px;letter-spacing:0}
+#harnessView .case-name{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:600;white-space:nowrap;letter-spacing:-.2px}
+#harnessView .case-trial{display:block;font-size:10px;color:var(--muted)}
+#harnessView .verdict-icon{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:4px;border:1px solid currentColor;border-radius:5px}
+#harnessView .verdict-icon .ds-icon{width:15px;height:15px}
+#harnessView .verdict-icon.pass{background:#1d342b}
+#harnessView .verdict-icon.fail{background:#3f2d30}
+#harnessView .ds-icon-button:not(.verdict-icon){position:relative;width:36px;height:36px;min-width:36px;padding:8px}
+[data-positioned-tooltip]>.ds-tooltip{display:none;position:fixed;inset:auto;transform:none;max-width:min(200px,calc(100vw - 16px));white-space:normal;z-index:20;text-align:left}
+[data-positioned-tooltip]:is(:hover,:focus,:focus-within)>.ds-tooltip{display:block;visibility:visible;opacity:1}
+
+#harnessView .harness-setup .ds-icon-button{align-self:end}
+#harnessView .harness-results-controls .ds-icon-button{align-self:end}
+.card-metadata{display:flex!important;gap:4px 8px;flex-wrap:wrap;align-items:baseline}
+.card-metadata span{white-space:nowrap}
+@media(max-width:600px){
+ #harnessView .recipe{min-block-size:0}
+ #harnessView .recipe:empty{min-block-size:var(--recipe-placeholder-height,508px)}
+ #harnessView .circuit-cell{grid-template-rows:auto}
+ #harnessView .node-outcome{min-block-size:0;padding:0}
+ #harnessView .node-outcome button{block-size:auto;min-block-size:48px}
+ #harnessView .node-outcome button span{white-space:nowrap}
+ #harnessView .harness-setup .ds-icon-button{width:36px!important;justify-self:start}
+ #harnessView #harnessMetrics .metric small{min-height:0}
+}
+
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="brand-mark" aria-hidden="true">α</span><div><h1>Alpha</h1><div class="brand-sub">Evaluation Workbench</div></div></div><div class="muted" id="connection">Checking local configuration…</div><nav><button data-view="data">Data</button><button data-view="build" class="primary">Methodologies</button><button data-view="results">Runs</button><button data-view="improve">Improve tests</button><button data-view="harness">Harness</button></nav></header>
+<header><div class="brand"><span class="brand-mark" aria-hidden="true">α</span><div><h1>Alpha</h1><div class="brand-sub">Evaluation Workbench</div></div></div><div class="muted" id="connection">Checking local configuration…</div><nav><button data-view="data">Data</button><button data-view="build" class="primary">Methodologies</button><button data-view="results">Runs</button><button data-view="improve">Improve Tests</button><button data-view="harness">Harness</button></nav></header>
 <main>
 <aside>
-  <div class="panel"><div class="section-title"><h3>Data snapshots</h3><button id="refresh" class="ds-icon-button" aria-label="Refresh snapshots"><svg class="ds-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 6a5.1 5.1 0 1 0 .15 3.7M13 2.5V6H9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ds-tooltip" aria-hidden="true">Refresh snapshots</span></button></div><p class="muted">Frozen observations for repeatable evaluations.</p><div class="divider"></div><div id="snapshots" class="list"></div><div class="divider"></div><button id="goData">Import observations</button></div>
+  <div class="panel"><div class="section-title"><h3>Data Snapshots</h3><button id="refresh" class="ds-icon-button" aria-label="Refresh snapshots"><svg class="ds-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 6a5.1 5.1 0 1 0 .15 3.7M13 2.5V6H9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ds-tooltip" aria-hidden="true">Refresh snapshots</span></button></div><p class="muted">Frozen observations for repeatable evaluations.</p><div class="divider"></div><div id="snapshots" class="list"></div><div class="divider"></div><button id="goData">Import Observations</button></div>
   <div class="panel"><div class="section-title"><h3>Methodologies</h3><button id="newPlan">New</button></div><div id="plans" class="list"></div></div>
-  <div class="panel"><h3>Recent runs</h3><div class="divider"></div><div id="history" class="list"></div></div>
+  <div class="panel"><h3>Recent Runs</h3><div class="divider"></div><div id="history" class="list"></div></div>
 </aside>
 <section>
 <div id="dataView" class="hidden">
   <div class="panel stack"><div><h2>Import from Langfuse</h2><p class="muted">Uses the keys and host configured in your local terminal. Alpha only reads observations.</p></div>
-    <div class="cols"><label>Snapshot name<input id="snapshotTitle" value="Langfuse observations"></label><label>API version<span class="ds-select"><select id="version"><option value="v2">v2 · Current Langfuse</option><option value="v1">v1 · Older self-hosted</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Lookback (days)<input id="days" type="number" min="1" max="90" value="7"></label><label>Maximum observations<input id="rowsLimit" type="number" min="1" max="500" value="100"></label><label>Observation name (optional)<input id="obsName" placeholder="e.g. router"></label><label>Observation type (optional)<input id="obsType" placeholder="e.g. GENERATION"></label></div>
+    <div class="cols"><label>Snapshot Name<input id="snapshotTitle" value="Langfuse observations"></label><label>API Version<span class="ds-select"><select id="version"><option value="v2">v2 (Current Langfuse)</option><option value="v1">v1 (Older Self-Hosted)</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Lookback (Days)<input id="days" type="number" min="1" max="90" value="7"></label><label>Maximum Observations<input id="rowsLimit" type="number" min="1" max="500" value="100"></label><label>Observation Name (Optional)<input id="obsName" placeholder="e.g. router"></label><label>Observation Type (Optional)<input id="obsType" placeholder="e.g. GENERATION"></label></div>
     <label class="check"><input type="checkbox" id="capture">Include input, output and metadata. These may contain sensitive customer data; they stay in the local database unless you explicitly allow model processing.</label>
-    <div class="toolbar"><button class="primary" id="importLangfuse">Import snapshot</button><button id="demo">Load synthetic demo</button></div>
-    <details><summary>Connection setup</summary><pre>export LANGFUSE_PUBLIC_KEY=...
+    <div class="toolbar"><button class="primary" id="importLangfuse">Import Snapshot</button><button id="demo">Load Synthetic Demo</button></div>
+    <details><summary>Connection Setup</summary><pre>export LANGFUSE_PUBLIC_KEY=...
 export LANGFUSE_SECRET_KEY=...
 export LANGFUSE_HOST=https://cloud.langfuse.com
 alpha ui</pre><p class="muted">Restart the local server after changing environment variables.</p></details>
   </div>
-  <div class="panel stack"><h3>Import portable observations</h3><p class="muted">JSON object with a rows array; every observation needs a unique id. Import a previously downloaded Alpha snapshot or normalized data from another source.</p><label>Snapshot name<input id="fileTitle" value="Imported observations"></label><input type="file" accept=".json,application/json" id="importFile"><button id="importJson">Import JSON</button></div>
-  <div class="panel stack"><div class="section-title"><h3>Selected snapshot</h3><button id="exportSnapshot">Download JSON</button></div><div id="inventory"></div><details><summary>Inspect observations</summary><div id="observationList" class="list"></div><pre id="observationDetail">Select an observation.</pre></details></div>
+  <div class="panel stack"><h3>Import Portable Observations</h3><p class="muted">JSON object with a rows array; every observation needs a unique id. Import a previously downloaded Alpha snapshot or normalized data from another source.</p><label>Snapshot Name<input id="fileTitle" value="Imported observations"></label><input type="file" accept=".json,application/json" id="importFile"><button id="importJson">Import JSON</button></div>
+  <div class="panel stack"><div class="section-title"><h3>Selected Snapshot</h3><button id="exportSnapshot">Download JSON</button></div><div id="inventory"></div><details><summary>Inspect Observations</summary><div id="observationList" class="list"></div><pre id="observationDetail">Select an observation.</pre></details></div>
 </div>
 <div id="buildView">
   <div class="panel stack" id="startupPanel">
     <div class="section-title"><div><h2>Project Discovery</h2></div><button id="startupRefresh">Rediscover</button></div>
     <p class="muted" id="startupState">Waiting for trace discovery…</p>
     <div id="startupPlans" class="stack"></div>
-    <div class="toolbar"><button class="primary" id="startupRun" disabled>Run all automated checks</button><button id="startupData">View data / connection</button></div>
+    <div class="toolbar"><button class="primary" id="startupRun" disabled>Run All Automated Checks</button><button id="startupData">View Data &amp; Connection</button></div>
     <details class="hidden" id="repeatEvidence"><summary>Review Repeated Operations</summary><ul id="repeats"></ul></details>
     <p class="note" id="startupNote">No application changes required. Generated criteria are starting hypotheses, not verified business requirements. Model judging requires separate consent.</p>
   </div>
@@ -553,73 +602,73 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
     <details><summary>Applicable Evaluation Modalities</summary><p class="muted" id="modalitySummary"></p><ul id="projectModalities"></ul><p class="muted">Recommendations require verification. A trace marker does not mean the underlying media is available.</p><details><summary>Observed Modalities by Operation</summary><ul id="modalityOperations"></ul></details></details>
     <details><summary>Review HTTP Operations</summary><ul id="projectEndpoints"></ul></details>
   </section>
-  <div class="panel stack"><div><h2>Construct a methodology</h2><p class="muted">Use one snapshot to design a repeatable set of checks. Save revisions and rerun on the same or a different snapshot.</p></div>
-    <label>Evaluation objective<textarea id="goal" placeholder="e.g. Verify that the support agent gives grounded answers, avoids unnecessary calls, and flags uncertain routing decisions."></textarea></label>
-    <div class="toolbar"><button id="starter">Suggest local starting point</button><button id="aiSuggest">Draft with AI</button><label class="check"><input type="checkbox" id="suggestExamples">Allow captured examples to be sent to the model</label></div>
+  <div class="panel stack"><div><h2>Construct a Methodology</h2><p class="muted">Use one snapshot to design a repeatable set of checks. Save revisions and rerun on the same or a different snapshot.</p></div>
+    <label>Evaluation Objective<textarea id="goal" placeholder="e.g. Verify that the support agent gives grounded answers, avoids unnecessary calls, and flags uncertain routing decisions."></textarea></label>
+    <div class="toolbar"><button id="starter">Suggest Local Starting Point</button><button id="aiSuggest">Draft with AI</button><label class="check"><input type="checkbox" id="suggestExamples">Allow captured examples to be sent to the model</label></div>
     <small>AI drafting uses one Codex CLI call. The draft is editable and never executes automatically.</small>
   </div>
-  <div class="panel stack"><div class="section-title"><h3>Methodology editor</h3><span id="revision" class="muted">Unsaved</span></div>
+  <div class="panel stack"><div class="section-title"><h3>Methodology Editor</h3><span id="revision" class="muted">Unsaved</span></div>
     <label>Title<input id="planTitle" value="Untitled methodology"></label><label>Description<textarea id="description" placeholder="What should these tests establish?"></textarea></label>
-    <div class="cols three"><label>Scope: observation name<input id="scopeName" placeholder="All names"></label><label>Scope: type<input id="scopeType" placeholder="All types"></label><label>Scope: environment<input id="scopeEnvironment" placeholder="All environments"></label></div>
-    <div class="toolbar"><h3>Checks</h3><button id="addCheck">+ Add check</button><button id="addDecision">+ Decision confidence</button></div>
+    <div class="cols three"><label>Scope: Observation Name<input id="scopeName" placeholder="All names"></label><label>Scope: Type<input id="scopeType" placeholder="All types"></label><label>Scope: Environment<input id="scopeEnvironment" placeholder="All environments"></label></div>
+    <div class="toolbar"><h3>Checks</h3><button id="addCheck">+ Add Check</button><button id="addDecision">+ Decision Confidence</button></div>
     <div id="rules"></div>
-    <div class="toolbar"><button class="primary" id="savePlan">Save revision</button><button id="exportPlan">Export JSON</button><label>Import methodology<input type="file" id="planFile" accept=".json,application/json"></label></div>
-    <details><summary>Available fields in selected data</summary><pre id="fieldList">Select a snapshot.</pre></details>
+    <div class="toolbar"><button class="primary" id="savePlan">Save Revision</button><button id="exportPlan">Export JSON</button><label>Import Methodology<input type="file" id="planFile" accept=".json,application/json"></label></div>
+    <details><summary>Available Fields in Selected Data</summary><pre id="fieldList">Select a snapshot.</pre></details>
   </div>
-  <div class="panel stack"><div><h2>Run tests</h2><p class="muted" id="runTarget">Select a data snapshot and save a methodology.</p></div><div class="cols"><label>Maximum observations<input id="runLimit" type="number" value="100" min="1" max="500"></label><label>Maximum LLM judge attempts<input id="judgeBudget" type="number" value="0" min="0" max="50"></label></div><label class="check"><input type="checkbox" id="allowJudge">Allow selected input and output to be sent to the Codex judge. This may incur model usage.</label><button class="primary" id="run">Save if changed &amp; run methodology</button><p class="note">Retrospective evaluations score recorded observations. They do not rerun your deployed application or establish causal improvements.</p></div>
+  <div class="panel stack"><div><h2>Run Tests</h2><p class="muted" id="runTarget">Select a data snapshot and save a methodology.</p></div><div class="cols"><label>Maximum Observations<input id="runLimit" type="number" value="100" min="1" max="500"></label><label>Maximum LLM Judge Attempts<input id="judgeBudget" type="number" value="0" min="0" max="50"></label></div><label class="check"><input type="checkbox" id="allowJudge">Allow selected input and output to be sent to the Codex judge. This may incur model usage.</label><button class="primary" id="run">Save If Changed &amp; Run Methodology</button><p class="note">Retrospective evaluations score recorded observations. They do not rerun your deployed application or establish causal improvements.</p></div>
 </div>
 <div id="resultsView" class="hidden">
-  <div class="panel stack"><div class="section-title"><div><h2 id="resultTitle">Run results</h2></div><button id="exportRun">Export JSON</button></div><p id="resultMeta" class="muted">Select a run from history.</p><div class="metric-grid" id="metrics"></div><div id="checkSummary"></div><div class="toolbar"><label>Result filter<span class="ds-select"><select id="filter"><option value="">All verdicts</option><option>fail</option><option>signal</option><option>unavailable</option><option>pending</option><option>error</option><option>pass</option><option>clear</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Compare another run<span class="ds-select"><select id="compare"><option value="">None</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></div><p id="comparison" class="note hidden"></p><div class="scroll"><table><thead><tr><th>Observation</th><th>Check</th><th>Verdict</th><th>Evidence</th></tr></thead><tbody id="results"></tbody></table></div></div>
-  <div class="panel stack"><h3>Observation and human review</h3><p class="muted" id="reviewTarget">Select a result to inspect its recorded evidence.</p><pre id="reviewEvidence">No result selected.</pre><div id="reviewForm" class="stack hidden"><label>Verdict<span class="ds-select"><select id="humanVerdict"><option value="pass">Pass</option><option value="fail">Fail</option><option value="unavailable">Unavailable</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Explanation<textarea id="humanReason" placeholder="Why does this meet or miss the rubric?"></textarea></label><button class="primary" id="submitReview">Record human verdict</button></div></div>
+  <div class="panel stack"><div class="section-title"><div><h2 id="resultTitle">Run Results</h2></div><button id="exportRun">Export JSON</button></div><p id="resultMeta" class="muted">Select a run from history.</p><div class="metric-grid" id="metrics"></div><div id="checkSummary"></div><div class="toolbar"><label>Result Filter<span class="ds-select"><select id="filter"><option value="">All Verdicts</option><option>Fail</option><option>Signal</option><option>Unavailable</option><option>Pending</option><option>Error</option><option>Pass</option><option>Clear</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Compare Another Run<span class="ds-select"><select id="compare"><option value="">None</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></div><p id="comparison" class="note hidden"></p><div class="scroll"><table><thead><tr><th>Observation</th><th>Check</th><th>Verdict</th><th>Evidence</th></tr></thead><tbody id="results"></tbody></table></div></div>
+  <div class="panel stack"><h3>Observation and Human Review</h3><p class="muted" id="reviewTarget">Select a result to inspect its recorded evidence.</p><pre id="reviewEvidence">No result selected.</pre><div id="reviewForm" class="stack hidden"><label>Verdict<span class="ds-select"><select id="humanVerdict"><option value="pass">Pass</option><option value="fail">Fail</option><option value="unavailable">Unavailable</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Explanation<textarea id="humanReason" placeholder="Why does this meet or miss the rubric?"></textarea></label><button class="primary" id="submitReview">Record Human Verdict</button></div></div>
 </div>
 <div id="improveView" class="hidden">
   <div class="panel stack">
-    <div class="section-title"><div><h2>Improve the evaluator</h2></div><button id="metaDemo">Load labeled demo</button></div>
+    <div class="section-title"><div><h2>Improve the Evaluator</h2></div><button id="metaDemo">Load Labeled Demo</button></div>
     <p class="muted">Find problems your existing checks miss. Use independent labels, test candidate criteria on discovery examples, then assess one frozen proposal on untouched holdout task units.</p>
-    <label>Baseline methodology<span class="ds-select"><select id="metaPlan"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label>
-    <details open><summary>Recommended validation methods</summary><p class="muted">Each criterion starts unvalidated. The type of judge does not determine whether its judgment is objective or subjective.</p><ul id="metaMethods"></ul><p class="note" id="metaContribution"></p></details>
-    <div class="cols"><label>Discovery snapshot<span class="ds-select"><select id="metaDiscovery"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Fresh holdout snapshot<span class="ds-select"><select id="metaHoldout"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></div>
+    <label>Baseline Methodology<span class="ds-select"><select id="metaPlan"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label>
+    <details open><summary>Recommended Validation Methods</summary><p class="muted">Each criterion starts unvalidated. The type of judge does not determine whether its judgment is objective or subjective.</p><ul id="metaMethods"></ul><p class="note" id="metaContribution"></p></details>
+    <div class="cols"><label>Discovery Snapshot<span class="ds-select"><select id="metaDiscovery"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Fresh Holdout Snapshot<span class="ds-select"><select id="metaHoldout"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></div>
     <p class="note">Human and LLM checks are not scored in this optimizer yet. Automated failures or uncertainty signals count as flags; missing evidence counts as abstention. A signal is not itself a correctness verdict.</p>
-    <label>Candidate telemetry fields (comma-separated)<input id="metaFields" placeholder="metadata.correction_count, latency, totalUsage"></label>
-    <details><summary>Available discovery fields</summary><pre id="metaAvailable">Select a discovery snapshot.</pre></details>
-    <div class="cols three"><label>Maximum new false-alarm rate<input type="number" id="metaTolerance" min="0" max="1" step=".01" value=".05"></label><label>Minimum holdout units per class<input type="number" id="metaMinUnits" min="2" value="20"></label><label>Confidence level<input type="number" id="metaConfidence" min=".01" max=".99" step=".01" value=".95"></label></div>
+    <label>Candidate Telemetry Fields (Comma-Separated)<input id="metaFields" placeholder="metadata.correction_count, latency, totalUsage"></label>
+    <details><summary>Available Discovery Fields</summary><pre id="metaAvailable">Select a discovery snapshot.</pre></details>
+    <div class="cols three"><label>Maximum New False-Alarm Rate<input type="number" id="metaTolerance" min="0" max="1" step=".01" value=".05"></label><label>Minimum Holdout Units per Class<input type="number" id="metaMinUnits" min="2" value="20"></label><label>Confidence Level<input type="number" id="metaConfidence" min=".01" max=".99" step=".01" value=".95"></label></div>
   </div>
   <div class="panel stack">
-    <h3>Independent reference judgments</h3><p class="muted">Label actual problem / acceptable from independent review, verified outcomes or user corrections. Do not copy verdicts from the evaluator under test. Exclude uncertain cases. Group related examples using the same task-unit ID; trace and session IDs are also grouped automatically.</p>
+    <h3>Independent Reference Judgments</h3><p class="muted">Label actual problem / acceptable from independent review, verified outcomes or user corrections. Do not copy verdicts from the evaluator under test. Exclude uncertain cases. Group related examples using the same task-unit ID; trace and session IDs are also grouped automatically.</p>
     <div class="cols">
-      <div class="stack"><h3>Discovery labels</h3><input type="file" id="metaDiscoveryFile" accept=".json,application/json"><button id="metaDiscoveryReview">Label discovery observations</button><textarea id="metaDiscoveryLabels" placeholder='[{"observation_id":"...","problem":true,"reason":"User corrected the answer"}]'></textarea></div>
-      <div class="stack"><h3>Holdout labels</h3><input type="file" id="metaHoldoutFile" accept=".json,application/json"><button id="metaHoldoutReview">Label holdout observations</button><textarea id="metaHoldoutLabels" placeholder="Same JSON format, fresh task units"></textarea></div>
+      <div class="stack"><h3>Discovery Labels</h3><input type="file" id="metaDiscoveryFile" accept=".json,application/json"><button id="metaDiscoveryReview">Label Discovery Observations</button><textarea id="metaDiscoveryLabels" placeholder='[{"observation_id":"...","problem":true,"reason":"User corrected the answer"}]'></textarea></div>
+      <div class="stack"><h3>Holdout Labels</h3><input type="file" id="metaHoldoutFile" accept=".json,application/json"><button id="metaHoldoutReview">Label Holdout Observations</button><textarea id="metaHoldoutLabels" placeholder="Same JSON format, fresh task units"></textarea></div>
     </div>
-    <div id="metaReviewPanel" class="hidden stack"><h3 id="metaReviewTitle">Reference review</h3><div class="toolbar"><button id="metaPrev">Previous</button><button id="metaNext">Next</button><span id="metaReviewPosition" class="muted"></span></div><pre id="metaReviewEvidence"></pre><div class="cols"><label>Reference verdict<span class="ds-select"><select id="metaLabel"><option value="">Unlabeled / exclude</option><option value="problem">Problematic</option><option value="acceptable">Acceptable</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Related task unit (optional)<input id="metaUnit"></label></div><label>Independent rationale<textarea id="metaReason"></textarea></label><button id="metaSaveLabel">Record label</button></div>
+    <div id="metaReviewPanel" class="hidden stack"><h3 id="metaReviewTitle">Reference Review</h3><div class="toolbar"><button id="metaPrev">Previous</button><button id="metaNext">Next</button><span id="metaReviewPosition" class="muted"></span></div><pre id="metaReviewEvidence"></pre><div class="cols"><label>Reference Verdict<span class="ds-select"><select id="metaLabel"><option value="">Unlabeled / Exclude</option><option value="problem">Problematic</option><option value="acceptable">Acceptable</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Related Task Unit (Optional)<input id="metaUnit"></label></div><label>Independent Rationale<textarea id="metaReason"></textarea></label><button id="metaSaveLabel">Record Label</button></div>
     <label class="check"><input type="checkbox" id="metaAttest">I confirm that labels are independently sourced, the holdout is fresh, and allowed fields do not contain reference answers or information unavailable at the intended evaluation time.</label>
     <label class="check"><input type="checkbox" id="metaAI">Also use AI to propose new criteria. Allow selected discovery field values and reference rationales to be sent to the Codex model (one call).</label>
-    <button class="primary" id="metaDiscover">Search and freeze best candidate</button>
+    <button class="primary" id="metaDiscover">Search and Freeze Best Candidate</button>
   </div>
   <div class="panel stack">
-    <div class="section-title"><h3>Improvement cycles</h3><button id="metaExport">Export cycle JSON</button></div><div id="metaHistory" class="list"></div>
-    <h2 id="metaResultTitle">No candidate yet</h2><p class="muted" id="metaResultStatus">Run a discovery search or select a saved cycle.</p>
+    <div class="section-title"><h3>Improvement Cycles</h3><button id="metaExport">Export Cycle JSON</button></div><div id="metaHistory" class="list"></div>
+    <h2 id="metaResultTitle">No Candidate Yet</h2><p class="muted" id="metaResultStatus">Run a discovery search or select a saved cycle.</p>
     <div id="metaComparison"></div><pre id="metaCandidate">The proposed check will appear here.</pre><div id="metaReasons" class="stack"></div>
-    <div class="toolbar"><button class="primary" id="metaValidate" disabled>Evaluate frozen holdout</button><button id="metaAdopt" disabled>Adopt validated revision</button><button id="metaDraft" disabled>Open proposal as exploratory draft</button></div>
+    <div class="toolbar"><button class="primary" id="metaValidate" disabled>Evaluate Frozen Holdout</button><button id="metaAdopt" disabled>Adopt Validated Revision</button><button id="metaDraft" disabled>Open Proposal as Exploratory Draft</button></div>
     <p class="note">Holdout is used once per frozen cycle. An inconclusive result is not validation; a revised check needs a new holdout. No production behavior is automatically changed.</p>
   </div>
 </div>
 <div id="harnessView" class="hidden">
   <div class="panel harness-source">
     <h2 class="harness-title">Harness</h2>
-    <div class="harness-setup"><label>Replay Adapter<span class="ds-select"><select id="harnessAdapter"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Trace Snapshot<span class="ds-select"><select id="harnessSnapshot"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button id="harnessDiscover">Discover</button></div>
-    <div class="harness-discovery-foot"><p class="muted" id="harnessDiscoveryStatus">Discover project adapters and graph registrations.</p><details id="harnessEvidence"><summary>Discovered Graphs</summary><div id="harnessGraphs"></div></details></div>
+    <div class="harness-setup"><label>Replay Adapter<span class="ds-select"><select id="harnessAdapter"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Trace Snapshot<span class="ds-select"><select id="harnessSnapshot"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button id="harnessDiscover" class="ds-icon-button" aria-label="Discover Adapters"></button></div>
+    <div class="harness-discovery-foot"><p class="muted" id="harnessDiscoveryStatus" aria-live="polite"></p><details id="harnessEvidence"><summary id="harnessGraphSummary">Graphs</summary><div id="harnessGraphs"></div></details></div>
   </div>
   <div class="harness-workspace">
     <div class="harness-workarea">
       <div class="harness-instrument">
         <div class="harness-config">
           <div class="circuit-board">
-            <div class="circuit-head"><div><h3>Baseline Circuit</h3><span class="circuit-help" tabindex="0" title="Each selected bypass runs as its own experiment. The full harness always runs." aria-label="Each selected bypass runs as its own experiment. The full harness always runs.">ⓘ</span></div><button id="harnessSelectAll">Select All</button></div>
+            <div class="circuit-head"><div><h3>Baseline Circuit</h3><span class="circuit-help" tabindex="0" title="Each selected bypass runs as its own experiment. The full harness always runs." aria-label="Each selected bypass runs as its own experiment. The full harness always runs.">ⓘ</span></div><button id="harnessSelectAll" class="ds-icon-button" aria-label="Select All Bypasses"></button></div>
             <div class="circuit-scroll" tabindex="0" aria-label="Scrollable baseline recipe"><div id="harnessRecipe" class="recipe"></div></div>
-            <div class="circuit-legend"><span class="legend-key">Configured Role Order</span><span class="legend-key selected">Selected Bypass</span><span class="legend-key result-key hidden" id="harnessImpactLegend">Saved Result</span><label class="check hidden" id="harnessRawRow"><input id="harnessRaw" type="checkbox">Include Raw-Model Comparison</label></div>
+            <div class="circuit-legend"><span class="legend-key">Configured Role Order</span><span class="legend-key selected">Bypass</span><span class="legend-key result-key hidden" id="harnessImpactLegend" aria-hidden="true" title="Quality Change and Pass Rate Without the Component">Saved Result</span><label class="check hidden" id="harnessRawRow"><input id="harnessRaw" type="checkbox">Include Raw-Model Comparison</label></div>
           </div>
           <div class="experiment-settings">
-            <div class="stack"><details id="harnessSettings" open><summary>Experiment Settings <span id="harnessSettingsSummary"></span></summary><div class="experiment-fields">
+            <div class="stack"><details id="harnessSettings"><summary>Experiment Settings <span id="harnessSettingsSummary"></span></summary><div class="experiment-fields">
               <label>Cases Per Split<input id="harnessLimit" type="number" min="1" max="100" value="5"></label><label>Trials<input id="harnessTrials" type="number" min="1" max="10" value="1"></label>
               <label>Parallel Runs<input id="harnessConcurrency" type="number" min="1" max="8" value="4"></label><label>Deadline (s)<input id="harnessDeadline" type="number" min="1" max="3600" value="300"></label></div>
               <p class="muted" id="harnessDataset"></p></details>
@@ -630,7 +679,7 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
         </div>
       </div>
       <div class="panel stack" id="harnessResultsPanel">
-        <div class="harness-results-head"><div><h2>Component Contributions</h2><p id="harnessRunStatus" class="muted">Run an experiment to measure component contributions.</p></div><div class="harness-results-controls"><label>Saved Experiment<span class="ds-select"><select id="harnessHistory"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button id="harnessExport" disabled>Export Results</button></div></div>
+        <div class="harness-results-head"><div><h2>Component Contributions</h2><p id="harnessRunStatus" class="muted" aria-live="polite"></p></div><div class="harness-results-controls"><label>Saved Experiment<span class="ds-select"><select id="harnessHistory"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button id="harnessExport" class="ds-icon-button" aria-label="Export Results" disabled></button></div></div>
         <div id="harnessMetrics" class="metric-grid"></div>
         <div class="harness-evidence-layout">
           <div class="harness-comparisons">
@@ -663,16 +712,74 @@ function guard(label,fn){return async()=>{if(busy)return;busy=true;status(label)
 function setHarnessBusy(value){for(const id of ["harnessHistory","harnessAdapter","harnessSnapshot","harnessDiscover"])$(id).disabled=value;$("harnessView").setAttribute("aria-busy",String(value))}
 function event(id,fn,label="Working…"){$(id).addEventListener("click",guard(label,fn))}
 function empty(el,text){el.replaceChildren(nodes("p",text,"muted"))}
-function card(title,sub,active,fn){const b=nodes("button",undefined,"item"+(active?" active":""));b.append(nodes("strong",title,"truncate"),nodes("small",sub,"truncate"));b.addEventListener("click",guard("Loading…",fn));return b}
-function dateLabel(x){return new Date(x).toLocaleString()}
+function card(title,sub,active,fn){const b=nodes("button",undefined,"item"+(active?" active":""));b.append(nodes("strong",title,"truncate"));const meta=nodes("small",undefined,"card-metadata");for(const value of Array.isArray(sub)?sub:[sub])meta.append(nodes("span",value));b.append(meta);b.addEventListener("click",guard("Loading…",fn));return b}
+const displayNumber=new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
+const displayCount=new Intl.NumberFormat();
+function dateLabel(x){
+  const date=new Date(x),options={month:"short",day:"numeric",hour:"numeric",minute:"2-digit"};
+  if(date.getFullYear()!==new Date().getFullYear())options.year="numeric";
+  return new Intl.DateTimeFormat(undefined,options).format(date);
+}
+const actionPaths={
+  refresh:'<path d="M13 6a5.1 5.1 0 1 0 .15 3.7M13 2.5V6H9.5"/>',
+  discover:'<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>',
+  check:'<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="m5 8 2 2 4-4"/>',
+  clear:'<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5 8h6"/>',
+  download:'<path d="M8 2.5v7m-3-3 3 3 3-3M3 10.5v3h10v-3"/>',
+  up:'<path d="M8 13V3m-4 4 4-4 4 4"/>',
+  pass:'<path d="m3.5 8 3 3 6-6"/>',
+  fail:'<path d="m4 4 8 8M12 4l-8 8"/>',
+  unavailable:'<path d="M4 8h8"/>'
+};
+function attachTooltip(control, label){
+  let tip=control.querySelector(".ds-tooltip");
+  if(!tip){tip=nodes("span",label,"ds-tooltip");tip.setAttribute("aria-hidden","true");control.append(tip)}
+  else tip.textContent=label;
+  if(!control.dataset.positionedTooltip){
+    control.dataset.positionedTooltip="true";
+    const place=()=>{
+      const anchor=control.getBoundingClientRect(),hint=control.querySelector(".ds-tooltip");
+      if(!hint)return;
+      const bounds=hint.getBoundingClientRect(),edge=document.documentElement.clientWidth;
+      const left=Math.max(8,Math.min(anchor.left+(anchor.width-bounds.width)/2,edge-bounds.width-8));
+      const top=anchor.bottom+bounds.height+8<=innerHeight?anchor.bottom+5:Math.max(8,anchor.top-bounds.height-5);
+      hint.style.left=left+"px";hint.style.top=top+"px";
+    };
+    control.addEventListener("mouseenter",place);control.addEventListener("focusin",place);
+  }
+}
+function setIcon(control,icon,label){
+  const shape=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  shape.setAttribute("class","ds-icon");shape.setAttribute("viewBox","0 0 16 16");
+  shape.setAttribute("aria-hidden","true");shape.setAttribute("focusable","false");
+  shape.setAttribute("fill","none");shape.setAttribute("stroke","currentColor");
+  shape.setAttribute("stroke-width","1.6");shape.setAttribute("stroke-linecap","round");
+  shape.setAttribute("stroke-linejoin","round");shape.innerHTML=actionPaths[icon];
+  control.classList.add("ds-icon-button");control.setAttribute("aria-label",label);
+  control.replaceChildren(shape);attachTooltip(control,label);
+}
+function indicator(passed){
+  const label=passed==null?"Unavailable":passed?"Pass":"Fail";
+  const item=nodes("span",undefined,"verdict-icon "+(passed==null?"muted":passed?"pass":"fail"));
+  item.setAttribute("role","img");item.tabIndex=0;
+  setIcon(item,passed==null?"unavailable":passed?"pass":"fail",label);
+  return item;
+}
+function compactPercent(value){return value==null?"—":displayNumber.format(100*value)+"%"}
+function deltaLabel(value){return (value>0?"+":"")+displayNumber.format(value)+" pp"}
+function latency(value){return value==null?"—":value>0&&value<0.05?"<0.1 ms":displayNumber.format(value)+" ms"}
+function variantLabel(row){
+  if(row.id==="baseline")return "Full Harness";
+  return row.label.replace(/(^|\s)([a-z])/g,(_,space,letter)=>space+letter.toUpperCase());
+}
 function selectedInfo(){return index.snapshots.find(x=>x.id===snapshot?.id)}
 function renderIndex(){
  $("importLangfuse").disabled=index.source_only;
  $("connection").textContent=index.source_only?"Source and Tests":index.discovery_source==="otlp"?"OpenTelemetry Trace File":index.langfuse_configured?"Langfuse keys configured":"Local mode · Langfuse keys not configured";
- const s=$("snapshots");s.replaceChildren();for(const item of index.snapshots)s.append(card(item.title,item.source+" · "+item.inventory.count+" observations"+(item.truncated?" · bounded sample":""),snapshot?.id===item.id,async()=>{await selectSnapshot(item.id)}));if(!index.snapshots.length)empty(s,"Import a snapshot or load the demo.");
- const p=$("plans");p.replaceChildren();for(const item of index.plans)p.append(card(item.plan.title,"Revision "+item.revision+" · "+item.plan.checks.length+" checks",saved?.id===item.id,async()=>{loadPlan(item.plan,item);view("build")}));if(!index.plans.length)empty(p,"No saved methodologies.");
- const h=$("history");h.replaceChildren();for(const item of index.runs)h.append(card(item.title+" · v"+item.revision,dateLabel(item.created_at)+" · "+item.summary.measured+" measured",activeRun?.id===item.id,async()=>{await selectRun(item.id)}));if(!index.runs.length)empty(h,"No runs yet.");
- const previous=$("compare").value;$("compare").replaceChildren(new Option("None",""));for(const r of index.runs)if(r.id!==activeRun?.id)$("compare").add(new Option(r.title+" v"+r.revision+" · "+dateLabel(r.created_at),r.id));if([...$("compare").options].some(o=>o.value===previous))$("compare").value=previous;
+ const s=$("snapshots");s.replaceChildren();for(const item of index.snapshots)s.append(card(item.title,[item.source,displayCount.format(item.inventory.count)+" Observations",...(item.truncated?["Bounded Sample"]:[])],snapshot?.id===item.id,async()=>{await selectSnapshot(item.id)}));if(!index.snapshots.length)empty(s,"Import a snapshot or load the demo.");
+ const p=$("plans");p.replaceChildren();for(const item of index.plans)p.append(card(item.plan.title,["v"+item.revision,displayCount.format(item.plan.checks.length)+" Checks"],saved?.id===item.id,async()=>{loadPlan(item.plan,item);view("build")}));if(!index.plans.length)empty(p,"No saved methodologies.");
+ const h=$("history");h.replaceChildren();for(const item of index.runs)h.append(card(item.title,["v"+item.revision,dateLabel(item.created_at),displayCount.format(item.summary.measured)+" Measured"],activeRun?.id===item.id,async()=>{await selectRun(item.id)}));if(!index.runs.length)empty(h,"No runs yet.");
+ const previous=$("compare").value;$("compare").replaceChildren(new Option("None",""));for(const r of index.runs)if(r.id!==activeRun?.id)$("compare").add(new Option(r.title+" v"+r.revision+" ("+dateLabel(r.created_at)+")",r.id));if([...$("compare").options].some(o=>o.value===previous))$("compare").value=previous;
  updateTarget();renderMetaIndex();renderStartup();renderProject();renderHarnessIndex();
 }
 async function refresh(){index=await api("/api/index");renderIndex()}
@@ -713,7 +820,7 @@ async function addSnapshot(item){await refresh();await selectSnapshot(item.id);v
 function download(filename,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=nodes("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function selectRun(id){activeRun=await api("/api/runs/"+encodeURIComponent(id));selectedResult=null;$("reviewEvidence").textContent="No result selected.";$("reviewTarget").textContent="Select a result to inspect its recorded evidence.";$("reviewForm").classList.add("hidden");view("results");renderIndex();renderRun()}
 function metric(label,value){const e=nodes("div",undefined,"metric");e.append(nodes("small",label),nodes("b",value));return e}
-function percent(x){return x==null?"—":(100*x).toFixed(1)+"%"}
+function percent(x){return compactPercent(x)}
 function renderRun(){if(!activeRun)return;const r=activeRun;$("resultTitle").textContent=r.title+" · v"+r.revision;$("resultMeta").textContent=dateLabel(r.created_at)+" · "+r.mode+" · "+r.evaluated_rows+" observations · "+r.judge_attempts+" judge attempts";
  const m=$("metrics");m.replaceChildren(metric("Pass rate",percent(r.summary.pass_rate)),metric("Measured",r.summary.measured),metric("Failed",r.summary.counts.fail||0),metric("Uncertain",r.summary.counts.signal||0),metric("Unavailable",r.summary.counts.unavailable||0),metric("Pending",r.summary.counts.pending||0));
  const summary=$("checkSummary");summary.replaceChildren();for(const check of r.methodology.checks){const rows=r.results.filter(x=>x.check_id===check.id);const counts={};for(const row of rows)counts[row.status]=(counts[row.status]||0)+1;summary.append(nodes("p",check.label+" — "+(Object.entries(counts).map(([k,v])=>k+" "+v).join(" · ")||"No matching observations"),"muted"))}
@@ -837,7 +944,7 @@ let harnessDiscovery=null,harnessInfo=null,harnessResult=null,harnessEvidenceId=
 function renderHarnessIndex(){
   refill("harnessSnapshot",index.snapshots||[],x=>x.title);
   if(!harnessDiscovery&&snapshot)$("harnessSnapshot").value=snapshot.id;
-  refill("harnessHistory",index.harness_runs||[],x=>x.title+"  "+new Date(x.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}));
+  refill("harnessHistory",index.harness_runs||[],x=>(x.title==="support"?"Support":x.title)+" ("+dateLabel(x.created_at)+")");
   if(harnessResult) $("harnessHistory").value=harnessResult.id;
 }
 function harnessSelections(){return [...$("harnessRecipe").querySelectorAll("input:checked")].map(e=>e.value)}
@@ -846,13 +953,15 @@ function updateHarnessCount(){
   if($("harnessRaw").checked&&harnessInfo?.raw_model_variant)selected.add(harnessInfo.raw_model_variant.id);
   const count=selected.size+1;
   const choices=[...$("harnessRecipe").querySelectorAll("input:not(:disabled)")];
-  $("harnessSelectAll").textContent=choices.length&&choices.every(e=>e.checked)?"Clear All":"Select All";
+  const allSelected=choices.length&&choices.every(e=>e.checked);
+  setIcon($("harnessSelectAll"),allSelected?"clear":"check",allSelected?"Clear All Bypasses":"Select All Bypasses");
   $("harnessSelectAll").disabled=!choices.length;
   const cases=Math.min(harnessInfo?.dataset.discovery||0,Number($("harnessLimit").value));
   const trials=Number($("harnessTrials").value);
   $("harnessSettingsSummary").textContent=cases+" Cases / "+trials+" "+(trials===1?"Trial":"Trials");
-  $("harnessCount").textContent=harnessInfo&&!harnessInfo.scripted&&index.source_only?"Live Execution Disabled (Source Only)":count+" Variants    "+count*cases*trials+" Discovery Runs";
-  $("harnessCount").title="Eligible holdout runs follow the discovery comparisons.";
+  const countLabel=$("harnessCount");
+  countLabel.textContent=harnessInfo&&!harnessInfo.scripted&&index.source_only?"Source-Only Mode":displayCount.format(count*cases*trials)+" Planned Discovery Runs";
+  countLabel.title=displayCount.format(count)+" Variants × "+displayCount.format(cases)+" Cases × "+displayCount.format(trials)+" Trials. Eligible holdout runs follow discovery.";
   $("harnessRun").disabled=!harnessInfo||count<2||!$("harnessTrusted").checked||(!harnessInfo.scripted&&(index.source_only||!$("harnessAllowLive").checked||!$("harnessModel").value.trim()));
 }
 function renderHarnessGraphs(){
@@ -868,7 +977,9 @@ function renderHarnessGraphs(){
   if(!target.children.length)empty(target,"No graph registrations or parent spans found. Select an imported trace snapshot.");
 }
 async function describeHarness(){
-  harnessInfo=null;$("harnessRecipe").replaceChildren();$("harnessImpactLegend").classList.add("hidden");$("harnessTrusted").checked=false;updateHarnessCount();
+  const previousRecipe=$("harnessRecipe");
+  if(previousRecipe.children.length)previousRecipe.style.setProperty("--recipe-placeholder-height",previousRecipe.getBoundingClientRect().height+"px");
+  harnessInfo=null;previousRecipe.replaceChildren();$("harnessImpactLegend").classList.add("hidden");$("harnessImpactLegend").setAttribute("aria-hidden","true");$("harnessTrusted").checked=false;updateHarnessCount();
   harnessInfo=await api("/api/harness/describe",{adapter:$("harnessAdapter").value});
   const recipe=$("harnessRecipe");recipe.replaceChildren();
   const terminal=name=>{const t=nodes("div",undefined,"circuit-terminal"),symbol=nodes("span",undefined,"terminal-symbol");symbol.setAttribute("aria-hidden","true");t.append(symbol,nodes("span",name));return t};
@@ -882,14 +993,14 @@ async function describeHarness(){
     const name=nodes("span",r.name,"node-name");name.title=r.name;
     const toggle=nodes("span",undefined,"node-switch-row"),input=nodes("input");
     input.type="checkbox";input.value=r.name;input.disabled=!r.variant;input.checked=!!r.variant;input.setAttribute("aria-label","Ablate "+r.name);input.onchange=updateHarnessCount;
-    toggle.append(input,nodes("span",r.variant?"Test Bypass":"No Bypass"));
+    toggle.append(input);toggle.title=r.variant?"Test Bypass":"No Bypass";
+    if(!r.variant){toggle.append(nodes("span","Fixed","node-fixed"));}
     label.append(name,toggle);cell.append(bypass,label,nodes("div",undefined,"node-outcome"));
     recipe.append(cell);
   }
   recipe.append(wire(),terminal("Output"));
   $("harnessRawRow").classList.toggle("hidden",!harnessInfo.raw_model_variant);$("harnessRaw").checked=false;
   $("harnessLive").classList.toggle("hidden",harnessInfo.scripted);
-  $("harnessSettings").open=true;
   $("harnessDataset").textContent=(harnessInfo.scripted?"Scripted Fixture    ":"")+harnessInfo.dataset.discovery+" Discovery Cases    "+harnessInfo.dataset.holdout+" Holdout Cases";
   $("harnessTrusted").checked=false;$("harnessAllowLive").checked=false;renderHarnessImpacts();updateHarnessCount();
 }
@@ -899,7 +1010,8 @@ async function discoverHarness(){
   $("harnessAdapter").replaceChildren(...harnessDiscovery.adapters.map(a=>new Option(a==="support"?"Built-in Support Fixture":a,a)));
   if(harnessDiscovery.adapters.includes(selected))$("harnessAdapter").value=selected;
   const discoveryStatus=$("harnessDiscoveryStatus");
-  discoveryStatus.textContent=harnessDiscovery.adapters.length+" Replay Adapters    "+harnessDiscovery.graphs.length+" Discovered "+(harnessDiscovery.graphs.length===1?"Graph":"Graphs");
+  discoveryStatus.textContent=displayCount.format(harnessDiscovery.adapters.length)+" Replay Adapters";
+  $("harnessGraphSummary").textContent="Graphs ("+displayCount.format(harnessDiscovery.graphs.length)+")";
   discoveryStatus.title="A discovered step requires a supported bypass before it can run.";
   renderHarnessGraphs();await describeHarness();
   if(!harnessResult){
@@ -915,13 +1027,14 @@ function renderHarnessImpacts(){
     const base=harnessResult.comparisons[0],row=harnessResult.comparisons.find(r=>r.removed.length===1&&r.removed[0]===item.dataset.role);
     if(!row?.paired||row.summary.pass_rate==null||base.summary.pass_rate==null)continue;
     const delta=100*(row.summary.pass_rate-base.summary.pass_rate),effect=nodes("button",undefined,"harness-impact "+(delta<0?"fail":delta>0?"pass":"muted"));
-    effect.type="button";effect.append(nodes("span",(delta>0?"+":"")+delta.toFixed(1)+" pp"),nodes("span",percent(row.summary.pass_rate)+" without","impact-label"));
+    effect.type="button";effect.append(nodes("span",deltaLabel(delta)),nodes("span",compactPercent(row.summary.pass_rate),"impact-label"));
+    effect.title="Quality change: "+deltaLabel(delta)+"; Pass rate without "+item.dataset.role+": "+compactPercent(row.summary.pass_rate);
     effect.setAttribute("aria-label","Inspect "+row.label+" result");effect.setAttribute("aria-controls","harnessDetail");effect.setAttribute("aria-pressed",String(harnessEvidenceId===row.id));
     item.classList.toggle("is-inspected",harnessEvidenceId===row.id);
     effect.onclick=()=>{showHarnessEvidence(row);revealHarnessEvidence(true)};
     host.append(effect);hasImpacts=true;
   }
-  $("harnessImpactLegend").classList.toggle("hidden",!hasImpacts);
+  $("harnessImpactLegend").classList.toggle("hidden",!hasImpacts);$("harnessImpactLegend").setAttribute("aria-hidden",String(!hasImpacts));
 }
 function renderHarnessResult(){
   const result=harnessResult,metrics=$("harnessMetrics"),target=$("harnessResults");metrics.replaceChildren();target.replaceChildren();$("harnessDetail").replaceChildren();
@@ -930,20 +1043,27 @@ function renderHarnessResult(){
   if(!result)return;
   try{sessionStorage.setItem("alpha.harness.result",result.id)}catch{}
   const base=result.comparisons[0], bs=base.summary;
-  $("harnessRunStatus").textContent=(result.experiment.fixture?"Scripted Development Fixture   ":"")+result.status.replace(/^./,c=>c.toUpperCase())+" (Discovery / Eligible Holdout)";
-  $("harnessSettings").open=false;
-  metrics.append(metric("Full Harness Pass Rate",percent(bs.pass_rate)),metric("Discovery Variants",result.comparisons.length),metric("Baseline Median Latency",bs.median_ms==null?"—":bs.median_ms.toFixed(1)+" ms"));
+  const runStatus=$("harnessRunStatus");
+  runStatus.replaceChildren();
+  if(result.experiment.fixture)runStatus.append(nodes("span","Scripted Fixture","status-chip"));
+  runStatus.append(nodes("span",result.status.replace(/^./,c=>c.toUpperCase()),"status-chip"));
+  runStatus.title="Discovery comparisons; holdout runs only for eligible variants.";
+  const executed=result.comparisons.reduce((sum,row)=>sum+(row.summary.count||0),0);
+  const expected=result.comparisons.reduce((sum,row)=>sum+(row.expected_runs||0),0);
+  const recorded=metric("Recorded Discovery Runs",displayCount.format(executed)+" / "+displayCount.format(expected));
+  recorded.title="Completed / expected discovery runs across the full harness and candidate variants.";
+  metrics.append(recorded);
   const graph=result.observed_baseline,graphTarget=$("harnessObservedGraph");graphTarget.replaceChildren();$("harnessObserved").classList.toggle("hidden",!graph?.nodes.length);
   if(graph?.nodes.length){const list=nodes("div",undefined,"harness-graph-nodes");for(const n of graph.nodes){const node=nodes("div",n.name,"harness-graph-node");node.append(nodes("small",n.observations+" executions"));list.append(node)}graphTarget.append(list);for(const edge of graph.edges)graphTarget.append(nodes("div",edge.from+" → "+edge.to,"harness-edge"))}
   const table=nodes("table"),head=nodes("thead"),tr=nodes("tr");for(const title of ["Variant","Pass Rate","Δ Quality","Median Latency","Est. Cost (USD)","Paired Runs","Holdout"])tr.append(nodes("th",title));head.append(tr);table.append(head);
   const body=nodes("tbody");
   for(const row of result.comparisons){
     const s=row.summary,rate=s.pass_rate,delta=row.paired&&rate!=null&&bs.pass_rate!=null?(100*(rate-bs.pass_rate)):null;
-    const tr=nodes("tr"),name=nodes("td"),button=nodes("button",row.label);tr.dataset.variant=row.id;if(row.id==="baseline")tr.classList.add("is-baseline");button.setAttribute("aria-pressed","false");button.setAttribute("aria-controls","harnessDetail");button.onclick=()=>{showHarnessEvidence(row);revealHarnessEvidence(false)};name.append(button);
+    const tr=nodes("tr"),name=nodes("td"),button=nodes("button",variantLabel(row));tr.dataset.variant=row.id;if(row.id==="baseline")tr.classList.add("is-baseline");button.setAttribute("aria-pressed","false");button.setAttribute("aria-controls","harnessDetail");button.onclick=()=>{showHarnessEvidence(row);revealHarnessEvidence(false)};name.append(button);
     const quality=nodes("td"),bar=nodes("span",undefined,"quality-track"),fill=nodes("span",undefined,"quality-fill");fill.style.width=(100*(rate||0))+"%";bar.append(fill);quality.append(bar,document.createTextNode(percent(rate)));
-    const d=nodes("td",row.id==="baseline"?"—":delta==null?"Incomplete":(delta>0?"+":"")+delta.toFixed(1)+" pp",delta<0?"fail":delta>0?"pass":"");
+    const d=nodes("td",row.id==="baseline"?"—":delta==null?"Incomplete":deltaLabel(delta),delta<0?"fail":delta>0?"pass":"");
     const cost=row.estimated_cost_usd==null?"—":"$"+row.estimated_cost_usd.toFixed(5);
-    tr.append(name,quality,d,nodes("td",s.median_ms==null?"—":s.median_ms.toFixed(1)+" ms"),nodes("td",cost),nodes("td",s.count+"/"+row.expected_runs),nodes("td",(row.holdout?.decision?.replace(/^./,c=>c.toUpperCase()))||(row.id==="baseline"?"Baseline":"Not Validated")));
+    tr.append(name,quality,d,nodes("td",latency(s.median_ms)),nodes("td",cost),nodes("td",s.count+"/"+row.expected_runs),nodes("td",(row.holdout?.decision?.replace(/^./,c=>c.toUpperCase()))||(row.id==="baseline"?"Baseline":"Not Validated")));
     body.append(tr);
   }
   table.append(body);target.append(table);$("harnessExport").disabled=false;
@@ -962,8 +1082,8 @@ function showHarnessEvidence(row){
   for(const tr of $("harnessResults").querySelectorAll("tbody tr")){const selected=tr.dataset.variant===row.id;tr.dataset.selected=String(selected);tr.querySelector("button").setAttribute("aria-pressed",String(selected))}
   renderHarnessImpacts();
   const host=$("harnessDetail"),heading=nodes("div",undefined,"evidence-head"),title=nodes("div");
-  title.append(nodes("small","Paired Case Evidence"),nodes("h3",row.label));
-  const back=nodes("button","↑ Comparison","evidence-return");back.type="button";back.setAttribute("aria-label","Return to selected comparison");
+  title.append(nodes("small","Paired Case Evidence"),nodes("h3",variantLabel(row)));
+  const back=nodes("button",undefined,"evidence-return");back.type="button";setIcon(back,"up","Return to Selected Comparison");
   back.onclick=()=>{const selected=$("harnessResults").querySelector('tr[data-selected="true"] button');if(selected){selected.focus({preventScroll:true});selected.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center",inline:"nearest"})}};
   heading.append(title,back);host.replaceChildren(heading);host.scrollTop=0;
   const p=row.paired;
@@ -971,17 +1091,33 @@ function showHarnessEvidence(row){
   else host.append(nodes("p","Incomplete paired evidence.","muted"));
   const runs=harnessResult.experiment.runs.filter(r=>r.variant===row.id&&r.split==="discovery"),baseline=new Map(harnessResult.experiment.runs.filter(r=>r.variant==="baseline"&&r.split==="discovery").map(r=>[r.case_id+":"+r.trial,r]));
   const table=nodes("table"),head=nodes("thead"),header=nodes("tr");table.setAttribute("role","table");head.setAttribute("role","rowgroup");header.setAttribute("role","row");
-  for(const t of ["Case / Trial","Full Harness","Variant","Failed Checks"]){const th=nodes("th",t);th.scope="col";th.setAttribute("role","columnheader");header.append(th)}
+  const discoveryCases=runs.length>0&&runs.every(run=>/^discovery-\d+$/.test(run.case_id));
+  const commonTrial=runs.length>0&&runs.every(run=>run.trial===runs[0].trial);
+  const caseHeading=(discoveryCases?"Discovery Case":"Case")+(commonTrial?" (Trial "+(runs[0].trial+1)+")":" / Trial");
+  for(const t of [caseHeading,"Full Harness","Variant","Failed Checks"]){const th=nodes("th",t);th.scope="col";th.setAttribute("role","columnheader");header.append(th)}
   head.append(header);table.append(head);const body=nodes("tbody");body.setAttribute("role","rowgroup");
   for(const run of runs){
     const b=baseline.get(run.case_id+":"+run.trial),tr=nodes("tr"),checks=nodes("td"),checkLabel=nodes("span","Failed Checks:","mobile-check-label");
     checkLabel.setAttribute("aria-hidden","true");checks.append(checkLabel,document.createTextNode(run.verdict.checks.filter(c=>!c.passed).map(c=>c.name).join(", ")||"—"));
-    tr.append(nodes("td",run.case_id+" / "+(run.trial+1)),nodes("td",b?(b.verdict.passed?"Pass":"Fail"):"Unavailable",b?(b.verdict.passed?"pass":"fail"):"muted"),nodes("td",run.verdict.passed?"Pass":"Fail",run.verdict.passed?"pass":"fail"),checks);
+    const caseCell=nodes("td"),caseName=nodes("span",discoveryCases?run.case_id.slice("discovery-".length):run.case_id,"case-name");
+    caseName.title=run.case_id+" / Trial "+(run.trial+1);caseName.setAttribute("aria-label",caseName.title);caseName.setAttribute("role","group");caseName.tabIndex=0;attachTooltip(caseName,caseName.title);caseCell.append(caseName);
+    if(!commonTrial)caseCell.append(nodes("small","Trial "+(run.trial+1),"case-trial"));
+    const full=nodes("td"),variant=nodes("td");full.append(indicator(b?b.verdict.passed:null));variant.append(indicator(run.verdict.passed));
+    tr.append(caseCell,full,variant,checks);
     tr.setAttribute("role","row");for(const td of tr.children)td.setAttribute("role","cell");body.append(tr)
   }
   table.append(body);const tableScroll=nodes("div",undefined,"evidence-table-scroll");tableScroll.tabIndex=0;tableScroll.setAttribute("aria-label","Scrollable paired case evidence");tableScroll.append(table);host.append(tableScroll);
   const detail=nodes("details");detail.append(nodes("summary","Recorded Case Evidence"),nodes("pre",JSON.stringify(runs.map(r=>({case:r.case_id,trial:r.trial,passed:r.verdict.passed,checks:r.verdict.checks,roles:r.trace.map(s=>s.role),elapsed_ms:r.elapsed_ms})),null,2)));host.append(detail);
 }
+setIcon($("refresh"),"refresh","Refresh Snapshots");
+setIcon($("startupRefresh"),"refresh","Rediscover Project Evaluations");
+setIcon($("exportSnapshot"),"download","Download Snapshot JSON");
+setIcon($("exportPlan"),"download","Export Methodology JSON");
+setIcon($("exportRun"),"download","Export Run JSON");
+setIcon($("metaExport"),"download","Export Cycle JSON");
+setIcon($("harnessDiscover"),"discover","Discover Adapters");
+setIcon($("harnessExport"),"download","Export Results");
+setIcon($("harnessSelectAll"),"check","Select All Bypasses");
 event("harnessDiscover",discoverHarness,"Discovering harness…");
 $("harnessAdapter").onchange=guard("Loading adapter…",describeHarness);
 $("harnessSnapshot").onchange=guard("Reading graph…",discoverHarness);
