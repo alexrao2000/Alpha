@@ -57,6 +57,48 @@ def run_with_stability(page, before):
     assert shift<=1, stages
     return {"width":page.viewport_size["width"],"max_shift_px":shift,"stages":stages}
 
+def check_experiment_controls(page):
+    settings = page.locator('#harnessSettings')
+    summary = settings.locator('summary')
+    assert not settings.evaluate('e => e.open')
+    closed = page.evaluate("""() => {
+        const bounds = selector => {
+            const r = document.querySelector(selector).getBoundingClientRect();
+            return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,centerY:r.top+r.height/2};
+        };
+        return {panel:bounds('.experiment-settings'),summary:bounds('#harnessSettings summary'),
+                trust:bounds('.experiment-controls .check'),count:bounds('#harnessCount'),run:bounds('#harnessRun')};
+    }""")
+    width = page.viewport_size['width']
+    assert closed['summary']['width'] / closed['panel']['width'] > .90, closed
+    assert closed['summary']['height'] >= (40 if width <= 600 else 30), closed
+    assert abs(closed['count']['centerY'] - closed['run']['centerY']) <= 1, closed
+    assert 0 <= closed['run']['left'] - closed['count']['right'] <= 16 or width <= 600, closed
+    if width > 600:
+        assert abs(closed['trust']['centerY'] - closed['run']['centerY']) <= 1, closed
+    summary.click(position={'x': closed['summary']['width'] - 12, 'y': closed['summary']['height'] / 2})
+    expect(page.locator('#harnessLimit')).to_be_visible()
+    assert abs(summary.bounding_box()['width'] - closed['summary']['width']) <= 1
+    summary.focus()
+    page.keyboard.press('Enter')
+    expect(page.locator('#harnessLimit')).to_be_hidden()
+    return {'width': width, **closed}
+
+
+def check_impact_tooltip(page):
+    control = page.get_by_role('button', name='Inspect Remove planner result')
+    tooltip = control.locator('.ds-tooltip')
+    control.hover()
+    expect(tooltip).to_be_visible()
+    expect(tooltip).to_contain_text('Quality Change: 0 pp')
+    assert tooltip.bounding_box()['y'] + tooltip.bounding_box()['height'] <= control.bounding_box()['y'] + 1
+    assert tooltip.bounding_box()['y'] + tooltip.bounding_box()['height'] <= page.locator('#harnessSettings summary').bounding_box()['y']
+    page.mouse.move(0, 0)
+    control.focus()
+    expect(tooltip).to_be_visible()
+    page.evaluate('document.activeElement.blur()')
+
+
 def capture(page, path, full_page=False):
     page.mouse.move(0, 0)
     page.evaluate("document.activeElement?.blur()")
@@ -71,7 +113,7 @@ def tooltip_check(locator):
     locator.focus()
     expect(locator.locator(".ds-tooltip")).to_be_visible()
 
-report = {"cases": [], "chevrons": [], "layout_stability": [], "convention_checks": {}}
+report = {"cases": [], "chevrons": [], "layout_stability": [], "experiment_geometry": [], "convention_checks": {}}
 
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=args.browser_executable,headless=True,args=["--no-sandbox"])
@@ -128,7 +170,9 @@ with sync_playwright() as p:
     page.locator("#harnessSettings summary").click()
     expect(page.locator("#harnessLimit")).to_be_visible()
     page.locator("#harnessSettings summary").click()
-    report["cases"].append("scripted ablation and reversible settings disclosure")
+    report["experiment_geometry"].append(check_experiment_controls(page))
+    check_impact_tooltip(page)
+    report["cases"].append("scripted ablation, full-width accessible settings disclosure and grouped run controls")
     expect(page.get_by_role("button",name="Inspect Remove reviewer result")).to_contain_text("-40 pp")
     page.get_by_role("button",name="Inspect Remove reviewer result").click()
     expect(page.locator("#harnessDetail .evidence-stat").filter(has_text="Regressions").locator("strong")).to_have_text("2")
@@ -201,6 +245,7 @@ with sync_playwright() as p:
     }""", timeout=2000)
     horizontal = page.locator(".circuit-scroll").evaluate("e=>e.scrollWidth>e.clientWidth")
     report["chevrons"].extend(chevrons(page))
+    report["experiment_geometry"].append(check_experiment_controls(page))
     report["phone"] = page.evaluate("() => ({width:innerWidth,height:innerHeight,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),pageHeight:document.documentElement.scrollHeight})")
     last_component = page.locator("#harnessRecipe input").last
     last_component.focus()
