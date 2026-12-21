@@ -48,6 +48,12 @@ Langfuse account or a collector connection. See [OpenTelemetry file import](docs
 
 The **Harness** workspace discovers source-registered steps, candidate functions, and trace nesting, then finds compatible local replay adapters. Select components to remove individually, compare them with the full harness using fresh task state, and inspect quality, latency, estimated cost (when priced), and paired case outcomes. See [harness discovery and ablation](docs/harness.md).
 
+The circuit presents measured impacts directly on each component. Select an impact or comparison row to inspect the recorded cases beside the comparison table. Experiment settings can stay collapsed while reviewing evidence. The visual design was developed using [Marble](https://github.com/alexrao2000/Marble).
+
+![Alpha harness circuit with the research component selected, paired variant results and case evidence](docs/screenshots/harness-ablation.jpg)
+
+*Built-in scripted development fixture. The displayed pass rates and latencies are fixture measurements.*
+
 ```sh
 alpha harness discover --project .
 alpha harness run --project . --adapter examples/adapter/adapter.json --limit 2 --concurrency 4 --out ablation.json
