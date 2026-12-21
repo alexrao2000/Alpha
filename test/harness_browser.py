@@ -25,7 +25,10 @@ def circuit_bounds(page):
     return page.evaluate("""() => {
         const board=document.querySelector('.circuit-board').getBoundingClientRect();
         const settings=document.querySelector('.experiment-settings').getBoundingClientRect();
-        return {boardHeight:board.height,boardWidth:board.width,boardTop:board.top+scrollY,settingsTop:settings.top+scrollY};
+        const evidence=document.querySelector("#harnessDetail").getBoundingClientRect(), results=document.querySelector("#harnessResultsPanel").getBoundingClientRect();
+        const primary={boardHeight:board.height,boardWidth:board.width,boardTop:board.top+scrollY,settingsTop:settings.top+scrollY,resultsTop:results.top+scrollY};
+        if(innerWidth>=1161){primary.evidenceHeight=evidence.height;primary.evidenceTop=evidence.top+scrollY;}
+        return primary;
     }""")
 
 def defer_request(page, pattern, action):
@@ -151,6 +154,22 @@ with sync_playwright() as p:
     report["chevrons"].extend(chevrons(page))
     if args.screenshots:
         capture(page, args.screenshots/"Alpha-circuit-desktop.png")
+    # Verify that the circuit, selected comparison and paired summary fit together
+    # at a realistic laptop viewport, before any scroll or focus-induced jump.
+    page.set_viewport_size({"width":1280,"height":720})
+    page.evaluate("window.scrollTo(0,0)")
+    laptop = page.evaluate("""() => {
+        const selectors=['.circuit-board','#harnessResults tbody tr[data-selected=true]','#harnessDetail .evidence-stats'];
+        return Object.fromEntries(selectors.map(selector=>{
+            const r=document.querySelector(selector).getBoundingClientRect();
+            return [selector,{top:r.top,bottom:r.bottom,visible:r.top>=0&&r.bottom<=innerHeight}];
+        }));
+    }""")
+    assert all(row["visible"] for row in laptop.values()), laptop
+    report["laptop_comparison"]=laptop
+    if args.screenshots:
+        capture(page,args.screenshots/"Alpha-circuit-laptop.png")
+    page.set_viewport_size({"width":1440,"height":1080})
     # Verify separate variant selection and evidence restore.
     for caption, target in (("Data", "#dataView"), ("Methodologies", "#buildView"),
                             ("Runs", "#resultsView"), ("Improve Tests", "#improveView")):
@@ -171,10 +190,11 @@ with sync_playwright() as p:
     page.set_viewport_size({"width":390,"height":844})
     page.evaluate("window.scrollTo(0,0)")
     assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
-    assert page.locator("nav button[aria-current=page]").evaluate("""e => {
+    page.wait_for_function("""() => {
+        const e=document.querySelector("nav button[aria-current=page]");
         const tab=e.getBoundingClientRect(), nav=e.parentElement.getBoundingClientRect();
         return tab.left>=nav.left-1 && tab.right<=nav.right+1;
-    }""")
+    }""", timeout=2000)
     horizontal = page.locator(".circuit-scroll").evaluate("e=>e.scrollWidth>e.clientWidth")
     report["chevrons"].extend(chevrons(page))
     report["phone"] = page.evaluate("() => ({width:innerWidth,height:innerHeight,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),pageHeight:document.documentElement.scrollHeight})")

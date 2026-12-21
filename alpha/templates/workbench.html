@@ -562,94 +562,166 @@ body[data-view="harness"] main{padding:16px clamp(12px,2vw,32px) 24px;max-width:
  #harnessView #harnessMetrics .metric small{min-height:0}
 }
 
+
+/* One workbench surface language: graphite instrument panels, red active states,
+   recessed evidence, and stable, task-specific work areas. */
+:root{
+ --bg:#15171b;--surface:#23262c;--text:#f4f4f6;--muted:#aeb4c1;--line:#3b414b;
+ --accent:#f47782;--accentText:#19181c;--soft:#3d2933;--bad:#ffabb0;--good:#9ce5c1;
+ --focus:#ffadb3;--shadow:0 8px 22px #080a0e38,inset 0 1px #ffffff09;
+}
+body,body[data-view="harness"]{background:radial-gradient(ellipse at 32% -25%,#353743 0,transparent 51%),var(--bg);color:var(--text);min-height:100vh;background-attachment:fixed}
+h1,h2,h3{font-family:inherit}h2{font-size:21px;font-weight:650;letter-spacing:-.65px}h3{font-size:14px;font-weight:650;letter-spacing:-.15px}
+header,body[data-view="harness"] header{min-height:58px;padding:8px clamp(16px,2.1vw,32px);background:#1d2026;box-shadow:0 4px 18px #090a0e4d;gap:18px}
+.brand-mark{border-radius:7px;box-shadow:inset 0 1px #ffffff55,0 3px 8px #0a0c103f;background:linear-gradient(135deg,#ffa2a7,#e75568)}
+.brand-sub{font-size:11px}nav button{border-radius:5px;min-height:36px}nav button.primary{border-bottom:0;background:#3d2933;box-shadow:inset 0 -2px var(--accent)}
+main{max-width:1560px;padding:18px clamp(12px,2vw,30px);grid-template-columns:210px minmax(0,1fr);gap:14px}
+body[data-view="improve"] main{grid-template-columns:minmax(0,1fr)}body[data-view="improve"] aside{display:none}
+aside{border:0;padding:0;display:grid;gap:12px;align-content:start;position:sticky;top:78px}
+aside .panel{background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:8px;box-shadow:var(--shadow);margin:0}
+aside .panel .section-title{margin-bottom:9px}aside .list{max-height:260px}aside .list:has(.item){padding:1px}aside .list>.muted{font-size:12px;padding:8px 0}#goData{margin-top:8px;width:100%}
+body[data-view="data"] :is(.rail-plans,.rail-runs),body[data-view="build"] .rail-runs,body[data-view="results"] :is(.rail-snapshots,.rail-plans){display:none}
+.panel{border-radius:9px;margin:0;min-width:0;padding:16px;background:linear-gradient(145deg,#2a2d34,var(--surface) 66%);box-shadow:var(--shadow)}
+.workspace-grid{display:grid;gap:14px;align-items:start;min-width:0}
+.data-workspace{grid-template-columns:minmax(240px,.75fr) minmax(0,1.5fr)}
+.build-workspace{grid-template-columns:minmax(0,1.55fr) minmax(245px,.9fr)}
+.build-editor{grid-column:1;grid-row:1}.run-controls{grid-column:auto;grid-row:auto}.build-context{grid-column:2;grid-row:1}
+.results-workspace{grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr)}
+.improve-workspace{grid-template-columns:minmax(0,1.1fr) minmax(330px,1fr)}
+.workspace-primary,.workspace-side{display:grid;gap:12px;min-width:0}.stack{gap:12px}.section-title{margin:0;min-height:36px}
+#startupPanel{border-left:1px solid var(--line)}#projectEvidence>details{padding-top:8px}#startupPlans:empty{display:none}
+input:not([type=checkbox]),textarea,select{border-radius:5px;background:#191c21;border-color:#424954;box-shadow:inset 0 1px 4px #0a0b1073;min-height:36px}input[type=file]{padding:6px;font-size:12px}input[type=file]::file-selector-button{font:600 12px system-ui;border:0;border-radius:4px;background:#363d47;color:var(--text);padding:6px 8px;margin-right:7px}
+button{border-radius:5px;background:#292e36;border-color:#434a54;box-shadow:inset 0 1px #ffffff0a}button.primary{box-shadow:inset 0 1px #ffffff33,0 2px 4px #0003}
+button:disabled{box-shadow:none}button:is(.item,.ds-icon-button){min-width:0}.ds-icon-button{width:36px;height:36px;flex:none;box-shadow:inset 0 1px #ffffff0a}
+.inline-help{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--muted);position:relative;cursor:help;flex:none;vertical-align:middle}
+.inline-help:hover,.inline-help:focus{color:var(--text)}.inline-help svg{width:16px;height:16px}.inline-help .ds-tooltip{font-weight:400}
+.ds-tooltip{border-radius:6px;box-shadow:0 4px 20px #0007;font-size:12px;min-width:fit-content}
+[data-positioned-tooltip]>.ds-tooltip{min-width:0;max-width:min(260px,calc(100vw - 16px))}
+label{font-size:12px;letter-spacing:.02px}.check{font-size:12px;line-height:1.45}.check input{flex:none}
+.status-pill{font-size:11px;color:#c6cbd4;border:1px solid #484e58;background:#1b1e24;border-radius:4px;padding:3px 7px;white-space:nowrap}
+.item{border:1px solid #3c424c;background:#22262e;box-shadow:0 2px 3px #10111445;padding:9px;gap:4px}.item strong{font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card-metadata{font-size:11px;gap:3px 8px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}.item.active{background:#382b34;border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+[data-view="results"] #results tr[data-selected="true"]{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}
+.record-meta,.target-fields{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;line-height:1.45}.record-meta time,.record-meta .numeric{font-variant-numeric:tabular-nums;color:#c8ccd5}.target-fields{display:grid;gap:5px}.target-fields span{display:flex;justify-content:space-between;gap:8px}.target-fields strong{font-size:12px;color:var(--text);overflow-wrap:anywhere;text-align:right}
+.signal-strip{display:flex;gap:8px;flex-wrap:wrap}.signal-strip .metric{flex:1;min-width:84px;background:#171a20;border:1px solid #3d434e;border-radius:6px;padding:9px}.signal-strip .metric b{font-size:23px;line-height:1.2}.signal-strip .metric small{font-size:11px}
+.import-panel details,.editor-panel details,.cycle-workspace details,.improvement-inputs details{border:1px solid #414752;border-radius:6px;padding:8px 10px;background:#22252b}.import-fields{padding-top:11px}.context-note{font-size:11px;color:var(--muted)}
+.import-panel .inline-help{justify-self:end}.snapshot-inventory:empty:before{content:'No Snapshot Selected';color:var(--muted);font-size:13px}
+.observation-workspace{display:grid;grid-template-columns:minmax(138px,.8fr) minmax(0,1fr);gap:10px}.observation-workspace>div{min-width:0}.observation-workspace h3{margin-bottom:7px}.observation-workspace .list{max-height:470px}.observation-workspace pre,.result-evidence pre{margin:0;background:#171a20;border:1px solid #393f49;box-shadow:inset 0 1px 5px #0c0e127d;padding:11px;max-height:540px}
+#inventory h3{margin-bottom:6px}#inventory .record-meta{margin-bottom:6px}.rule{background:#1d2026;border-color:#444a54;border-radius:7px;padding:12px;gap:9px;box-shadow:inset 0 1px #ffffff09}.rule:first-child{margin-top:0}.rule .section-title{min-height:28px}.rule .section-title small{font:11px ui-monospace,monospace}.rule .ds-icon-button{width:30px;height:30px;min-width:30px;min-height:30px;padding:5px}
+.rule details{padding:6px 9px}.rule details summary{font-size:12px}.rule label{min-width:0}.rule textarea{min-height:58px}.objective-panel textarea{min-height:58px}.editor-panel #description{min-height:50px}#startupNote,#instrumentation{font-size:12px;line-height:1.5}
+#projectEvidence ul{padding-left:0;list-style:none;margin:8px 0;display:grid;gap:6px}.project-test{border-radius:5px;display:grid;gap:3px}.project-test strong,.project-test small{overflow-wrap:anywhere}.project-test strong{font:600 12px/1.4 ui-monospace,monospace}.project-test small{font:11px/1.4 ui-monospace,monospace;color:var(--muted)}
+.scroll{border:1px solid #3c434e;border-radius:6px;max-height:520px}.scroll th{position:sticky;top:0;background:#272c34;z-index:1}.scroll td:first-child{max-width:120px}.scroll td button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 6px;background:transparent;box-shadow:none;border:0;font:12px ui-monospace,monospace}.scroll td{padding:8px 6px}.scroll td:nth-child(4){font-size:12px;max-width:180px}.scroll td .status-pill{display:inline-block}
+.metric-grid{background:#171a20;box-shadow:inset 0 2px 6px #090c1340;margin:0;grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}.metric{min-width:0;padding:9px 11px}.metric b{font-size:22px;line-height:1.3}.metric small{font-size:11px}.result-evidence{position:sticky;top:78px}.comparison-strip{background:#181b20;border:1px solid #3e4550;border-radius:6px;padding:10px;display:grid;gap:8px}.comparison-values{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.comparison-value{display:grid;gap:1px}.comparison-value strong{font:600 24px ui-monospace,monospace}.comparison-value small{font-size:11px}.comparison-strip p{font-size:12px;color:var(--muted)}
+#checkSummary,.check-breakdown{display:grid;gap:8px;margin-top:7px}.check-breakdown{border-top:1px solid var(--line);padding-top:7px}.check-breakdown .record-meta{gap:5px}
+.split-card{padding:12px;background:#191c22;border:1px solid #414750;border-radius:8px;box-shadow:inset 0 2px 7px #0e111867}.discovery-split{border-top:2px solid var(--accent)}.holdout-split{border-top:2px solid #80b8c5}.split-card .section-title{min-height:0}.split-card textarea{min-height:100px}.cycle-workspace{position:sticky;top:78px}.cycle-workspace #metaHistory{max-height:150px}.cycle-workspace h2{font-size:20px}#metaComparison:empty{display:none}#metaReasons:empty{display:none}.cycle-workspace table thead{background:#1a1e24}#metaComparison>div{margin-bottom:14px}.improvement-inputs #metaReviewPanel{padding:12px;border:1px solid #414954;border-radius:6px;background:#191c22}.improvement-inputs #metaReviewEvidence{margin:0}
+/* The common laptop viewport must show the circuit, selected evidence and comparison together. */
+#harnessView{gap:10px}body[data-view="harness"] main{padding-top:12px}#harnessView .harness-source{padding:8px 12px;gap:4px 18px}#harnessView .harness-title{font-size:20px}#harnessView .harness-source .harness-discovery-foot{min-height:18px;font-size:11px}
+#harnessView .harness-workspace,#harnessView .harness-workarea{gap:10px}#harnessView .circuit-board{padding:9px 12px 8px;--node-height:70px}#harnessView .circuit-head{min-height:36px}#harnessView .circuit-scroll{margin-top:3px;padding-top:2px;padding-bottom:4px}#harnessView .circuit-legend{padding-top:6px;min-height:23px}
+#harnessView .recipe{min-block-size:142px}#harnessView .recipe:empty{min-block-size:var(--recipe-placeholder-height,142px)}#harnessView .circuit-cell{grid-template-rows:20px var(--node-height) 52px}#harnessView .node-outcome{min-block-size:52px;padding-top:4px}#harnessView .node-outcome button{min-block-size:48px;block-size:48px}
+#harnessView .harness-node{padding:8px 10px}#harnessView .experiment-settings{padding:8px 12px}#harnessView .harness-results-head{gap:8px}#harnessView .harness-results-head h2{font-size:18px}#harnessView #harnessResultsPanel{padding:12px}#harnessView .harness-results-controls{min-width:0}#harnessView .harness-results-controls label{min-width:220px}#harnessView #harnessMetrics .metric{padding:0}#harnessView .harness-results th,#harnessView .harness-results td{padding:5px 6px}#harnessView .harness-results tbody button{padding:4px 5px}
+#harnessDetail .evidence-head{padding:11px 12px;margin:-12px -12px 10px}#harnessDetail .evidence-stats{margin-bottom:9px}#harnessDetail .evidence-stat{padding:7px 9px}#harnessDetail .evidence-stat strong{font-size:22px}#harnessDetail .evidence-table-scroll{max-height:330px}#harnessDetail th,#harnessDetail td{padding:6px 5px}#harnessDetail th:last-child{min-width:58px}#harnessDetail .verdict-icon{min-width:24px;min-height:24px;width:24px;height:24px;padding:3px}.check-frequency{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap;margin-bottom:9px}.check-frequency span{font-size:11px;display:inline-flex;align-items:center;gap:5px;background:#1a1e25;border:1px solid #414752;border-radius:4px;padding:3px 6px;line-height:1.25}.check-frequency b{color:var(--bad);font:600 12px ui-monospace,monospace}.failed-count{display:inline-flex;align-items:center;justify-content:center;min-width:29px;height:26px;border:1px solid #79535b;border-radius:4px;background:#35292e;color:#ffb1b8;font:600 12px ui-monospace,monospace;cursor:help}.failed-count.clear{background:#202a26;border-color:#3b6150;color:var(--good)}
+@media(min-width:1161px){#harnessView .harness-results-controls label{width:225px}#harnessView .harness-results-controls select{width:100%}#harnessView .harness-results-head h2{white-space:nowrap}}
+@media(max-width:1150px){.data-workspace,.build-workspace,.results-workspace,.improve-workspace{grid-template-columns:minmax(0,1fr)}.build-editor,.run-controls,.build-context{grid-column:auto;grid-row:auto}.build-editor{order:0}.run-controls{order:-1}.build-context{order:1}.result-evidence,.cycle-workspace{position:static}.data-workspace .workspace-side{order:1}}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:12px}aside{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}aside .list{max-height:130px}header{position:sticky;gap:8px}header #connection{display:none}nav{margin:0;width:100%;overflow:auto;flex-wrap:nowrap}.results-workspace .scroll table{min-width:490px}.status{bottom:6px}.panel{padding:12px}.workspace-grid{gap:10px}}
+@media(max-width:600px){.observation-workspace{grid-template-columns:1fr}.observation-workspace .list{max-height:190px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:9px}.harness-source .harness-discovery-foot{grid-column:1}#harnessView .harness-source{gap:8px}#harnessView .recipe{min-block-size:0}#harnessView .recipe:empty{min-block-size:var(--recipe-placeholder-height,508px)}#harnessView .circuit-cell{grid-template-rows:auto}#harnessView .node-outcome{min-block-size:0;padding:0}#harnessView .node-outcome button{min-block-size:48px;block-size:auto}#harnessView .harness-results-controls label{min-width:0;width:100%}#harnessDetail tr{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,.75fr) minmax(0,.7fr);gap:4px}#harnessDetail th:last-child{position:static;clip-path:none;width:auto;height:auto;padding:6px 0;overflow:visible;white-space:normal}#harnessDetail td:last-child{grid-column:auto;padding:6px 0}#harnessDetail .evidence-table-scroll{max-height:330px;overflow:auto}.check-frequency span{font-size:10px}.split-card .section-title{flex-wrap:wrap}}
+
+body[data-view="data"] #goData{display:none}.rail-mobile-select{display:none}.rail-mobile-select>label{font-size:11px}.observation-group{display:grid;gap:5px;padding:4px 0 7px}.observation-group>.section-title{min-height:22px;gap:6px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.observation-group strong{font:600 12px ui-monospace,monospace}.observation-group .item strong{font:600 12px ui-monospace,monospace}.observation-group .item{padding:7px 9px}.evidence-summary{min-height:52px;display:grid;gap:8px;font-size:12px}.evidence-summary>.status-pill{justify-self:start}.evidence-summary>.record-meta{font:11px ui-monospace,monospace}.evidence-value{background:#191c22;border:1px solid #373e49;border-radius:5px;min-width:0;padding:10px}.evidence-value h4{font-size:11px;color:var(--muted);margin:0 0 4px;font-weight:600}.evidence-value pre,.observation-workspace .evidence-value pre,.result-evidence .evidence-value pre{background:none;border:0;box-shadow:none;margin:0;padding:0;max-height:200px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 system-ui,sans-serif}.evidence-value pre.structured-evidence{font:12px/1.5 ui-monospace,monospace}.observation-workspace details,.result-evidence details{margin-top:10px}.result-evidence .evidence-summary{min-height:40px}
+#metrics{grid-template-columns:95px 90px minmax(0,1fr)}.verdict-distribution{display:grid;gap:5px;padding:9px 10px;min-width:0}.verdict-distribution>small{font-size:11px}.verdict-bar{height:12px;display:flex;gap:3px;min-width:0}.verdict-segment{height:12px;padding:0;border:0;border-radius:2px;flex-basis:0;min-width:8px;background:#777e8c;box-shadow:inset 0 1px #ffffff40}.verdict-segment.pass,.verdict-segment.clear{background:#81cda9}.verdict-segment.fail,.verdict-segment.error{background:#ee7983}.verdict-segment.signal{background:#eabf7e}.verdict-segment:hover{filter:brightness(1.2)}.verdict-counts{display:flex;gap:3px 8px;flex-wrap:wrap;font-size:11px;font-variant-numeric:tabular-nums}.verdict-counts span{white-space:nowrap}
+.cycle-matrix{table-layout:fixed;width:100%;background:#1a1e24;border-radius:6px;overflow:hidden;border:1px solid #424954}.cycle-matrix thead th{padding:8px;font-size:12px;vertical-align:middle;background:#2c3038}.cycle-matrix thead th:nth-child(2){box-shadow:inset 0 2px var(--accent)}.cycle-matrix thead th:nth-child(3){box-shadow:inset 0 2px #80b8c5}.cycle-matrix thead th small{display:block;font-size:10px;font-weight:400;white-space:nowrap}.cycle-matrix thead th:first-child{width:32%}.cycle-matrix :is(td,th){padding:10px 8px;vertical-align:middle}.cycle-matrix tbody th{font-size:12px;color:var(--text);font-weight:550}.paired-metric{display:flex;align-items:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}.paired-metric small{font-size:11px;color:var(--muted)}.paired-metric strong{font:650 14px ui-monospace,monospace;color:var(--text)}.metric-arrow{color:#8d98a6;font-size:11px}.cycle-workspace details .list{margin-top:8px}.cycle-workspace #metaResultTitle{line-height:1.3}
+.check>span{position:relative}.check .inline-help{display:inline-flex;height:18px;width:18px;vertical-align:middle}.check .inline-help svg{width:14px;height:14px}
+@media(max-width:850px){aside{grid-template-columns:1fr;gap:6px}aside .panel{padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}aside .rail-mobile-select{display:block;grid-column:1/-1}aside .list{display:none}aside .section-title{grid-column:1/-1;min-height:28px;margin-bottom:4px}aside .rail-runs h3{grid-column:1/-1}aside .rail-mobile-select label{font-size:0;gap:0}aside .rail-mobile-select select{font-size:13px}aside .rail-mobile-select select:focus{outline:2px solid var(--focus)}aside #goData{grid-column:1/-1;justify-self:start;width:auto;min-height:32px;margin-top:5px}body[data-view="data"] #goData{display:inline-flex}#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#metrics .verdict-distribution{grid-column:1/-1;border-top:1px solid var(--line)}.cycle-matrix thead th{font-size:11px}.cycle-matrix :is(td,th){padding:8px 5px}.paired-metric{gap:3px}.paired-metric strong{font-size:12px}.paired-metric small{font-size:10px}.cycle-matrix thead th small{font-size:9px}.cycle-matrix thead th:first-child{width:29%}}
+@media(min-width:1161px){#harnessDetail{height:clamp(360px,calc(100dvh - 150px),520px);max-height:none;overflow:auto}}
+.observation-group .group-type{font-size:10px;color:var(--muted)}.item .card-metadata:empty{display:none!important}
+
+#harnessView .harness-result-meta{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}#harnessView #harnessMetrics{margin:0}#harnessView #harnessMetrics .metric{gap:5px}#harnessView #harnessMetrics .metric b{font-size:13px}#harnessView #harnessMetrics .metric small{font-size:10px;white-space:nowrap}#harnessView .harness-results-head p{margin:0}#harnessView #harnessResultsPanel{gap:8px}
+@media(min-width:1161px){#harnessView .harness-source{grid-template-columns:auto minmax(0,1fr) auto}#harnessView .harness-source .harness-discovery-foot{grid-column:3;display:grid;gap:3px;min-width:112px;align-self:center}#harnessView .harness-source .harness-discovery-foot>p{min-width:0;white-space:nowrap;flex:none}#harnessView .harness-source:has(#harnessEvidence[open]) .harness-discovery-foot{grid-column:2/-1}#harnessView #harnessResults .quality-track{width:36px;margin:0 5px 0 0;vertical-align:middle}#harnessView .harness-results td:nth-child(2){white-space:nowrap}}
+@media(max-width:600px){#harnessView .harness-result-meta{display:grid;gap:5px}.harness-result-meta #harnessMetrics{margin:0}}
 </style>
 </head>
 <body>
 <header><div class="brand"><span class="brand-mark" aria-hidden="true">α</span><div><h1>Alpha</h1><div class="brand-sub">Evaluation Workbench</div></div></div><div class="muted" id="connection">Checking local configuration…</div><nav><button data-view="data">Data</button><button data-view="build" class="primary">Methodologies</button><button data-view="results">Runs</button><button data-view="improve">Improve Tests</button><button data-view="harness">Harness</button></nav></header>
 <main>
-<aside>
-  <div class="panel"><div class="section-title"><h3>Data Snapshots</h3><button id="refresh" class="ds-icon-button" aria-label="Refresh snapshots"><svg class="ds-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 6a5.1 5.1 0 1 0 .15 3.7M13 2.5V6H9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ds-tooltip" aria-hidden="true">Refresh snapshots</span></button></div><p class="muted">Frozen observations for repeatable evaluations.</p><div class="divider"></div><div id="snapshots" class="list"></div><div class="divider"></div><button id="goData">Import Observations</button></div>
-  <div class="panel"><div class="section-title"><h3>Methodologies</h3><button id="newPlan">New</button></div><div id="plans" class="list"></div></div>
-  <div class="panel"><h3>Recent Runs</h3><div class="divider"></div><div id="history" class="list"></div></div>
+<aside aria-label="Saved Workspace">
+  <div class="panel rail-snapshots"><div class="section-title"><h3>Data Snapshots</h3><button id="refresh" class="ds-icon-button" aria-label="Refresh snapshots"><svg class="ds-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 6a5.1 5.1 0 1 0 .15 3.7M13 2.5V6H9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ds-tooltip" aria-hidden="true">Refresh snapshots</span></button></div><div id="snapshots" class="list"></div><div id="snapshotPicker" class="rail-mobile-select"></div><button id="goData">Import Observations</button></div>
+  <div class="panel rail-plans"><div class="section-title"><h3>Methodologies</h3><button id="newPlan">New</button></div><div id="plans" class="list"></div><div id="planPicker" class="rail-mobile-select"></div></div>
+  <div class="panel rail-runs"><h3>Recent Runs</h3><div id="history" class="list"></div><div id="runPicker" class="rail-mobile-select"></div></div>
 </aside>
 <section>
-<div id="dataView" class="hidden">
-  <div class="panel stack"><div><h2>Import from Langfuse</h2><p class="muted">Uses the keys and host configured in your local terminal. Alpha only reads observations.</p></div>
+<div id="dataView" class="hidden workspace-grid data-workspace">
+  <div class="workspace-side"><div class="panel stack import-panel"><div class="section-title"><h2>Import</h2><button id="demo">Load Synthetic Demo</button></div><details id="langfuseImport"><summary>Langfuse</summary><div class="stack import-fields"><p class="context-note">Read-only connection</p>
     <div class="cols"><label>Snapshot Name<input id="snapshotTitle" value="Langfuse observations"></label><label>API Version<span class="ds-select"><select id="version"><option value="v2">v2 (Current Langfuse)</option><option value="v1">v1 (Older Self-Hosted)</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Lookback (Days)<input id="days" type="number" min="1" max="90" value="7"></label><label>Maximum Observations<input id="rowsLimit" type="number" min="1" max="500" value="100"></label><label>Observation Name (Optional)<input id="obsName" placeholder="e.g. router"></label><label>Observation Type (Optional)<input id="obsType" placeholder="e.g. GENERATION"></label></div>
-    <label class="check"><input type="checkbox" id="capture">Include input, output and metadata. These may contain sensitive customer data; they stay in the local database unless you explicitly allow model processing.</label>
-    <div class="toolbar"><button class="primary" id="importLangfuse">Import Snapshot</button><button id="demo">Load Synthetic Demo</button></div>
+    <label class="check"><input type="checkbox" id="capture" aria-label="Include input, output and metadata; content remains local unless model processing is explicitly allowed"><span>Include Input, Output and Metadata <span class="inline-help" data-help="Captured content may contain sensitive data. It remains local unless you explicitly allow model processing."></span></span></label>
+    <button class="primary" id="importLangfuse">Import Snapshot</button>
     <details><summary>Connection Setup</summary><pre>export LANGFUSE_PUBLIC_KEY=...
 export LANGFUSE_SECRET_KEY=...
 export LANGFUSE_HOST=https://cloud.langfuse.com
-alpha ui</pre><p class="muted">Restart the local server after changing environment variables.</p></details>
-  </div>
-  <div class="panel stack"><h3>Import Portable Observations</h3><p class="muted">JSON object with a rows array; every observation needs a unique id. Import a previously downloaded Alpha snapshot or normalized data from another source.</p><label>Snapshot Name<input id="fileTitle" value="Imported observations"></label><input type="file" accept=".json,application/json" id="importFile"><button id="importJson">Import JSON</button></div>
-  <div class="panel stack"><div class="section-title"><h3>Selected Snapshot</h3><button id="exportSnapshot">Download JSON</button></div><div id="inventory"></div><details><summary>Inspect Observations</summary><div id="observationList" class="list"></div><pre id="observationDetail">Select an observation.</pre></details></div>
+alpha ui</pre><p class="muted">Restart the local server after changing environment variables.</p></details></div></details>
+  <details open><summary>JSON Snapshot</summary><div class="stack import-fields"><label>Snapshot Name<input id="fileTitle" value="Imported Observations"></label><label>JSON File<input type="file" accept=".json,application/json" id="importFile"></label><button id="importJson" class="primary">Import JSON</button><span class="inline-help" data-help="Import JSON with a rows array and unique observation IDs, including an exported Alpha snapshot."></span></div></details></div></div>
+  <div class="panel stack snapshot-workspace"><div class="section-title"><h2>Selected Snapshot</h2><button id="exportSnapshot">Download JSON</button></div><div id="inventory" class="snapshot-inventory"></div><div class="observation-workspace"><div><h3>Observations</h3><div id="observationList" class="list"></div></div><div><h3>Recorded Evidence</h3><div id="observationSummary" class="evidence-summary">Select an observation.</div><details><summary>Raw Observation</summary><pre id="observationDetail">Select an observation.</pre></details></div></div></div>
 </div>
-<div id="buildView">
-  <div class="panel stack" id="startupPanel">
-    <div class="section-title"><div><h2>Project Discovery</h2></div><button id="startupRefresh">Rediscover</button></div>
-    <p class="muted" id="startupState">Waiting for trace discovery…</p>
-    <div id="startupPlans" class="stack"></div>
-    <div class="toolbar"><button class="primary" id="startupRun" disabled>Run All Automated Checks</button><button id="startupData">View Data &amp; Connection</button></div>
-    <details class="hidden" id="repeatEvidence"><summary>Review Repeated Operations</summary><ul id="repeats"></ul></details>
-    <p class="note" id="startupNote">No application changes required. Generated criteria are starting hypotheses, not verified business requirements. Model judging requires separate consent.</p>
+<div id="buildView" class="workspace-grid build-workspace">
+  <div class="workspace-primary build-editor"><div class="panel stack objective-panel"><div class="section-title"><h2>Methodology</h2><span class="inline-help" data-help="Use a snapshot to design repeatable checks. Save revisions and rerun against the same or another snapshot."></span></div>
+    <label>Evaluation Objective<textarea id="goal" placeholder="What should these checks establish?"></textarea></label>
+    <div class="toolbar"><button id="starter">Suggest Checks</button><button id="aiSuggest">Draft with AI</button><label class="check"><input type="checkbox" id="suggestExamples" aria-label="Allow captured examples to be sent to the model"><span>Send Captured Examples to Model <span class="inline-help" data-help="Allow the selected captured examples to be included in the AI drafting request."></span></span></label></div>
+    <small class="inline-help" data-help="AI drafting uses one Codex CLI call and never executes the draft automatically."></small>
   </div>
-  <section class="panel stack hidden" id="projectEvidence">
-    <div><h2>Project Evidence</h2><p class="muted" id="projectSummary"></p></div>
-    <p class="muted" id="instrumentation"></p>
-    <details open><summary>Review Suggested Evaluation Suites</summary><ul id="projectTests"></ul></details>
-    <details><summary>Applicable Evaluation Modalities</summary><p class="muted" id="modalitySummary"></p><ul id="projectModalities"></ul><p class="muted">Recommendations require verification. A trace marker does not mean the underlying media is available.</p><details><summary>Observed Modalities by Operation</summary><ul id="modalityOperations"></ul></details></details>
-    <details><summary>Review HTTP Operations</summary><ul id="projectEndpoints"></ul></details>
-  </section>
-  <div class="panel stack"><div><h2>Construct a Methodology</h2><p class="muted">Use one snapshot to design a repeatable set of checks. Save revisions and rerun on the same or a different snapshot.</p></div>
-    <label>Evaluation Objective<textarea id="goal" placeholder="e.g. Verify that the support agent gives grounded answers, avoids unnecessary calls, and flags uncertain routing decisions."></textarea></label>
-    <div class="toolbar"><button id="starter">Suggest Local Starting Point</button><button id="aiSuggest">Draft with AI</button><label class="check"><input type="checkbox" id="suggestExamples">Allow captured examples to be sent to the model</label></div>
-    <small>AI drafting uses one Codex CLI call. The draft is editable and never executes automatically.</small>
-  </div>
-  <div class="panel stack"><div class="section-title"><h3>Methodology Editor</h3><span id="revision" class="muted">Unsaved</span></div>
-    <label>Title<input id="planTitle" value="Untitled methodology"></label><label>Description<textarea id="description" placeholder="What should these tests establish?"></textarea></label>
-    <div class="cols three"><label>Scope: Observation Name<input id="scopeName" placeholder="All names"></label><label>Scope: Type<input id="scopeType" placeholder="All types"></label><label>Scope: Environment<input id="scopeEnvironment" placeholder="All environments"></label></div>
-    <div class="toolbar"><h3>Checks</h3><button id="addCheck">+ Add Check</button><button id="addDecision">+ Decision Confidence</button></div>
+  <div class="panel stack editor-panel"><div class="section-title"><h3>Checks &amp; Scope</h3><span id="revision" class="status-pill">Unsaved</span></div>
+    <label>Title<input id="planTitle" value="Untitled Methodology"></label><label>Description<textarea id="description" placeholder="What should these tests establish?"></textarea></label>
+    <details><summary>Methodology Scope</summary><div class="cols three"><label>Observation Name<input id="scopeName" placeholder="All names"></label><label>Type<input id="scopeType" placeholder="All types"></label><label>Environment<input id="scopeEnvironment" placeholder="All environments"></label></div></details>
+    <div class="toolbar"><h3>Checks</h3><button id="addCheck">Add Check</button><button id="addDecision">Decision Confidence</button></div>
     <div id="rules"></div>
     <div class="toolbar"><button class="primary" id="savePlan">Save Revision</button><button id="exportPlan">Export JSON</button><label>Import Methodology<input type="file" id="planFile" accept=".json,application/json"></label></div>
     <details><summary>Available Fields in Selected Data</summary><pre id="fieldList">Select a snapshot.</pre></details>
   </div>
-  <div class="panel stack"><div><h2>Run Tests</h2><p class="muted" id="runTarget">Select a data snapshot and save a methodology.</p></div><div class="cols"><label>Maximum Observations<input id="runLimit" type="number" value="100" min="1" max="500"></label><label>Maximum LLM Judge Attempts<input id="judgeBudget" type="number" value="0" min="0" max="50"></label></div><label class="check"><input type="checkbox" id="allowJudge">Allow selected input and output to be sent to the Codex judge. This may incur model usage.</label><button class="primary" id="run">Save If Changed &amp; Run Methodology</button><p class="note">Retrospective evaluations score recorded observations. They do not rerun your deployed application or establish causal improvements.</p></div>
+  </div>
+
+  <div class="workspace-side build-context">  <div class="panel stack run-controls"><div class="section-title"><h3>Run Tests</h3><span class="inline-help" data-help="Retrospective evaluations score recorded observations. They do not rerun an application or establish causal improvements."></span></div><div id="runTarget" class="target-fields"></div><div class="cols"><label>Maximum Observations<input id="runLimit" type="number" value="100" min="1" max="500"></label><label>Judge Attempt Limit<input id="judgeBudget" type="number" value="0" min="0" max="50"></label></div><label class="check"><input type="checkbox" id="allowJudge" aria-label="Allow selected input and output to be sent to the Codex judge; this may incur model usage"><span>Allow Codex Model Judging <span class="inline-help" data-help="Send selected input and output to the Codex judge. This may incur model usage."></span></span></label><button class="primary" id="run">Run Methodology</button></div><div class="panel stack" id="startupPanel">
+    <div class="section-title"><h3>Project Discovery</h3><button id="startupRefresh">Rediscover</button></div>
+    <p class="muted" id="startupState">Waiting for trace discovery…</p>
+    <div id="startupPlans" class="stack"></div>
+    <div class="toolbar"><button class="primary" id="startupRun" disabled>Run All Automated Checks</button><button id="startupData">View Data &amp; Connection</button></div>
+    <details class="hidden" id="repeatEvidence"><summary>Review Repeated Operations</summary><ul id="repeats"></ul></details>
+    <details><summary>Discovery Details</summary><p class="note" id="startupNote"></p></details>
+  </div>
+  <section class="panel stack hidden" id="projectEvidence">
+    <div class="section-title"><h3>Project Evidence</h3><span class="inline-help" data-help="Run a candidate with alpha check from the project directory. Source inspection alone does not measure runtime quality. Export runnable HTTP contract cases with alpha init --http-fixtures."></span></div><div id="projectSummary" class="signal-strip"></div>
+    <details><summary>Instrumentation</summary><p class="muted" id="instrumentation"></p></details>
+    <details><summary>Suggested Evaluation Suites</summary><ul id="projectTests"></ul></details>
+    <details><summary>Applicable Evaluation Modalities</summary><p class="muted" id="modalitySummary"></p><ul id="projectModalities"></ul><p class="muted">Recommendations require verification. A trace marker does not mean the underlying media is available.</p><details><summary>Observed Modalities by Operation</summary><ul id="modalityOperations"></ul></details></details>
+    <details><summary>Review HTTP Operations</summary><ul id="projectEndpoints"></ul></details>
+  </section></div>
 </div>
-<div id="resultsView" class="hidden">
-  <div class="panel stack"><div class="section-title"><div><h2 id="resultTitle">Run Results</h2></div><button id="exportRun">Export JSON</button></div><p id="resultMeta" class="muted">Select a run from history.</p><div class="metric-grid" id="metrics"></div><div id="checkSummary"></div><div class="toolbar"><label>Result Filter<span class="ds-select"><select id="filter"><option value="">All Verdicts</option><option>Fail</option><option>Signal</option><option>Unavailable</option><option>Pending</option><option>Error</option><option>Pass</option><option>Clear</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Compare Another Run<span class="ds-select"><select id="compare"><option value="">None</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></div><p id="comparison" class="note hidden"></p><div class="scroll"><table><thead><tr><th>Observation</th><th>Check</th><th>Verdict</th><th>Evidence</th></tr></thead><tbody id="results"></tbody></table></div></div>
-  <div class="panel stack"><h3>Observation and Human Review</h3><p class="muted" id="reviewTarget">Select a result to inspect its recorded evidence.</p><pre id="reviewEvidence">No result selected.</pre><div id="reviewForm" class="stack hidden"><label>Verdict<span class="ds-select"><select id="humanVerdict"><option value="pass">Pass</option><option value="fail">Fail</option><option value="unavailable">Unavailable</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Explanation<textarea id="humanReason" placeholder="Why does this meet or miss the rubric?"></textarea></label><button class="primary" id="submitReview">Record Human Verdict</button></div></div>
+<div id="resultsView" class="hidden workspace-grid results-workspace">
+  <div class="panel stack results-panel"><div class="section-title"><h2 id="resultTitle">Run Results</h2><button id="exportRun">Export JSON</button></div><div id="resultMeta" class="record-meta">Select a run.</div><div class="metric-grid" id="metrics"></div><details><summary>Check Breakdown</summary><div id="checkSummary"></div></details><div class="toolbar"><label>Result Filter<span class="ds-select"><select id="filter"><option value="">All Verdicts</option><option value="fail">Fail</option><option value="signal">Signal</option><option value="unavailable">Unavailable</option><option value="pending">Pending</option><option value="error">Error</option><option value="pass">Pass</option><option value="clear">Clear</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Compare Another Run<span class="ds-select"><select id="compare"><option value="">None</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></div><div id="comparison" class="comparison-strip hidden"></div><div class="scroll"><table><thead><tr><th>Observation</th><th>Check</th><th>Verdict</th><th>Evidence</th></tr></thead><tbody id="results"></tbody></table></div></div>
+  <div class="panel stack result-evidence"><h2>Recorded Evidence</h2><div id="reviewTarget" class="record-meta">Select a result.</div><div id="reviewSummary" class="evidence-summary"></div><details><summary>Raw Evidence</summary><pre id="reviewEvidence">No result selected.</pre></details><div id="reviewForm" class="stack hidden"><label>Verdict<span class="ds-select"><select id="humanVerdict"><option value="pass">Pass</option><option value="fail">Fail</option><option value="unavailable">Unavailable</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Explanation<textarea id="humanReason" placeholder="Why does this meet or miss the rubric?"></textarea></label><button class="primary" id="submitReview">Record Human Verdict</button></div></div>
 </div>
-<div id="improveView" class="hidden">
-  <div class="panel stack">
-    <div class="section-title"><div><h2>Improve the Evaluator</h2></div><button id="metaDemo">Load Labeled Demo</button></div>
-    <p class="muted">Find problems your existing checks miss. Use independent labels, test candidate criteria on discovery examples, then assess one frozen proposal on untouched holdout task units.</p>
+<div id="improveView" class="hidden workspace-grid improve-workspace">
+  <div class="workspace-primary improvement-inputs"><div class="panel stack">
+    <div class="section-title"><h2>Improve Tests</h2><div class="toolbar"><span class="inline-help" data-help="Find problems the current checks miss. Select criteria on discovery examples, then evaluate a frozen proposal on untouched holdout units."></span><button id="metaDemo">Load Labeled Demo</button></div></div>
     <label>Baseline Methodology<span class="ds-select"><select id="metaPlan"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label>
-    <details open><summary>Recommended Validation Methods</summary><p class="muted">Each criterion starts unvalidated. The type of judge does not determine whether its judgment is objective or subjective.</p><ul id="metaMethods"></ul><p class="note" id="metaContribution"></p></details>
+    <details><summary>Validation Methods</summary><p class="muted">Each criterion starts unvalidated. The type of judge does not determine whether its judgment is objective or subjective.</p><ul id="metaMethods"></ul><p class="note" id="metaContribution"></p></details>
     <div class="cols"><label>Discovery Snapshot<span class="ds-select"><select id="metaDiscovery"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Fresh Holdout Snapshot<span class="ds-select"><select id="metaHoldout"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></div>
-    <p class="note">Human and LLM checks are not scored in this optimizer yet. Automated failures or uncertainty signals count as flags; missing evidence counts as abstention. A signal is not itself a correctness verdict.</p>
+    <details><summary>Scoring &amp; Settings</summary><div class="stack"><p class="note">Human and LLM checks are excluded from optimizer scores. Automated failures and uncertainty signals count as flags; missing evidence counts as abstention.</p>
     <label>Candidate Telemetry Fields (Comma-Separated)<input id="metaFields" placeholder="metadata.correction_count, latency, totalUsage"></label>
     <details><summary>Available Discovery Fields</summary><pre id="metaAvailable">Select a discovery snapshot.</pre></details>
-    <div class="cols three"><label>Maximum New False-Alarm Rate<input type="number" id="metaTolerance" min="0" max="1" step=".01" value=".05"></label><label>Minimum Holdout Units per Class<input type="number" id="metaMinUnits" min="2" value="20"></label><label>Confidence Level<input type="number" id="metaConfidence" min=".01" max=".99" step=".01" value=".95"></label></div>
+    <div class="cols three"><label>Maximum New False-Alarm Rate<input type="number" id="metaTolerance" min="0" max="1" step=".01" value=".05"></label><label>Minimum Holdout Units per Class<input type="number" id="metaMinUnits" min="2" value="20"></label><label>Confidence Level<input type="number" id="metaConfidence" min=".01" max=".99" step=".01" value=".95"></label></div></div></details>
   </div>
   <div class="panel stack">
-    <h3>Independent Reference Judgments</h3><p class="muted">Label actual problem / acceptable from independent review, verified outcomes or user corrections. Do not copy verdicts from the evaluator under test. Exclude uncertain cases. Group related examples using the same task-unit ID; trace and session IDs are also grouped automatically.</p>
+    <div class="section-title"><h3>Reference Judgments</h3><span class="inline-help" data-help="Use independent review, verified outcomes or corrections. Exclude uncertain cases and group related examples using a shared task-unit ID; trace and session IDs are grouped automatically."></span></div>
     <div class="cols">
-      <div class="stack"><h3>Discovery Labels</h3><input type="file" id="metaDiscoveryFile" accept=".json,application/json"><button id="metaDiscoveryReview">Label Discovery Observations</button><textarea id="metaDiscoveryLabels" placeholder='[{"observation_id":"...","problem":true,"reason":"User corrected the answer"}]'></textarea></div>
-      <div class="stack"><h3>Holdout Labels</h3><input type="file" id="metaHoldoutFile" accept=".json,application/json"><button id="metaHoldoutReview">Label Holdout Observations</button><textarea id="metaHoldoutLabels" placeholder="Same JSON format, fresh task units"></textarea></div>
+      <div class="stack split-card discovery-split"><div class="section-title"><h3>Discovery</h3><span class="status-pill" id="metaDiscoveryCount">0 Labels</span></div><input type="file" id="metaDiscoveryFile" accept=".json,application/json"><button id="metaDiscoveryReview">Review Observations</button><details><summary>Label JSON</summary><textarea id="metaDiscoveryLabels" placeholder='[{"observation_id":"...","problem":true,"reason":"User corrected the answer"}]'></textarea></details></div>
+      <div class="stack split-card holdout-split"><div class="section-title"><h3>Holdout</h3><span class="status-pill" id="metaHoldoutCount">0 Labels</span></div><input type="file" id="metaHoldoutFile" accept=".json,application/json"><button id="metaHoldoutReview">Review Observations</button><details><summary>Label JSON</summary><textarea id="metaHoldoutLabels" placeholder="Same JSON format, fresh task units"></textarea></details></div>
     </div>
     <div id="metaReviewPanel" class="hidden stack"><h3 id="metaReviewTitle">Reference Review</h3><div class="toolbar"><button id="metaPrev">Previous</button><button id="metaNext">Next</button><span id="metaReviewPosition" class="muted"></span></div><pre id="metaReviewEvidence"></pre><div class="cols"><label>Reference Verdict<span class="ds-select"><select id="metaLabel"><option value="">Unlabeled / Exclude</option><option value="problem">Problematic</option><option value="acceptable">Acceptable</option></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label>Related Task Unit (Optional)<input id="metaUnit"></label></div><label>Independent Rationale<textarea id="metaReason"></textarea></label><button id="metaSaveLabel">Record Label</button></div>
-    <label class="check"><input type="checkbox" id="metaAttest">I confirm that labels are independently sourced, the holdout is fresh, and allowed fields do not contain reference answers or information unavailable at the intended evaluation time.</label>
-    <label class="check"><input type="checkbox" id="metaAI">Also use AI to propose new criteria. Allow selected discovery field values and reference rationales to be sent to the Codex model (one call).</label>
-    <button class="primary" id="metaDiscover">Search and Freeze Best Candidate</button>
-  </div>
-  <div class="panel stack">
-    <div class="section-title"><h3>Improvement Cycles</h3><button id="metaExport">Export Cycle JSON</button></div><div id="metaHistory" class="list"></div>
+    <label class="check"><input type="checkbox" id="metaAttest" aria-label="Confirm independently sourced labels, fresh holdout, and no reference answers or information unavailable at evaluation time"><span>Confirm Independent Labels, Fresh Holdout &amp; No Answer Leakage <span class="inline-help" data-help="Confirm labels are independently sourced, holdout is fresh, and allowed fields exclude reference answers and information unavailable at evaluation time."></span></span></label>
+    <label class="check"><input type="checkbox" id="metaAI" aria-label="Allow sending selected discovery field values and reference rationales to the Codex model to propose criteria"><span>Allow AI Candidate Proposals <span class="inline-help" data-help="Send selected discovery field values and reference rationales to the Codex model in one call."></span></span></label>
+    <button class="primary" id="metaDiscover">Freeze Candidate</button>
+  </div></div>
+  <div class="panel stack cycle-workspace">
+    <div class="section-title"><h3>Candidate Comparison</h3><button id="metaExport">Export Cycle JSON</button></div><details><summary>Saved Improvement Cycles</summary><div id="metaHistory" class="list"></div></details>
     <h2 id="metaResultTitle">No Candidate Yet</h2><p class="muted" id="metaResultStatus">Run a discovery search or select a saved cycle.</p>
-    <div id="metaComparison"></div><pre id="metaCandidate">The proposed check will appear here.</pre><div id="metaReasons" class="stack"></div>
+    <div id="metaComparison"></div><details><summary>Candidate Definition</summary><pre id="metaCandidate">The proposed check will appear here.</pre></details><div id="metaReasons" class="stack"></div>
     <div class="toolbar"><button class="primary" id="metaValidate" disabled>Evaluate Frozen Holdout</button><button id="metaAdopt" disabled>Adopt Validated Revision</button><button id="metaDraft" disabled>Open Proposal as Exploratory Draft</button></div>
-    <p class="note">Holdout is used once per frozen cycle. An inconclusive result is not validation; a revised check needs a new holdout. No production behavior is automatically changed.</p>
+    <span class="inline-help" data-help="Holdout is used once per frozen cycle. A new proposal needs a fresh holdout. No production behavior is automatically changed."></span>
   </div>
 </div>
 <div id="harnessView" class="hidden">
@@ -679,8 +751,7 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
         </div>
       </div>
       <div class="panel stack" id="harnessResultsPanel">
-        <div class="harness-results-head"><div><h2>Component Contributions</h2><p id="harnessRunStatus" class="muted" aria-live="polite"></p></div><div class="harness-results-controls"><label>Saved Experiment<span class="ds-select"><select id="harnessHistory"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button id="harnessExport" class="ds-icon-button" aria-label="Export Results" disabled></button></div></div>
-        <div id="harnessMetrics" class="metric-grid"></div>
+        <div class="harness-results-head"><div><h2>Component Contributions</h2><div class="harness-result-meta"><p id="harnessRunStatus" class="muted" aria-live="polite"></p><div id="harnessMetrics" class="metric-grid"></div></div></div><div class="harness-results-controls"><label>Saved Experiment<span class="ds-select"><select id="harnessHistory"></select><svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button id="harnessExport" class="ds-icon-button" aria-label="Export Results" disabled></button></div></div>
         <div class="harness-evidence-layout">
           <div class="harness-comparisons">
             <div class="harness-results" id="harnessResults" tabindex="0" aria-label="Scrollable ablation comparison"></div>
@@ -699,28 +770,38 @@ alpha ui</pre><p class="muted">Restart the local server after changing environme
 "use strict";
 const $=id=>document.getElementById(id);
 const token=document.querySelector('meta[name="alpha-token"]').content;
-let index={snapshots:[],plans:[],runs:[]},snapshot=null,saved=null,activeRun=null,selectedResult=null,busy=false;
-const kinds={required:"Required field",equals:"Equals JSON value",not_equals:"Does not equal JSON value",contains:"Contains text",max:"At most",min:"At least",type:"JSON type",decision:"Decision confidence",llm:"LLM judge",human:"Human review"};
+let index={snapshots:[],plans:[],runs:[]},snapshot=null,saved=null,activeRun=null,selectedResult=null,selectedObservation=null,busy=false;
+const kinds={required:"Required Field",equals:"Equals JSON Value",not_equals:"Does Not Equal JSON Value",contains:"Contains Text",max:"At Most",min:"At Least",type:"JSON Type",decision:"Decision Confidence",llm:"LLM Judge",human:"Human Review"};
 const nodes=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
 const clone=x=>JSON.parse(JSON.stringify(x));
 function status(message,error=false){$("status").dataset.ready=String(message==="Ready");$("status").textContent=message;$("status").classList.toggle("error",error)}
 async function api(path,data){const options={headers:{"X-Alpha-Token":token}};if(data!==undefined){options.method="POST";options.headers["Content-Type"]="application/json";options.body=JSON.stringify(data)}const res=await fetch(path,options);const result=await res.json();if(!res.ok)throw new Error(result.error||"Request failed");return result}
-function view(name){document.body.dataset.view=name;try{sessionStorage.setItem("alpha.workbench.view",name)}catch{};for(const key of ["data","build","results","improve","harness"])$(key+"View").classList.toggle("hidden",key!==name);for(const b of document.querySelectorAll("nav button")){const active=b.dataset.view===name;b.classList.toggle("primary",active);b.setAttribute("aria-current",active?"page":"false")}revealActiveNav()}
+const pagePositions=new Map();
+function view(name){const previous=document.body.dataset.view;if(previous&&previous!==name)pagePositions.set(previous,scrollY);document.body.dataset.view=name;try{sessionStorage.setItem("alpha.workbench.view",name)}catch{};for(const key of ["data","build","results","improve","harness"])$(key+"View").classList.toggle("hidden",key!==name);for(const b of document.querySelectorAll("nav button")){const active=b.dataset.view===name;b.classList.toggle("primary",active);b.setAttribute("aria-current",active?"page":"false")}revealActiveNav();if(previous!==name)window.scrollTo({top:pagePositions.get(name)||0,behavior:"instant"})}
 function revealActiveNav(){const nav=document.querySelector("nav"),active=nav.querySelector('[aria-current="page"]');if(!active)return;const bounds=nav.getBoundingClientRect(),tab=active.getBoundingClientRect();if(tab.right>bounds.right)nav.scrollLeft+=tab.right-bounds.right;if(tab.left<bounds.left)nav.scrollLeft-=bounds.left-tab.left}
 window.addEventListener("resize",revealActiveNav);
+new ResizeObserver(revealActiveNav).observe(document.querySelector("nav"));
 function guard(label,fn){return async()=>{if(busy)return;busy=true;status(label);setHarnessBusy(true);try{await fn();status("Ready")}catch(e){status(e.message||String(e),true)}finally{busy=false;setHarnessBusy(false);updateTarget()}}}
 function setHarnessBusy(value){for(const id of ["harnessHistory","harnessAdapter","harnessSnapshot","harnessDiscover"])$(id).disabled=value;$("harnessView").setAttribute("aria-busy",String(value))}
 function event(id,fn,label="Working…"){$(id).addEventListener("click",guard(label,fn))}
 function empty(el,text){el.replaceChildren(nodes("p",text,"muted"))}
-function card(title,sub,active,fn){const b=nodes("button",undefined,"item"+(active?" active":""));b.append(nodes("strong",title,"truncate"));const meta=nodes("small",undefined,"card-metadata");for(const value of Array.isArray(sub)?sub:[sub])meta.append(nodes("span",value));b.append(meta);b.addEventListener("click",guard("Loading…",fn));return b}
+function card(title,sub,active,fn){const b=nodes("button",undefined,"item"+(active?" active":""));b.append(nodes("strong",title,"truncate"));b.title=title;const meta=nodes("small",undefined,"card-metadata");for(const value of (Array.isArray(sub)?sub:[sub]).filter(v=>v!=null&&v!==""))meta.append(nodes("span",value));b.append(meta);b.addEventListener("click",guard("Loading…",fn));return b}
 const displayNumber=new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
 const displayCount=new Intl.NumberFormat();
-function dateLabel(x){
+function countLabel(number,noun,plural=noun+"s"){return displayCount.format(number)+" "+(number===1?noun:plural)}
+function sourceLabel(source,title){const value=caption(String(source||"").replace(/-/g," "));return value.toLowerCase()===String(title).toLowerCase()?null:value;}
+function dateLabel(x,precise=false){
   const date=new Date(x),options={month:"short",day:"numeric",hour:"numeric",minute:"2-digit"};
+  if(precise)options.second="2-digit";
   if(date.getFullYear()!==new Date().getFullYear())options.year="numeric";
   return new Intl.DateTimeFormat(undefined,options).format(date);
 }
+function recordTime(record,peers){const short=dateLabel(record.created_at),same=peers.filter(x=>x.title===record.title&&dateLabel(x.created_at)===short);if(same.length<2)return short;const precise=dateLabel(record.created_at,true),duplicates=same.filter(x=>dateLabel(x.created_at,true)===precise);return duplicates.length>1?precise+" (#"+(duplicates.findIndex(x=>x.id===record.id)+1)+")":precise}
 const actionPaths={
+  trash:'<path d="M3 4.5h10M6 4.5V3h4v1.5m2 0-.6 9H4.6l-.6-9M6.5 7v4m3-4v4"/>',
+  plus:'<path d="M8 3v10M3 8h10"/>',
+  left:'<path d="m10 3-5 5 5 5"/>',
+  right:'<path d="m6 3 5 5-5 5"/>',
   refresh:'<path d="M13 6a5.1 5.1 0 1 0 .15 3.7M13 2.5V6H9.5"/>',
   discover:'<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>',
   check:'<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="m5 8 2 2 4-4"/>',
@@ -748,6 +829,13 @@ function attachTooltip(control, label){
     control.addEventListener("mouseenter",place);control.addEventListener("focusin",place);
   }
 }
+function initializeHelp(){
+  for(const control of document.querySelectorAll("[data-help]")){
+    control.tabIndex=0;control.setAttribute("role","img");control.setAttribute("aria-label",control.dataset.help);
+    control.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.5v3.8"/><circle cx="8" cy="4.9" r=".65" fill="currentColor" stroke="none"/></svg>';
+    attachTooltip(control,control.dataset.help);
+  }
+}
 function setIcon(control,icon,label){
   const shape=document.createElementNS("http://www.w3.org/2000/svg","svg");
   shape.setAttribute("class","ds-icon");shape.setAttribute("viewBox","0 0 16 16");
@@ -772,66 +860,77 @@ function variantLabel(row){
   if(row.id==="baseline")return "Full Harness";
   return row.label.replace(/(^|\s)([a-z])/g,(_,space,letter)=>space+letter.toUpperCase());
 }
+function metadata(host,values){host.replaceChildren(...values.filter(v=>v!=null&&v!=="").map(v=>nodes("span",v)));}
+function caption(value){return String(value??"").replace(/_/g," ").replace(/(^|\s)[a-z]/g,c=>c.toUpperCase());}
 function selectedInfo(){return index.snapshots.find(x=>x.id===snapshot?.id)}
+function renderRailPicker(id,items,current,caption,display,choose){
+  const el=nodes("select");el.add(new Option(caption,""));for(const item of items)el.add(new Option(display(item),item.id));el.value=current||"";el.onchange=guard("Loading…",async()=>{if(el.value)await choose(el.value)});$(id).replaceChildren(label(caption,el));
+}
 function renderIndex(){
  $("importLangfuse").disabled=index.source_only;
- $("connection").textContent=index.source_only?"Source and Tests":index.discovery_source==="otlp"?"OpenTelemetry Trace File":index.langfuse_configured?"Langfuse keys configured":"Local mode · Langfuse keys not configured";
- const s=$("snapshots");s.replaceChildren();for(const item of index.snapshots)s.append(card(item.title,[item.source,displayCount.format(item.inventory.count)+" Observations",...(item.truncated?["Bounded Sample"]:[])],snapshot?.id===item.id,async()=>{await selectSnapshot(item.id)}));if(!index.snapshots.length)empty(s,"Import a snapshot or load the demo.");
- const p=$("plans");p.replaceChildren();for(const item of index.plans)p.append(card(item.plan.title,["v"+item.revision,displayCount.format(item.plan.checks.length)+" Checks"],saved?.id===item.id,async()=>{loadPlan(item.plan,item);view("build")}));if(!index.plans.length)empty(p,"No saved methodologies.");
- const h=$("history");h.replaceChildren();for(const item of index.runs)h.append(card(item.title,["v"+item.revision,dateLabel(item.created_at),displayCount.format(item.summary.measured)+" Measured"],activeRun?.id===item.id,async()=>{await selectRun(item.id)}));if(!index.runs.length)empty(h,"No runs yet.");
- const previous=$("compare").value;$("compare").replaceChildren(new Option("None",""));for(const r of index.runs)if(r.id!==activeRun?.id)$("compare").add(new Option(r.title+" v"+r.revision+" ("+dateLabel(r.created_at)+")",r.id));if([...$("compare").options].some(o=>o.value===previous))$("compare").value=previous;
+ $("connection").textContent=index.source_only?"Source and Tests":index.discovery_source==="otlp"?"OpenTelemetry Trace File":index.langfuse_configured?"Langfuse Connected":"Local Mode";
+ const s=$("snapshots");s.replaceChildren();for(const item of index.snapshots)s.append(card(item.title,[sourceLabel(item.source,item.title),countLabel(item.inventory.count,"Observation"),...(item.truncated?["Bounded Sample"]:[])],snapshot?.id===item.id,async()=>{await selectSnapshot(item.id)}));if(!index.snapshots.length)empty(s,"No Snapshots");
+ const p=$("plans");p.replaceChildren();for(const item of index.plans)p.append(card(item.plan.title,["v"+item.revision,countLabel(item.plan.checks.length,"Check")],saved?.id===item.id,async()=>{loadPlan(item.plan,item);view("build")}));if(!index.plans.length)empty(p,"No Methodologies");
+ const h=$("history");h.replaceChildren();for(const item of index.runs)h.append(card(item.title,["v"+item.revision,recordTime(item,index.runs),displayCount.format(item.summary.measured)+" Measured"],activeRun?.id===item.id,async()=>{await selectRun(item.id)}));if(!index.runs.length)empty(h,"No Runs");
+ renderRailPicker("snapshotPicker",index.snapshots,snapshot?.id,"Snapshot",x=>x.title,selectSnapshot);
+ renderRailPicker("planPicker",index.plans,saved?.id,"Methodology",x=>x.plan.title+" (v"+x.revision+")",id=>{const item=index.plans.find(x=>x.id===id);loadPlan(item.plan,item);view("build")});
+ renderRailPicker("runPicker",index.runs,activeRun?.id,"Run",x=>x.title+" ("+recordTime(x,index.runs)+")",selectRun);
+ const previous=$("compare").value;$("compare").replaceChildren(new Option("None",""));for(const r of index.runs)if(r.id!==activeRun?.id)$("compare").add(new Option(r.title+" v"+r.revision+" ("+recordTime(r,index.runs)+")",r.id));if([...$("compare").options].some(o=>o.value===previous))$("compare").value=previous;
  updateTarget();renderMetaIndex();renderStartup();renderProject();renderHarnessIndex();
 }
 async function refresh(){index=await api("/api/index");renderIndex()}
-async function selectSnapshot(id){snapshot=await api("/api/snapshots/"+encodeURIComponent(id));renderIndex();renderSnapshot()}
+async function selectSnapshot(id){snapshot=await api("/api/snapshots/"+encodeURIComponent(id));selectedObservation=null;renderIndex();renderSnapshot()}
 function renderSnapshot(){
  const el=$("inventory");el.replaceChildren();
  if(!snapshot){empty(el,"No snapshot selected.");return}
- el.append(nodes("strong",snapshot.title),nodes("p",snapshot.snapshot.source+" · "+snapshot.inventory.count+" observations · "+(snapshot.snapshot.truncated?"Bounded sample":"Query exhausted"),"muted"),nodes("p","Content "+(snapshot.snapshot.content_included?"included":"not captured"),"muted"));
- const fields=snapshot.inventory.fields;$("fieldList").textContent=Object.entries(fields).map(([k,v])=>k+" · "+v+"/"+snapshot.inventory.count).join("\n");
+ el.append(nodes("h3",snapshot.title));const meta=nodes("div",undefined,"record-meta");metadata(meta,[sourceLabel(snapshot.snapshot.source,snapshot.title),countLabel(snapshot.inventory.count,"Observation"),snapshot.snapshot.truncated?"Bounded Sample":"Complete Query",snapshot.snapshot.content_included?"Content Included":"Metadata Only"]);el.append(meta);
+ const fields=snapshot.inventory.fields;$("fieldList").textContent=Object.entries(fields).map(([k,v])=>k+"  "+v+" / "+snapshot.inventory.count).join("\n");
  const list=$("observationList");list.replaceChildren();
- for(const row of snapshot.snapshot.rows)list.append(card(row.name||row.id,(row.type||"Observation")+" · "+row.id,false,async()=>{$("observationDetail").textContent=JSON.stringify(row,null,2)}));
- $("observationDetail").textContent="Select an observation.";
+ const groups=new Map();for(const row of snapshot.snapshot.rows){const name=row.name||row.id;if(!groups.has(name))groups.set(name,[]);groups.get(name).push(row)}
+ for(const [name,rows] of groups){const group=nodes("div",undefined,"observation-group"),head=nodes("div",undefined,"section-title");const sharedType=rows.every(r=>r.type===rows[0].type)?rows[0].type:null;head.append(nodes("strong",name),nodes("small",displayCount.format(rows.length)));group.append(head);if(sharedType)group.append(nodes("small",caption(sharedType.toLowerCase()),"group-type"));for(const row of rows){const entry=card(row.id,sharedType?[]:[caption((row.type||"Observation").toLowerCase())],selectedObservation?.id===row.id,async()=>{selectedObservation=row;showObservation(row);for(const control of list.querySelectorAll("button.item"))control.classList.toggle("active",control.dataset.id===row.id)});entry.dataset.id=row.id;group.append(entry)}list.append(group)}
+ $("observationDetail").textContent="Select an observation.";$("observationSummary").textContent="Select an observation.";
 }
-function updateTarget(){$("runTarget").textContent=(snapshot?snapshot.title:"No snapshot")+" · "+(saved?saved.plan.title+" v"+saved.revision:"unsaved methodology");$("run").disabled=busy||!snapshot;$("startupRun").disabled=busy||index.startup?.status!=="ready"}
+function evidenceValue(host,label,value){if(value==null)return;const block=nodes("div",undefined,"evidence-value");block.append(nodes("h4",label));const text=typeof value==="string"?value:JSON.stringify(value,null,2);block.append(nodes("pre",text,typeof value==="string"?"natural-evidence":"structured-evidence"));host.append(block)}
+function showObservation(row){const host=$("observationSummary");host.replaceChildren();const meta=nodes("div",undefined,"record-meta");metadata(meta,[row.type?caption(row.type.toLowerCase()):null, row.id]);host.append(nodes("strong",row.name||row.id),meta);evidenceValue(host,"Input",row.input);evidenceValue(host,"Output",row.output);$("observationDetail").textContent=JSON.stringify(row,null,2)}
+function updateTarget(){const target=$("runTarget");target.replaceChildren();for(const [name,value] of [["Snapshot",snapshot?snapshot.title:"Choose Snapshot"],["Methodology",saved?saved.plan.title+" (v"+saved.revision+")":"Unsaved Draft"]]){const row=nodes("span");row.append(nodes("small",name),nodes("strong",value));target.append(row)}$("run").disabled=busy||!snapshot;$("startupRun").disabled=busy||index.startup?.status!=="ready"}
 function input(value,placeholder=""){const e=nodes("input");e.value=value??"";e.placeholder=placeholder;return e}
 function area(value,placeholder=""){const e=nodes("textarea");e.value=value??"";e.placeholder=placeholder;return e}
 function label(text,element){const l=nodes("label",text);if(element.tagName==="SELECT"){const wrapper=nodes("span",undefined,"ds-select");wrapper.innerHTML='<svg class="ds-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';wrapper.prepend(element);l.append(wrapper)}else l.append(element);return l}
 function select(options,current){const e=nodes("select");for(const [value,text] of Object.entries(options))e.add(new Option(text,value));e.value=current;return e}
 function addRule(data={}){
  const item=nodes("div",undefined,"rule");item.dataset.id=data.id||"check-"+crypto.randomUUID().slice(0,12);
- const name=input(data.label||"New check"),kind=select(kinds,data.kind||"required"),field=input(data.field||"output","output.answer"),value=area(data.value===undefined?"":JSON.stringify(data.value),"JSON value, e.g. 2, \"answer\", true"),rubric=area(data.rubric||"","Define exactly what passes and fails.");
+ const name=input(data.label||"New Check"),kind=select(kinds,data.kind||"required"),field=input(data.field||"output","output.answer"),value=area(data.value===undefined?"":JSON.stringify(data.value),"JSON value, e.g. 2, \"answer\", true"),rubric=area(data.rubric||"","Define exactly what passes and fails.");
  const scopeName=input(data.scope?.name||"","All names"),scopeType=input(data.scope?.type||"","All types"),scopeEnvironment=input(data.scope?.environment||"","All environments");
- const title=nodes("div",undefined,"section-title"),remove=nodes("button","Remove");title.append(nodes("small",item.dataset.id),remove);remove.onclick=()=>item.remove();
- const grid=nodes("div",undefined,"cols");grid.append(label("Check label",name),label("Evaluator",kind));
- const details=nodes("div",undefined,"stack");const f=label("Captured field path",field),v=label("Expected value / threshold (JSON)",value),r=label("Review rubric",rubric);details.append(f,v,r);
- const scope=nodes("div",undefined,"cols three");scope.append(label("Check scope: name",scopeName),label("Type",scopeType),label("Environment",scopeEnvironment));
+ const title=nodes("div",undefined,"section-title"),remove=nodes("button");setIcon(remove,"trash","Remove Check");title.append(nodes("small",item.dataset.id),remove);remove.onclick=()=>item.remove();
+ const grid=nodes("div",undefined,"cols");grid.append(label("Check Label",name),label("Evaluator",kind));
+ const details=nodes("div",undefined,"stack");const f=label("Captured Field Path",field),v=label("Expected Value / Threshold (JSON)",value),r=label("Review Rubric",rubric);details.append(f,v,r);
+ const scope=nodes("div",undefined,"cols three");scope.append(label("Observation Name",scopeName),label("Type",scopeType),label("Environment",scopeEnvironment));
  const update=()=>{const judge=["llm","human"].includes(kind.value);f.classList.toggle("hidden",judge);v.classList.toggle("hidden",judge||kind.value==="required");r.classList.toggle("hidden",!judge);if(kind.value==="decision"&&!value.value)value.value='{"min_probability":0.6,"min_margin":0.15}'};
- kind.onchange=update;update();item.append(title,grid,details,scope);item.read=()=>{const k=kind.value;const row={id:item.dataset.id,label:name.value,kind:k,field:["llm","human"].includes(k)?"":field.value,scope:makeScope(scopeName.value,scopeType.value,scopeEnvironment.value)};if(["llm","human"].includes(k))row.rubric=rubric.value;else if(k!=="required"){try{row.value=JSON.parse(value.value)}catch{throw new Error("Invalid JSON value for "+name.value)}}return row};
+ kind.onchange=update;update();const scopeDetails=nodes("details");scopeDetails.append(nodes("summary","Check Scope"),scope);scopeDetails.open=Object.values(data.scope||{}).some(Boolean);item.append(title,grid,details,scopeDetails);item.read=()=>{const k=kind.value;const row={id:item.dataset.id,label:name.value,kind:k,field:["llm","human"].includes(k)?"":field.value,scope:makeScope(scopeName.value,scopeType.value,scopeEnvironment.value)};if(["llm","human"].includes(k))row.rubric=rubric.value;else if(k!=="required"){try{row.value=JSON.parse(value.value)}catch{throw new Error("Invalid JSON value for "+name.value)}}return row};
  $("rules").append(item);
 }
 function makeScope(name,type,environment){return Object.fromEntries(Object.entries({name,type,environment}).filter(([,v])=>v.trim()).map(([k,v])=>[k,v.trim()]))}
 function readPlan(){return{title:$("planTitle").value,description:$("description").value,scope:makeScope($("scopeName").value,$("scopeType").value,$("scopeEnvironment").value),checks:[...$("rules").children].map(r=>r.read())}}
-function loadPlan(plan,record=null){saved=record;$("planTitle").value=plan.title;$("description").value=plan.description||"";$("scopeName").value=plan.scope?.name||"";$("scopeType").value=plan.scope?.type||"";$("scopeEnvironment").value=plan.scope?.environment||"";$("rules").replaceChildren();for(const rule of plan.checks||[])addRule(rule);$("revision").textContent=saved?"Revision "+saved.revision:"Unsaved draft";renderIndex()}
-function newPlan(){loadPlan({title:"Untitled methodology",description:"",scope:{},checks:[{id:"output",label:"Nonempty output",kind:"required",field:"output"}]});view("build")}
+function loadPlan(plan,record=null){saved=record;$("planTitle").value=plan.title;$("description").value=plan.description||"";$("scopeName").value=plan.scope?.name||"";$("scopeType").value=plan.scope?.type||"";$("scopeEnvironment").value=plan.scope?.environment||"";$("rules").replaceChildren();for(const rule of plan.checks||[])addRule(rule);$("revision").textContent=saved?"Revision "+saved.revision:"Unsaved Draft";renderIndex()}
+function newPlan(){loadPlan({title:"Untitled Methodology",description:"",scope:{},checks:[{id:"output",label:"Nonempty Output",kind:"required",field:"output"}]});view("build")}
 async function save(){const plan=readPlan();if(saved&&stable(plan)===stable(saved.plan))return saved;saved=await api("/api/plan/save",{plan,parent:saved?.id||null});loadPlan(saved.plan,saved);await refresh();return saved}
 function stable(x){if(Array.isArray(x))return "["+x.map(stable).join(",")+"]";if(x&&typeof x==="object")return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+stable(x[k])).join(",")+"}";return JSON.stringify(x)}
 async function addSnapshot(item){await refresh();await selectSnapshot(item.id);view("data")}
 function download(filename,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=nodes("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-async function selectRun(id){activeRun=await api("/api/runs/"+encodeURIComponent(id));selectedResult=null;$("reviewEvidence").textContent="No result selected.";$("reviewTarget").textContent="Select a result to inspect its recorded evidence.";$("reviewForm").classList.add("hidden");view("results");renderIndex();renderRun()}
+async function selectRun(id){activeRun=await api("/api/runs/"+encodeURIComponent(id));selectedResult=null;$("comparison").classList.add("hidden");$("compare").value="";$("reviewEvidence").textContent="No result selected.";$("reviewSummary").replaceChildren();$("reviewTarget").textContent="Select a result to inspect its recorded evidence.";$("reviewForm").classList.add("hidden");view("results");renderIndex();renderRun()}
 function metric(label,value){const e=nodes("div",undefined,"metric");e.append(nodes("small",label),nodes("b",value));return e}
 function percent(x){return compactPercent(x)}
-function renderRun(){if(!activeRun)return;const r=activeRun;$("resultTitle").textContent=r.title+" · v"+r.revision;$("resultMeta").textContent=dateLabel(r.created_at)+" · "+r.mode+" · "+r.evaluated_rows+" observations · "+r.judge_attempts+" judge attempts";
- const m=$("metrics");m.replaceChildren(metric("Pass rate",percent(r.summary.pass_rate)),metric("Measured",r.summary.measured),metric("Failed",r.summary.counts.fail||0),metric("Uncertain",r.summary.counts.signal||0),metric("Unavailable",r.summary.counts.unavailable||0),metric("Pending",r.summary.counts.pending||0));
- const summary=$("checkSummary");summary.replaceChildren();for(const check of r.methodology.checks){const rows=r.results.filter(x=>x.check_id===check.id);const counts={};for(const row of rows)counts[row.status]=(counts[row.status]||0)+1;summary.append(nodes("p",check.label+" — "+(Object.entries(counts).map(([k,v])=>k+" "+v).join(" · ")||"No matching observations"),"muted"))}
+function renderRun(){if(!activeRun)return;const r=activeRun;$("resultTitle").textContent=r.title;metadata($("resultMeta"),["v"+r.revision,recordTime(r,index.runs),caption(r.mode),countLabel(r.evaluated_rows,"Observation"),countLabel(r.judge_attempts,"Judge Attempt")]);
+ const m=$("metrics");m.replaceChildren(metric("Pass Rate",percent(r.summary.pass_rate)),metric("Measured",displayCount.format(r.summary.measured)));const breakdown=nodes("div",undefined,"verdict-distribution"),label=nodes("small","Verdicts"),bar=nodes("div",undefined,"verdict-bar"),counts=nodes("div",undefined,"verdict-counts");for(const [state,count] of Object.entries(r.summary.counts)){if(!count)continue;const segment=nodes("button",undefined,"verdict-segment "+state);segment.style.flexGrow=count;segment.setAttribute("aria-label",caption(state)+": "+displayCount.format(count));attachTooltip(segment,displayCount.format(count)+" "+caption(state));segment.onclick=()=>{$("filter").value=state;renderRun()};bar.append(segment);const item=nodes("span",displayCount.format(count)+" "+caption(state),state);counts.append(item)}breakdown.append(label,bar,counts);m.append(breakdown);
+ const summary=$("checkSummary");summary.replaceChildren();for(const check of r.methodology.checks){const rows=r.results.filter(x=>x.check_id===check.id);const counts={};for(const row of rows)counts[row.status]=(counts[row.status]||0)+1;const block=nodes("div",undefined,"check-breakdown"),meta=nodes("div",undefined,"record-meta");block.append(nodes("strong",check.label),meta);metadata(meta,Object.entries(counts).map(([k,v])=>caption(k)+" "+displayCount.format(v)));summary.append(block)}
  const body=$("results");body.replaceChildren();const filter=$("filter").value;
- for(const result of r.results.filter(x=>!filter||x.status===filter)){const tr=nodes("tr"),link=nodes("button",result.observation_id);link.onclick=guard("Loading recorded evidence…",async()=>{await inspectResult(result)});const cell=nodes("td");cell.append(link);const check=r.methodology.checks.find(c=>c.id===result.check_id);tr.append(cell,nodes("td",check?.label||result.check_id),nodes("td",result.status,"verdict "+result.status),nodes("td",result.detail));body.append(tr)}
- $("comparison").classList.add("hidden");$("compare").value="";
+ for(const result of r.results.filter(x=>!filter||x.status===filter)){const tr=nodes("tr"),link=nodes("button",result.observation_id);link.onclick=guard("Loading recorded evidence…",async()=>{await inspectResult(result)});const cell=nodes("td");cell.append(link);const check=r.methodology.checks.find(c=>c.id===result.check_id);const verdict=nodes("td"),value=nodes("span",caption(result.status),"status-pill verdict "+result.status);verdict.append(value);tr.dataset.selected=String(selectedResult?.observation_id===result.observation_id&&selectedResult?.check_id===result.check_id);link.title=result.observation_id;tr.append(cell,nodes("td",check?.label||result.check_id),verdict,nodes("td",result.detail));body.append(tr)}
+
 }
-async function inspectResult(result){selectedResult=result;const check=activeRun.methodology.checks.find(c=>c.id===result.check_id);const source=snapshot?.id===activeRun.snapshot_id?snapshot:await api("/api/snapshots/"+encodeURIComponent(activeRun.snapshot_id));const row=source.snapshot.rows.find(x=>x.id===result.observation_id);$("reviewTarget").textContent=check.label+" · "+result.observation_id;$("reviewEvidence").textContent=JSON.stringify({rubric:check.rubric,check,observation:row,result},null,2);$("reviewForm").classList.toggle("hidden",check.kind!=="human");$("humanReason").value="";}
-async function compareRuns(){const otherId=$("compare").value;if(!otherId){$("comparison").classList.add("hidden");return}const other=await api("/api/runs/"+encodeURIComponent(otherId));const same=other.snapshot_sha256===activeRun.snapshot_sha256&&other.methodology_sha256===activeRun.methodology_sha256&&other.evaluated_rows===activeRun.evaluated_rows;const text="Current "+percent(activeRun.summary.pass_rate)+" ("+activeRun.summary.measured+" measured) vs. selected "+percent(other.summary.pass_rate)+" ("+other.summary.measured+" measured). "+(same?"Same frozen methodology and snapshot, with equal row counts. Review individual verdicts before drawing conclusions.":"Different data, coverage or criteria — descriptive comparison only, not evidence of a regression or improvement.");$("comparison").textContent=text;$("comparison").classList.remove("hidden")}
+async function inspectResult(result){selectedResult=result;const check=activeRun.methodology.checks.find(c=>c.id===result.check_id);const source=snapshot?.id===activeRun.snapshot_id?snapshot:await api("/api/snapshots/"+encodeURIComponent(activeRun.snapshot_id));const row=source.snapshot.rows.find(x=>x.id===result.observation_id);metadata($("reviewTarget"),[check.label,result.observation_id]);for(const tr of $("results").rows)tr.dataset.selected=String(tr.firstChild.firstChild.textContent===result.observation_id&&tr.children[1].textContent===check.label);const host=$("reviewSummary");host.replaceChildren(nodes("span",caption(result.status),"status-pill verdict "+result.status));evidenceValue(host,"Result",result.detail);if(check.rubric)evidenceValue(host,"Rubric",check.rubric);if(row){evidenceValue(host,"Input",row.input);evidenceValue(host,"Output",row.output)}$("reviewEvidence").textContent=JSON.stringify({rubric:check.rubric,check,observation:row,result},null,2);$("reviewForm").classList.toggle("hidden",check.kind!=="human");$("humanReason").value="";}
+async function compareRuns(){const otherId=$("compare").value;if(!otherId){$("comparison").classList.add("hidden");return}const other=await api("/api/runs/"+encodeURIComponent(otherId));const same=other.snapshot_sha256===activeRun.snapshot_sha256&&other.methodology_sha256===activeRun.methodology_sha256&&other.evaluated_rows===activeRun.evaluated_rows;const host=$("comparison"),values=nodes("div",undefined,"comparison-values");for(const [label,run] of [["Current Run",activeRun],["Comparison",other]]){const box=nodes("div",undefined,"comparison-value");box.append(nodes("small",label),nodes("strong",percent(run.summary.pass_rate)),nodes("small",displayCount.format(run.summary.measured)+" Measured"));values.append(box)}host.replaceChildren(values,nodes("p",same?"Comparable frozen methodology, snapshot and coverage.":"Descriptive comparison across different data, coverage or criteria."));$("comparison").classList.remove("hidden")}
 for(const b of document.querySelectorAll("nav button"))b.onclick=()=>{view(b.dataset.view);if(b.dataset.view==="harness"&&!harnessDiscovery)$("harnessDiscover").click();};
-$("goData").onclick=()=>view("data");$("newPlan").onclick=newPlan;$("addCheck").onclick=()=>addRule();$("addDecision").onclick=()=>addRule({label:"Routing uncertainty",kind:"decision",field:"metadata.decision",value:{min_probability:.6,min_margin:.15}});
+$("goData").onclick=()=>{view("data");document.querySelector(".import-panel").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};$("newPlan").onclick=newPlan;$("addCheck").onclick=()=>addRule();$("addDecision").onclick=()=>addRule({label:"Routing uncertainty",kind:"decision",field:"metadata.decision",value:{min_probability:.6,min_margin:.15}});
 event("refresh",refresh);
 event("demo",async()=>addSnapshot(await api("/api/snapshot/demo",{})));
 event("importLangfuse",async()=>addSnapshot(await api("/api/snapshot/langfuse",{title:$("snapshotTitle").value,api_version:$("version").value,days:Number($("days").value),limit:Number($("rowsLimit").value),name:$("obsName").value,observation_type:$("obsType").value,include_content:$("capture").checked})),"Reading Langfuse observations…");
@@ -849,39 +948,45 @@ event("submitReview",async()=>{if(!selectedResult||!activeRun)throw new Error("S
 let activeCycle=null,metaReview=null;
 function refill(id,items,makeLabel){const e=$(id),old=e.value;e.replaceChildren(new Option("Choose…",""));for(const item of items)e.add(new Option(makeLabel(item),item.id));if(items.some(i=>i.id===old))e.value=old}
 function renderMetaIndex(){
- refill("metaPlan",index.plans,x=>x.plan.title+" · v"+x.revision);
- for(const id of ["metaDiscovery","metaHoldout"])refill(id,index.snapshots,x=>x.title+" · "+x.inventory.count+" rows");
- const list=$("metaHistory");list.replaceChildren();for(const cycle of index.cycles||[])list.append(card(cycle.title,cycle.status+" · "+dateLabel(cycle.created_at),activeCycle?.id===cycle.id,async()=>{activeCycle=await api("/api/cycles/"+encodeURIComponent(cycle.id));renderMetaIndex();renderCycle();view("improve")}));if(!list.children.length)empty(list,"No frozen cycles yet.");
+ refill("metaPlan",index.plans,x=>x.plan.title+" (v"+x.revision+")");
+ for(const id of ["metaDiscovery","metaHoldout"])refill(id,index.snapshots,x=>x.title+" ("+countLabel(x.inventory.count,"Observation")+")");
+ const list=$("metaHistory");list.replaceChildren();for(const cycle of index.cycles||[])list.append(card(cycle.title,[caption(cycle.status),recordTime(cycle,index.cycles||[])],activeCycle?.id===cycle.id,async()=>{activeCycle=await api("/api/cycles/"+encodeURIComponent(cycle.id));renderMetaIndex();renderCycle();view("improve")}));if(!list.children.length)empty(list,"No frozen cycles yet.");
  showMetaFields();showMetaMethods();
 }
 function showMetaMethods(){
  const plan=index.plans.find(p=>p.id===$("metaPlan").value)?.meta_validation;
  const target=$("metaMethods");target.replaceChildren();
  if(!plan){target.append(nodes("li","Select a saved methodology."));$("metaContribution").textContent="";return;}
- for(const c of plan.checks){const item=nodes("li");item.append(nodes("strong",c.label+" · "+c.basis+" · "+c.status),nodes("p",c.reason,"muted"));const methods=nodes("ul");for(const m of c.methods)methods.append(nodes("li",m.evidence+" "+m.measure));item.append(methods);target.append(item);}
+ for(const c of plan.checks){const item=nodes("li");item.append(nodes("strong",c.label),nodes("div",caption(c.basis)+" / "+caption(c.status),"record-meta"),nodes("p",c.reason,"muted"));const methods=nodes("ul");for(const m of c.methods)methods.append(nodes("li",m.evidence+" "+m.measure));item.append(methods);target.append(item);}
  $("metaContribution").textContent="Practical contribution — "+plan.practical_contribution.method+" "+plan.practical_contribution.note;
 }
 $("metaPlan").addEventListener("change",showMetaMethods);
-function showMetaFields(){const item=index.snapshots.find(x=>x.id===$("metaDiscovery").value);$("metaAvailable").textContent=item?Object.entries(item.inventory.fields).map(([k,v])=>k+" · "+v+"/"+item.inventory.count).join("\n"):"Select a discovery snapshot."}
+function showMetaFields(){const item=index.snapshots.find(x=>x.id===$("metaDiscovery").value);$("metaAvailable").textContent=item?Object.entries(item.inventory.fields).map(([k,v])=>k+"  "+v+" / "+item.inventory.count).join("\n"):"Select a discovery snapshot."}
 function readMetaLabels(which){const text=$("meta"+which+"Labels").value.trim();if(!text)return [];let value;try{value=JSON.parse(text)}catch{throw new Error(which+" labels are not valid JSON.")}if(!Array.isArray(value))throw new Error(which+" labels must be an array.");return value}
-function writeMetaLabels(which,labels){$("meta"+which+"Labels").value=JSON.stringify(labels,null,2)}
+function updateLabelCount(which){try{$("meta"+which+"Count").textContent=countLabel(readMetaLabels(which).length,"Label")}catch{$("meta"+which+"Count").textContent="Invalid JSON"}}
+function writeMetaLabels(which,labels){$("meta"+which+"Labels").value=JSON.stringify(labels,null,2);updateLabelCount(which)}
 function clearMetaReview(){metaReview=null;$("metaReviewPanel").classList.add("hidden")}
 async function startMetaReview(which){const id=$("meta"+which).value;if(!id)throw new Error("Select the "+which.toLowerCase()+" snapshot.");const item=await api("/api/snapshots/"+encodeURIComponent(id));metaReview={which,rows:item.snapshot.rows,position:0};$("metaReviewPanel").classList.remove("hidden");showMetaReview()}
-function showMetaReview(){if(!metaReview)return;const {which,rows,position}=metaReview,row=rows[position],label=readMetaLabels(which).find(l=>l.observation_id===row.id);$("metaReviewTitle").textContent=which+" reference review";$("metaReviewPosition").textContent=(position+1)+" / "+rows.length+" · "+readMetaLabels(which).length+" labeled";$("metaReviewEvidence").textContent=JSON.stringify(row,null,2);$("metaLabel").value=label?(label.problem?"problem":"acceptable"):"";$("metaReason").value=label?.reason||"";$("metaUnit").value=label?.unit||"";$("metaPrev").disabled=position===0;$("metaNext").disabled=position===rows.length-1;}
+function showMetaReview(){if(!metaReview)return;const {which,rows,position}=metaReview,row=rows[position],label=readMetaLabels(which).find(l=>l.observation_id===row.id);$("metaReviewTitle").textContent=which+" Reference Review";$("metaReviewPosition").textContent=(position+1)+" / "+rows.length;$("metaReviewEvidence").textContent=JSON.stringify(row,null,2);$("metaLabel").value=label?(label.problem?"problem":"acceptable"):"";$("metaReason").value=label?.reason||"";$("metaUnit").value=label?.unit||"";$("metaPrev").disabled=position===0;$("metaNext").disabled=position===rows.length-1;}
 function saveMetaLabel(){if(!metaReview)return;const {which,rows,position}=metaReview,key=rows[position].id,labels=readMetaLabels(which).filter(l=>l.observation_id!==key),value=$("metaLabel").value;if(value){const item={observation_id:key,problem:value==="problem",reason:$("metaReason").value};if($("metaUnit").value.trim())item.unit=$("metaUnit").value.trim();labels.push(item)}writeMetaLabels(which,labels);showMetaReview()}
-function metricComparison(parent,title,a,b){const block=nodes("div",undefined,"stack");block.append(nodes("h3",title));const table=nodes("table"),head=nodes("thead"),header=nodes("tr");for(const text of ["Metric","Baseline","Candidate"])header.append(nodes("th",text));head.append(header);table.append(head);const body=nodes("tbody");for(const [name,key] of [["Problem detection / recall","recall"],["False alarms","false_alarm_rate"],["Coverage","coverage"],["Balanced accuracy","balanced_accuracy"]]){const row=nodes("tr");row.append(nodes("td",name),nodes("td",percent(a[key])),nodes("td",percent(b[key])));body.append(row)}table.append(body);block.append(table);parent.append(block)}
+function metricComparison(parent,discovery,holdout){
+ const table=nodes("table",undefined,"cycle-matrix"),head=nodes("thead"),header=nodes("tr");
+ header.append(nodes("th","Metric"));for(const name of ["Discovery","Holdout"]){const cell=nodes("th",name);cell.append(nodes("small","Baseline → Candidate"));header.append(cell)}head.append(header);table.append(head);
+ const body=nodes("tbody");for(const [name,key] of [["Problem Detection","recall"],["False Alarms","false_alarm_rate"],["Coverage","coverage"],["Balanced Accuracy","balanced_accuracy"]]){const row=nodes("tr");row.append(nodes("th",name));for(const pair of [discovery,holdout]){const cell=nodes("td");if(pair){const values=nodes("span",undefined,"paired-metric");values.append(nodes("small",percent(pair[0][key])),nodes("span","→","metric-arrow"),nodes("strong",percent(pair[1][key])));cell.append(values)}else cell.textContent="—";row.append(cell)}body.append(row)}table.append(body);parent.append(table);
+}
 function renderCycle(){
  const c=activeCycle,box=$("metaComparison"),reasons=$("metaReasons");box.replaceChildren();reasons.replaceChildren();
  $("metaValidate").disabled=!c?.id||c.status!=="frozen";$("metaAdopt").disabled=!c?.id||c.status!=="validated"||!!c.adopted_plan_id;$("metaDraft").disabled=!c?.candidate;
  if(!c)return;
- $("metaResultTitle").textContent=c.title||"Discovery search";$("metaResultStatus").textContent=c.status+" · "+(c.discovery?.trial_count||0)+" candidate checks evaluated"+(c.scripted?" · Synthetic evidence":"");
+ $("metaResultTitle").textContent=c.title||"Discovery search";$("metaResultStatus").classList.add("record-meta");metadata($("metaResultStatus"),[caption(c.status),countLabel(c.discovery?.trial_count||0,"Candidate"),c.scripted?"Synthetic Evidence":null]);
  const winner=c.discovery?.trials?.find(t=>t.eligible);
- if(winner)metricComparison(box,"Discovery (selection data)",c.discovery.baseline,winner.score);
- if(c.holdout){const h=c.holdout;metricComparison(box,"Holdout (frozen comparison)",h.baseline,h.candidate);const p=nodes("p","Newly detected problem units: "+h.problem_units_with_new_detection+" · Lost detections: "+h.problem_units_with_lost_detection+" · New acceptable regressions: "+h.new_acceptable_regressions+" · Upper regression bound: "+percent(h.acceptable_regression_upper),"muted");reasons.append(p);for(const reason of h.reasons)reasons.append(nodes("p",reason,"note"))}
+ if(winner||c.holdout)metricComparison(box,winner?[c.discovery.baseline,winner.score]:null,c.holdout?[c.holdout.baseline,c.holdout.candidate]:null);
+ if(c.holdout){const h=c.holdout;const counts=nodes("div",undefined,"signal-strip");for(const [label,value] of [["New Detections",h.problem_units_with_new_detection],["Lost Detections",h.problem_units_with_lost_detection],["False Alarms",h.new_acceptable_regressions],["Regression Bound",percent(h.acceptable_regression_upper)]])counts.append(metric(label,value));reasons.append(counts);for(const reason of h.reasons)reasons.append(nodes("p",reason,"note"))}
  if(c.message)reasons.append(nodes("p",c.message,"note"));
  const before=new Set((c.baseline?.checks||[]).map(x=>x.id));$("metaCandidate").textContent=c.candidate?JSON.stringify(c.candidate.checks.filter(x=>!before.has(x.id)),null,2):"No eligible proposal.";
 }
 for(const which of ["Discovery","Holdout"]){
+ $("meta"+which+"Labels").addEventListener("input",()=>updateLabelCount(which));
  $("meta"+which).onchange=()=>{clearMetaReview();writeMetaLabels(which,[]);if(which==="Discovery")showMetaFields()};
  $("meta"+which+"File").onchange=guard("Importing independent labels…",async()=>{const f=$("meta"+which+"File").files[0];if(f){const parsed=JSON.parse(await f.text());if(!Array.isArray(parsed))throw new Error("Expected a JSON label array.");writeMetaLabels(which,parsed);clearMetaReview();$("meta"+which+"File").value=""}});
  event("meta"+which+"Review",async()=>startMetaReview(which));
@@ -901,14 +1006,14 @@ function renderProject(){
  const project=index.project;
  $("projectEvidence").classList.toggle("hidden",!project);
  if(!project)return;
- $("projectSummary").textContent=project.test_count+" native test candidates and "+project.endpoints.length+" HTTP operations found. Run a candidate with alpha check from the project directory."+(project.contract_cases.length?" Export "+project.contract_cases.length+" runnable contract cases with alpha init --http-fixtures.":"");
+ $("projectSummary").replaceChildren(metric("Test Candidates",displayCount.format(project.test_count)),metric("HTTP Operations",displayCount.format(project.endpoints.length)));if(project.contract_cases.length)$("projectSummary").append(metric("Contract Cases",displayCount.format(project.contract_cases.length)));
  $("instrumentation").textContent=project.instrumentation;
  const profile=project.modality_profile;
  $("modalitySummary").textContent=profile?profile.source_files_scanned+" source files inspected; "+profile.rows_with_payload+" of "+profile.sampled_rows+" sampled observations contained inputs or outputs. Applicability is a heuristic, not a measured quality score.":"No modality evidence available.";
- $("projectModalities").replaceChildren(...(profile?.modalities||[]).map(m=>nodes("li",m.label+" · "+m.applicability+" applicability · "+m.direct_source_files+" direct source files"+(m.sampled_rows?" · "+m.observed_rows+"/"+m.sampled_rows+" observed rows":"")+" — "+m.recommendation)));
+ $("projectModalities").replaceChildren(...(profile?.modalities||[]).map(m=>nodes("li",m.label+" ("+caption(m.applicability)+") — "+m.direct_source_files+" source files"+(m.sampled_rows?", "+m.observed_rows+" / "+m.sampled_rows+" observations":"")+". "+m.recommendation)));
  $("modalityOperations").replaceChildren(...(profile?.operations||[]).map(o=>nodes("li",o.name+" ("+o.rows+" rows): "+(Object.entries(o.observed_modalities).map(([kind,count])=>kind+" "+count+"/"+o.rows).join(", ")||"no modality evidence"))));
  const tests=Object.values(project.suites).flat();
- $("projectTests").replaceChildren(...(tests.length?tests.map(test=>nodes("li",test.method+" · "+test.name+" ("+test.file+":"+test.line+")")):[nodes("li","No suggested suites discovered.","muted")]));
+ $("projectTests").replaceChildren(...(tests.length?tests.map(test=>{const item=nodes("li",undefined,"project-test");item.append(nodes("strong",test.name),nodes("small",caption(test.method)),nodes("small",test.file+":"+test.line));return item}):[nodes("li","No suggested suites discovered.","muted")]));
  $("projectEndpoints").replaceChildren(...project.endpoints.slice(0,20).map(endpoint=>nodes("li",endpoint.method+" "+endpoint.path)));
 }
 function renderStartup(){
@@ -919,11 +1024,11 @@ function renderStartup(){
  $("startupRefresh").disabled=s.status==="loading";
  $("startupRun").hidden=s.status==="source";
  if(s.status==="ready"){
-   $("startupState").textContent=s.observation_count+" observations · "+s.operation_count+" operation groups · "+s.plans.length+" methodologies ready"+(s.omitted_operations?" · "+s.omitted_operations+" additional operation groups not included":"")+(s.truncated?" · bounded sample":"");
+   $("startupState").classList.add("signal-strip");$("startupState").replaceChildren(metric("Observations",displayCount.format(s.observation_count)),metric("Operations",displayCount.format(s.operation_count)),metric("Methodologies",displayCount.format(s.plans.length)));$("startupState").title=(s.omitted_operations?s.omitted_operations+" additional operation groups omitted. ":"")+(s.truncated?"Bounded sample.":"");
    $("startupNote").textContent=(s.content_included?"Captured content is stored locally. ":"Metadata-only sample. ")+(s.semantic_note?s.semantic_note+" ":"")+"Generated criteria are provisional. Bulk runs execute deterministic checks and confidence diagnostics only; model judging requires separate consent.";
-   for(const p of s.plans){const savedPlan=index.plans.find(x=>x.id===p.plan_id);if(!savedPlan)continue;list.append(card(p.title,savedPlan.plan.checks.length+" checks · revision "+savedPlan.revision,saved?.id===p.plan_id,async()=>{await selectSnapshot(s.snapshot_id);loadPlan(savedPlan.plan,savedPlan);view("build")}))}
+   for(const p of s.plans){const savedPlan=index.plans.find(x=>x.id===p.plan_id);if(!savedPlan)continue;list.append(card(p.title,[countLabel(savedPlan.plan.checks.length,"Check"),"v"+savedPlan.revision],saved?.id===p.plan_id,async()=>{await selectSnapshot(s.snapshot_id);loadPlan(savedPlan.plan,savedPlan);view("build")}))}
  }else{
-   $("startupState").textContent=s.message||({loading:otlp?"Reading the OpenTelemetry trace file…":"Reading Langfuse and constructing evaluations…",disabled:"Automatic discovery is disabled. You can still import and construct tests manually.",idle:"Waiting for project discovery."}[s.status]||"No automatically generated suite yet.");
+   $("startupState").classList.remove("signal-strip");$("startupState").textContent=s.status==="source"?"Source Discovery Complete":s.message||({loading:otlp?"Reading the OpenTelemetry trace file…":"Reading Langfuse and constructing evaluations…",disabled:"Automatic discovery is disabled. You can still import and construct tests manually.",idle:"Waiting for project discovery."}[s.status]||"No automatically generated suite yet.");
    $("startupNote").textContent=s.status==="source"?"Run the discovered tests to verify behavior. Source inspection alone cannot measure results or model usage.":otlp?"Alpha reads span metadata from the local export file.":"Alpha uses the current project's Langfuse environment or literal .env settings. It does not send captured content to a model unless explicitly enabled.";
  }
 }
@@ -938,13 +1043,13 @@ async function pollStartup(){
  setTimeout(async()=>{try{await refresh();await pollStartup()}catch(e){status(e.message,true)}},800);
 }
 event("startupRefresh",async()=>{await api("/api/bootstrap/refresh",{});await refresh();autoSelected=false;await chooseStartup()},"Discovering project evaluations…");
-event("startupRun",async()=>{const s=index.startup;if(s?.status!=="ready")throw new Error("No generated suite.");const result=await api("/api/bootstrap/run",{bootstrap_id:s.id});await refresh();if(result.runs.length){await selectRun(result.runs[0].id);$("resultMeta").textContent+=" · "+result.runs.length+" suite runs saved"}}, "Running generated evaluation suites…");
+event("startupRun",async()=>{const s=index.startup;if(s?.status!=="ready")throw new Error("No generated suite.");const result=await api("/api/bootstrap/run",{bootstrap_id:s.id});await refresh();if(result.runs.length){await selectRun(result.runs[0].id);$("resultMeta").append(nodes("span",countLabel(result.runs.length,"Suite Run")))}}, "Running generated evaluation suites…");
 event("startupData",async()=>view("data"));
 let harnessDiscovery=null,harnessInfo=null,harnessResult=null,harnessEvidenceId=null;
 function renderHarnessIndex(){
   refill("harnessSnapshot",index.snapshots||[],x=>x.title);
   if(!harnessDiscovery&&snapshot)$("harnessSnapshot").value=snapshot.id;
-  refill("harnessHistory",index.harness_runs||[],x=>(x.title==="support"?"Support":x.title)+" ("+dateLabel(x.created_at)+")");
+  refill("harnessHistory",index.harness_runs||[],x=>(x.title==="support"?"Support":x.title)+" ("+recordTime(x,index.harness_runs||[])+")");
   if(harnessResult) $("harnessHistory").value=harnessResult.id;
 }
 function harnessSelections(){return [...$("harnessRecipe").querySelectorAll("input:checked")].map(e=>e.value)}
@@ -959,8 +1064,8 @@ function updateHarnessCount(){
   const cases=Math.min(harnessInfo?.dataset.discovery||0,Number($("harnessLimit").value));
   const trials=Number($("harnessTrials").value);
   $("harnessSettingsSummary").textContent=cases+" Cases / "+trials+" "+(trials===1?"Trial":"Trials");
-  const countLabel=$("harnessCount");
-  countLabel.textContent=harnessInfo&&!harnessInfo.scripted&&index.source_only?"Source-Only Mode":displayCount.format(count*cases*trials)+" Planned Discovery Runs";
+  const plannedCount=$("harnessCount");
+  plannedCount.textContent=harnessInfo&&!harnessInfo.scripted&&index.source_only?"Source-Only Mode":countLabel(count*cases*trials,"Planned Discovery Run");
   countLabel.title=displayCount.format(count)+" Variants × "+displayCount.format(cases)+" Cases × "+displayCount.format(trials)+" Trials. Eligible holdout runs follow discovery.";
   $("harnessRun").disabled=!harnessInfo||count<2||!$("harnessTrusted").checked||(!harnessInfo.scripted&&(index.source_only||!$("harnessAllowLive").checked||!$("harnessModel").value.trim()));
 }
@@ -1010,7 +1115,7 @@ async function discoverHarness(){
   $("harnessAdapter").replaceChildren(...harnessDiscovery.adapters.map(a=>new Option(a==="support"?"Built-in Support Fixture":a,a)));
   if(harnessDiscovery.adapters.includes(selected))$("harnessAdapter").value=selected;
   const discoveryStatus=$("harnessDiscoveryStatus");
-  discoveryStatus.textContent=displayCount.format(harnessDiscovery.adapters.length)+" Replay Adapters";
+  discoveryStatus.textContent=countLabel(harnessDiscovery.adapters.length,"Replay Adapter");
   $("harnessGraphSummary").textContent="Graphs ("+displayCount.format(harnessDiscovery.graphs.length)+")";
   discoveryStatus.title="A discovered step requires a supported bypass before it can run.";
   renderHarnessGraphs();await describeHarness();
@@ -1062,7 +1167,7 @@ function renderHarnessResult(){
     const tr=nodes("tr"),name=nodes("td"),button=nodes("button",variantLabel(row));tr.dataset.variant=row.id;if(row.id==="baseline")tr.classList.add("is-baseline");button.setAttribute("aria-pressed","false");button.setAttribute("aria-controls","harnessDetail");button.onclick=()=>{showHarnessEvidence(row);revealHarnessEvidence(false)};name.append(button);
     const quality=nodes("td"),bar=nodes("span",undefined,"quality-track"),fill=nodes("span",undefined,"quality-fill");fill.style.width=(100*(rate||0))+"%";bar.append(fill);quality.append(bar,document.createTextNode(percent(rate)));
     const d=nodes("td",row.id==="baseline"?"—":delta==null?"Incomplete":deltaLabel(delta),delta<0?"fail":delta>0?"pass":"");
-    const cost=row.estimated_cost_usd==null?"—":"$"+row.estimated_cost_usd.toFixed(5);
+    const cost=row.estimated_cost_usd==null?"—":row.estimated_cost_usd>0&&row.estimated_cost_usd<0.00001?"<$0.00001":new Intl.NumberFormat(undefined,{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:5}).format(row.estimated_cost_usd);
     tr.append(name,quality,d,nodes("td",latency(s.median_ms)),nodes("td",cost),nodes("td",s.count+"/"+row.expected_runs),nodes("td",(row.holdout?.decision?.replace(/^./,c=>c.toUpperCase()))||(row.id==="baseline"?"Baseline":"Not Validated")));
     body.append(tr);
   }
@@ -1094,11 +1199,13 @@ function showHarnessEvidence(row){
   const discoveryCases=runs.length>0&&runs.every(run=>/^discovery-\d+$/.test(run.case_id));
   const commonTrial=runs.length>0&&runs.every(run=>run.trial===runs[0].trial);
   const caseHeading=(discoveryCases?"Discovery Case":"Case")+(commonTrial?" (Trial "+(runs[0].trial+1)+")":" / Trial");
+  const failures=new Map();for(const run of runs)for(const check of run.verdict.checks.filter(c=>!c.passed))failures.set(check.name,(failures.get(check.name)||0)+1);
+  if(failures.size){const group=nodes("div",undefined,"check-frequency");group.setAttribute("aria-label","Failed Checks Across Cases");for(const [name,count] of [...failures].sort((a,b)=>b[1]-a[1])){const item=nodes("span");item.append(nodes("b",displayCount.format(count)),document.createTextNode(name));group.append(item)}host.append(group)}
   for(const t of [caseHeading,"Full Harness","Variant","Failed Checks"]){const th=nodes("th",t);th.scope="col";th.setAttribute("role","columnheader");header.append(th)}
   head.append(header);table.append(head);const body=nodes("tbody");body.setAttribute("role","rowgroup");
   for(const run of runs){
-    const b=baseline.get(run.case_id+":"+run.trial),tr=nodes("tr"),checks=nodes("td"),checkLabel=nodes("span","Failed Checks:","mobile-check-label");
-    checkLabel.setAttribute("aria-hidden","true");checks.append(checkLabel,document.createTextNode(run.verdict.checks.filter(c=>!c.passed).map(c=>c.name).join(", ")||"—"));
+    const b=baseline.get(run.case_id+":"+run.trial),tr=nodes("tr"),checks=nodes("td");
+    const failed=run.verdict.checks.filter(c=>!c.passed),failureNames=failed.map(c=>c.name).join(", "),failure=nodes("span",displayCount.format(failed.length),"failed-count"+(failed.length?"":" clear"));failure.tabIndex=0;failure.setAttribute("role","group");failure.setAttribute("aria-label",failed.length?failureNames:"No Failed Checks");attachTooltip(failure,failed.length?failureNames:"No Failed Checks");checks.append(failure);
     const caseCell=nodes("td"),caseName=nodes("span",discoveryCases?run.case_id.slice("discovery-".length):run.case_id,"case-name");
     caseName.title=run.case_id+" / Trial "+(run.trial+1);caseName.setAttribute("aria-label",caseName.title);caseName.setAttribute("role","group");caseName.tabIndex=0;attachTooltip(caseName,caseName.title);caseCell.append(caseName);
     if(!commonTrial)caseCell.append(nodes("small","Trial "+(run.trial+1),"case-trial"));
@@ -1109,6 +1216,10 @@ function showHarnessEvidence(row){
   table.append(body);const tableScroll=nodes("div",undefined,"evidence-table-scroll");tableScroll.tabIndex=0;tableScroll.setAttribute("aria-label","Scrollable paired case evidence");tableScroll.append(table);host.append(tableScroll);
   const detail=nodes("details");detail.append(nodes("summary","Recorded Case Evidence"),nodes("pre",JSON.stringify(runs.map(r=>({case:r.case_id,trial:r.trial,passed:r.verdict.passed,checks:r.verdict.checks,roles:r.trace.map(s=>s.role),elapsed_ms:r.elapsed_ms})),null,2)));host.append(detail);
 }
+initializeHelp();
+setIcon($("newPlan"),"plus","New Methodology");
+setIcon($("metaPrev"),"left","Previous Observation");
+setIcon($("metaNext"),"right","Next Observation");
 setIcon($("refresh"),"refresh","Refresh Snapshots");
 setIcon($("startupRefresh"),"refresh","Rediscover Project Evaluations");
 setIcon($("exportSnapshot"),"download","Download Snapshot JSON");

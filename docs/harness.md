@@ -30,7 +30,8 @@ browser in a development environment, then start a fresh workbench:
 alpha ui --source-only --no-browser --port 8767 --db /tmp/alpha-circuit-check.sqlite
 # In a second terminal:
 python test/harness_browser.py --url http://127.0.0.1:8767/
+python test/workbench_browser.py --url http://127.0.0.1:8767/
 ```
 
 Use a new database path for each test run. Add `--screenshots DIRECTORY` to capture
-desktop, phone, and dark-mode views. The check uses only the scripted support fixture.
+desktop, phone, and dark-mode circuit views or each populated evaluation workspace. The circuit replay uses the scripted support fixture; the workbench replay loads synthetic observations, creates and compares test runs, and exercises the labeled discovery and holdout example. Both check responsive geometry; the circuit replay also measures loading and result transitions.
