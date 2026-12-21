@@ -10,7 +10,7 @@ The goal is to make agent improvements reproducible. Alpha separates discovery f
 
 ## Public benchmark data
 
-[Alpha Evals on Hugging Face](https://huggingface.co/datasets/arao519/alpha-evals) is an MIT-licensed collection of **183 synthetic browser workflow cases** and a small **evaluator-generation benchmark**. Each browser case specifies where the user starts, what they want, and what observable behavior counts as success. The collection covers routine checks such as a download or clipboard round trip as well as multi-step workflows like streaming chat and undoing a reviewed edit.
+[Alpha Evals on Hugging Face](https://huggingface.co/datasets/arao519/alpha-evals) is an MIT-licensed collection of **201 synthetic browser workflow cases** and a small **evaluator-generation benchmark**. Each browser case specifies where the user starts, what they want, and what observable behavior counts as success. The collection covers routine checks such as a download or clipboard round trip as well as multi-step workflows like streaming chat and undoing a reviewed edit. It also includes synthetic regressions derived from browser traces, covering UI layout stability, visual review, semantic metadata and evaluation evidence.
 
 Load the browser cases from the `discovery` split. The cases specify what to test. A browser fixture and a grader exercise the behavior. Use unseen workflows and independently verified outcomes to assess generalization.
 
