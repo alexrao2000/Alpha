@@ -4,6 +4,10 @@ Alpha is an open-source evaluation workbench for agent applications. Use existin
 
 The goal is to make agent improvements reproducible. Alpha separates discovery from holdout, keeps reference outcomes outside the agent runtime, and reports when the evidence is too limited to support a change.
 
+![Alpha harness circuit with the research component selected, paired variant results and case evidence](docs/screenshots/harness-ablation.jpg)
+
+*Built-in scripted development fixture. The displayed pass rates and latencies are fixture measurements.*
+
 ## Public benchmark data
 
 [Alpha Evals on Hugging Face](https://huggingface.co/datasets/arao519/alpha-evals) is an MIT-licensed collection of **183 synthetic browser workflow cases** and a small **evaluator-generation benchmark**. Each browser case specifies where the user starts, what they want, and what observable behavior counts as success. The collection covers routine checks such as a download or clipboard round trip as well as multi-step workflows like streaming chat and undoing a reviewed edit.
@@ -49,10 +53,6 @@ Langfuse account or a collector connection. See [OpenTelemetry file import](docs
 The **Harness** workspace discovers source-registered steps, candidate functions, and trace nesting, then finds compatible local replay adapters. Select components to remove individually, compare them with the full harness using fresh task state, and inspect quality, latency, estimated cost (when priced), and paired case outcomes. See [harness discovery and ablation](docs/harness.md).
 
 The circuit presents measured impacts directly on each component. Select an impact or comparison row to inspect the recorded cases beside the comparison table. Experiment settings can stay collapsed while reviewing evidence. The visual design was developed using [Marble](https://github.com/alexrao2000/Marble).
-
-![Alpha harness circuit with the research component selected, paired variant results and case evidence](docs/screenshots/harness-ablation.jpg)
-
-*Built-in scripted development fixture. The displayed pass rates and latencies are fixture measurements.*
 
 ```sh
 alpha harness discover --project .
