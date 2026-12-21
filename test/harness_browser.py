@@ -79,14 +79,19 @@ with sync_playwright() as p:
     page.evaluate("window.scrollTo(0,0)")
     report["desktop"] = page.evaluate("""() => {
         const circuit=document.querySelector('.circuit-board').getBoundingClientRect(),detail=document.querySelector('#harnessDetail').getBoundingClientRect();
-        return {width:innerWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),circuitAndEvidenceVisible:circuit.top>=0&&detail.bottom<=innerHeight};
+        const visible=selector=>{const r=document.querySelector(selector)?.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;};
+        return {width:innerWidth,height:innerHeight,pageHeight:document.documentElement.scrollHeight,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
+            circuitAndEvidenceVisible:circuit.top>=0&&detail.bottom<=innerHeight,
+            comparisonCoVisible:visible('.circuit-board')&&visible('#harnessResults tbody tr[data-selected=true]')&&visible('#harnessDetail h3')&&visible('#harnessDetail .evidence-stats')};
     }""")
     report["chevrons"].extend(chevrons(page))
     if args.screenshots:
         page.screenshot(path=str(args.screenshots/"Alpha-circuit-desktop.png"),animations="disabled")
     # Verify separate variant selection and evidence restore.
-    page.get_by_role("button",name="Data",exact=True).click()
-    expect(page.locator("#dataView")).to_be_visible()
+    for caption, target in (("Data", "#dataView"), ("Methodologies", "#buildView"),
+                            ("Runs", "#resultsView"), ("Improve tests", "#improveView")):
+        page.get_by_role("button",name=caption,exact=True).click()
+        expect(page.locator(target)).to_be_visible()
     page.get_by_role("button",name="Harness",exact=True).click()
     expect(page.get_by_label("Ablate planner")).to_be_checked()
     page.set_viewport_size({"width":390,"height":844})
@@ -96,16 +101,19 @@ with sync_playwright() as p:
         const tab=e.getBoundingClientRect(), nav=e.parentElement.getBoundingClientRect();
         return tab.left>=nav.left-1 && tab.right<=nav.right+1;
     }""")
-    assert page.locator(".circuit-scroll").evaluate("e=>e.scrollWidth>e.clientWidth")
+    horizontal = page.locator(".circuit-scroll").evaluate("e=>e.scrollWidth>e.clientWidth")
     report["chevrons"].extend(chevrons(page))
     report["phone"] = page.evaluate("() => ({width:innerWidth,height:innerHeight,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),pageHeight:document.documentElement.scrollHeight})")
-    page.locator("#harnessRecipe input").last.focus()
-    expect(page.locator(".circuit-scroll")).to_be_visible()
-    assert page.locator(".circuit-scroll").evaluate("e=>e.scrollLeft>0")
-    page.locator(".circuit-scroll").evaluate("e=>e.scrollLeft=0")
+    last_component = page.locator("#harnessRecipe input").last
+    last_component.focus()
+    expect(last_component).to_be_focused()
+    expect(last_component).to_be_in_viewport()
+    if horizontal:
+        assert page.locator(".circuit-scroll").evaluate("e=>e.scrollLeft>0")
+        page.locator(".circuit-scroll").evaluate("e=>e.scrollLeft=0")
     page.evaluate("window.scrollTo(0,0)")
     if args.screenshots:
-        page.screenshot(path=str(args.screenshots/"Alpha-circuit-mobile.png"),full_page=True,animations="disabled")
+        page.screenshot(path=str(args.screenshots/"Alpha-circuit-mobile.png"),animations="disabled")
     page.reload()
     expect(page.locator("#harnessView")).to_be_visible(timeout=20000)
     expect(page.locator("#harnessResults tbody tr")).to_have_count(5,timeout=20000)
