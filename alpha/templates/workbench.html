@@ -1462,6 +1462,7 @@ function revealHarnessEvidence(fromCircuit){
   }
 }
 function showHarnessEvidence(row){
+  const selectionChanged=harnessEvidenceId!==row.id;
   harnessEvidenceId=row.id;
   for(const tr of $("harnessResults").querySelectorAll("tbody tr")){const selected=tr.dataset.variant===row.id;tr.dataset.selected=String(selected);tr.querySelector("button").setAttribute("aria-pressed",String(selected))}
   renderHarnessImpacts();
@@ -1494,6 +1495,10 @@ function showHarnessEvidence(row){
   }
   table.append(body);const tableScroll=nodes("div",undefined,"evidence-table-scroll");tableScroll.tabIndex=0;tableScroll.setAttribute("aria-label","Scrollable paired case evidence");tableScroll.append(table);host.append(tableScroll);
   const detail=nodes("details");detail.append(nodes("summary","Recorded Case Evidence"),nodes("pre",JSON.stringify(runs.map(r=>({case:r.case_id,trial:r.trial,passed:r.verdict.passed,checks:r.verdict.checks,roles:r.trace.map(s=>s.role),elapsed_ms:r.elapsed_ms})),null,2)));host.append(detail);
+  if(selectionChanged&&matchMedia("(prefers-reduced-motion: no-preference)").matches){
+    for(const animation of host.getAnimations())animation.cancel();
+    host.animate([{opacity:.6},{opacity:1}],{duration:160,easing:"ease-out"});
+  }
 }
 initializeHelp();
 for(const item of document.querySelectorAll("[data-legend-help]"))attachTooltip(item,item.dataset.legendHelp);
