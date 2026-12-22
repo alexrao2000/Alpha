@@ -59,30 +59,65 @@ def run_with_stability(page, before):
 
 def check_experiment_controls(page):
     settings = page.locator('#harnessSettings')
-    summary = settings.locator('summary')
-    assert not settings.evaluate('e => e.open')
-    closed = page.evaluate("""() => {
-        const bounds = selector => {
-            const r = document.querySelector(selector).getBoundingClientRect();
-            return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,centerY:r.top+r.height/2};
-        };
-        return {panel:bounds('.experiment-settings'),summary:bounds('#harnessSettings summary'),
-                trust:bounds('.experiment-controls .check'),count:bounds('#harnessCount'),run:bounds('#harnessRun')};
-    }""")
-    width = page.viewport_size['width']
-    assert closed['summary']['width'] / closed['panel']['width'] > .90, closed
-    assert closed['summary']['height'] >= (40 if width <= 540 else 30), closed
-    assert abs(closed['count']['centerY'] - closed['run']['centerY']) <= 1, closed
-    assert 0 <= closed['run']['left'] - closed['count']['right'] <= 16 or width <= 540, closed
-    if width > 540:
-        assert abs(closed['trust']['centerY'] - closed['run']['centerY']) <= 1, closed
-    summary.click(position={'x': closed['summary']['width'] - 12, 'y': closed['summary']['height'] / 2})
+    trigger = page.locator('#harnessSettingsTrigger')
+    close = page.locator('#harnessSettingsClose')
+    expect(settings).to_be_hidden()
+    trigger.scroll_into_view_if_needed()
+    tooltip_check(trigger)
+    page.mouse.move(0, 0)
+
+    def layout():
+        return page.evaluate("""() => {
+            const selectors=['.circuit-board','.experiment-settings','#harnessResultsPanel','#harnessDetail',
+                             '#harnessResults tbody tr[data-selected=true]'];
+            const regions={};
+            for(const selector of selectors){
+                const element=document.querySelector(selector);
+                if(!element)continue;
+                const r=element.getBoundingClientRect();
+                regions[selector]={left:r.left+scrollX,top:r.top+scrollY,width:r.width,height:r.height};
+            }
+            return {regions,scrollX,scrollY,documentHeight:document.documentElement.scrollHeight};
+        }""")
+
+    closed = layout()
+    trigger.click()
+    expect(trigger).to_have_attribute('aria-expanded','true')
     expect(page.locator('#harnessLimit')).to_be_visible()
-    assert abs(summary.bounding_box()['width'] - closed['summary']['width']) <= 1
-    summary.focus()
-    page.keyboard.press('Enter')
-    expect(page.locator('#harnessLimit')).to_be_hidden()
-    return {'width': width, **closed}
+    popup = settings.bounding_box()
+    assert popup['x'] >= 0 and popup['y'] >= 0, popup
+    viewport = page.viewport_size
+    assert popup['x'] + popup['width'] <= viewport['width'] + 1 and popup['y'] + popup['height'] <= viewport['height'] + 1, popup
+    opened = layout()
+    trials = page.locator('#harnessTrials')
+    old_trials = trials.input_value()
+    old_count = page.locator('#harnessCount strong').inner_text()
+    trials.fill('10' if old_trials != '10' else '1')
+    expect(page.locator('#harnessCount strong')).not_to_have_text(old_count)
+    edited = layout()
+    trials.fill(old_trials)
+    expect(page.locator('#harnessCount strong')).to_have_text(old_count)
+    if args.screenshots and viewport['width'] == 856:
+        page.mouse.move(0, 0)
+        page.screenshot(path=str(args.screenshots/'Alpha-settings-popover-agent-pane.png'),animations='disabled')
+    page.locator('#harnessLimit').focus()
+    page.keyboard.press('Escape')
+    expect(settings).to_be_hidden()
+    expect(trigger).to_have_attribute('aria-expanded','false')
+    expect(trigger).to_be_focused()
+    dismissed = layout()
+    trigger.press('Enter')
+    expect(settings).to_be_visible()
+    close.click()
+    expect(settings).to_be_hidden()
+    closed_again = layout()
+    shifts = [abs(state['regions'][selector][key] - closed['regions'][selector][key])
+              for state in (opened,edited,dismissed,closed_again) for selector in closed['regions'] for key in closed['regions'][selector]]
+    shifts.extend(abs(state[key]-closed[key]) for state in (opened,edited,dismissed,closed_again)
+                  for key in ('scrollX','scrollY','documentHeight'))
+    assert max(shifts) <= 1, (closed, opened, dismissed, closed_again)
+    return {'width':viewport['width'],'height':viewport['height'],'max_shift_px':max(shifts),
+            'closed':closed,'open':opened,'edited':edited,'popover':popup}
 
 
 def check_pane_layout(page, width, height):
@@ -121,7 +156,7 @@ def check_impact_tooltip(page):
     expect(tooltip).to_be_visible()
     expect(tooltip).to_contain_text('Quality Change: 0 pp')
     assert tooltip.bounding_box()['y'] + tooltip.bounding_box()['height'] <= control.bounding_box()['y'] + 1
-    assert tooltip.bounding_box()['y'] + tooltip.bounding_box()['height'] <= page.locator('#harnessSettings summary').bounding_box()['y']
+    assert tooltip.bounding_box()['y'] + tooltip.bounding_box()['height'] <= page.locator('.experiment-settings').bounding_box()['y']
     page.mouse.move(0, 0)
     control.focus()
     expect(tooltip).to_be_visible()
@@ -181,11 +216,11 @@ with sync_playwright() as p:
     page.locator("#harnessSelectAll").click()
     expect(page.locator("#harnessRecipe input:checked")).to_have_count(4)
     report["cases"].append("fixed component, native keyboard selection and select-all")
-    page.locator("#harnessSettings summary").click()
+    page.locator("#harnessSettingsTrigger").click()
     page.locator("#harnessLimit").fill("5")
-    page.locator("#harnessSettings summary").click()
+    page.locator("#harnessSettingsClose").click()
     report["layout_stability"].append(run_with_stability(page,initial))
-    assert not page.locator("#harnessSettings").evaluate("e=>e.open")
+    assert not page.locator("#harnessSettings").evaluate("e=>e.matches(':popover-open')")
     tooltip_check(page.locator("#harnessExport"))
     expect(page.locator("#harnessCount strong")).to_have_text("25")
     expect(page.locator("#harnessCount small")).to_have_text("Planned Runs")
@@ -196,12 +231,12 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Improve Tests",exact=True)).to_be_visible()
     report["convention_checks"]["title_case"]=True
     report["convention_checks"]["familiar_icon_actions"]=True
-    page.locator("#harnessSettings summary").click()
+    page.locator("#harnessSettingsTrigger").click()
     expect(page.locator("#harnessLimit")).to_be_visible()
-    page.locator("#harnessSettings summary").click()
+    page.locator("#harnessSettingsClose").click()
     report["experiment_geometry"].append(check_experiment_controls(page))
     check_impact_tooltip(page)
-    report["cases"].append("scripted ablation, full-width accessible settings disclosure and grouped run controls")
+    report["cases"].append("scripted ablation, keyboard-accessible settings popover and invariant comparison geometry")
     expect(page.get_by_role("button",name="Inspect Remove reviewer result")).to_contain_text("-40 pp")
     page.get_by_role("button",name="Inspect Remove reviewer result").click()
     expect(page.locator("#harnessDetail .evidence-stat").filter(has_text="Regressions").locator("strong")).to_have_text("2")
@@ -307,6 +342,27 @@ with sync_playwright() as p:
     phone_initial=enter_recipe(phone)
     report["layout_stability"].append(run_with_stability(phone, phone_initial))
     phone.close()
+    live=browser.new_page(viewport={"width":856,"height":828},reduced_motion="reduce")
+    open_fixture(live)
+    enter_recipe(live)
+    live.locator('#harnessAdapter').select_option('integrations/crewai-self-review/adapter.json')
+    expect(live.locator('#harnessLive')).not_to_have_class('stack hidden',timeout=20000)
+    expect(live.locator('#status')).to_have_text('Ready',timeout=20000)
+    live.locator('#harnessSettingsTrigger').scroll_into_view_if_needed()
+    base=circuit_bounds(live)
+    live.locator('#harnessSettingsTrigger').click()
+    expect(live.locator('#harnessModel')).to_be_visible()
+    expect(live.locator('#harnessAllowLive')).not_to_be_checked()
+    expect(live.locator('#harnessRun')).to_be_disabled()
+    live.locator('#harnessLive summary').click()
+    expect(live.locator('#harnessPrices')).to_be_visible()
+    live.wait_for_function("""() => {const r=document.getElementById('harnessSettings').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1}""",timeout=2000)
+    assert circuit_bounds(live)==base
+    live.keyboard.press('Escape')
+    expect(live.locator('#harnessSettings')).to_be_hidden()
+    assert circuit_bounds(live)==base
+    live.close()
+    report["cases"].append("nested live configuration stays contained; no model run or consent, no page movement")
     report["cases"].append("stable circuit and neighboring settings through delayed recipe and results at both widths")
     report["cases"].append("view switching, phone circuit overflow, centered dropdowns and reload restoration")
     report["passed"] = True
