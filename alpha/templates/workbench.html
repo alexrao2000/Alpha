@@ -891,6 +891,13 @@ label :is(input,textarea,select){font:600 13px/1.35 system-ui,sans-serif;color:#
   body[data-view="harness"] header nav button{padding:6px 7px;font-size:12px}
   #harnessView .harness-discovery-foot>p{flex-basis:auto}
 }
+
+/* State transitions preserve the workbench layout and respect reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes workbench-view-enter{from{opacity:.55}to{opacity:1}}
+  #dataView:not(.hidden),#buildView:not(.hidden),#resultsView:not(.hidden),#improveView:not(.hidden),#harnessView:not(.hidden){animation:workbench-view-enter 170ms ease-out}
+  nav button{transition:background-color 170ms ease-out,border-color 170ms ease-out,color 170ms ease-out,box-shadow 170ms ease-out}
+}
 </style>
 </head>
 <body>
