@@ -99,6 +99,53 @@ apply it. The [SDK integration](https://langfuse.com/integrations/model-provider
 can capture prompts and responses. Custom tool and state transitions
 require their own instrumentation.
 
+## Inspect a browser activity capture
+
+The experimental HAR importer supports local investigation of activity from
+cloud browser agents, including sessions started in a web app. It recognizes
+explicit structured browser/computer-use records and browser tool messages in
+JSON, SSE, NDJSON and received WebSocket data when the HAR contains them. The
+recognizers have synthetic test coverage. The actual ChatGPT web replay schema
+and completeness of its network capture still require validation.
+
+To collect a sample, open your own completed browser-agent conversation in
+Chrome, open DevTools, and select Network. Enable Preserve log, reload the
+conversation, and open its browser activity/replay view. Export the network
+log using **Save all as HAR (sanitized)**. See the
+[Chrome network documentation](https://developer.chrome.com/docs/devtools/network/reference#save-as-har).
+Keep the capture and generated files private, since even sanitized HAR exports
+can contain sensitive conversation and response content.
+
+```sh
+alpha import-browser-har /path/to/session.har --out runs/browser-capture
+alpha ui --otel-file runs/browser-capture/traces.otlp.json
+```
+
+The output directory must be new. Alpha reads the supplied file offline.
+It produces:
+
+- `report.json` with response-body and structured-record coverage, deduplication
+  counts, screenshot availability and hints about unrecognized browser schemas.
+- `browser-records.jsonl` with observed record metadata, hashed identities,
+  source entry/frame and JSON pointer, and screenshot availability.
+- `traces.otlp.json` with grouped activity metadata for the local workbench.
+
+Add `--include-content` when the captured tool arguments/results, user
+requests and recovered screenshots are needed for private evaluation
+development. Alpha adds `user-requests.jsonl` and `screenshots/`, and includes
+the observed arguments and results in the records. A screenshot must be
+explicitly referenced by a recognized browser record and present in the
+capture as embedded image data or a matching image response. Header and
+cookie data are excluded from these outputs.
+
+Zero recognized records means the importer has insufficient evidence to
+identify browser actions. HAR exports can omit response bodies, streaming
+messages and images. Source request times indicate when a record was
+retrieved. Activity timestamps depend on explicit fields in the record.
+Imported evidence supports retrospective metadata checks and case authoring.
+Task success labels and fresh-state replay fixtures need independent
+verification before using them to assess model performance.
+
 ## Check the evaluator
 
 Alpha distinguishes three research questions:

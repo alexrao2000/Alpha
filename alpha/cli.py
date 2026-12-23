@@ -76,6 +76,10 @@ def parser() -> argparse.ArgumentParser:
     check.add_argument('--project', type=Path, default=Path.cwd())
     check.add_argument('--name', help='Exact case name for Node tests')
     check.add_argument('--timeout', type=int, default=120)
+    browser_har = commands.add_parser('import-browser-har', help='Inspect a local browser HAR for recoverable trace evidence')
+    browser_har.add_argument('file', type=Path)
+    browser_har.add_argument('--out', type=Path, required=True, help='New output directory')
+    browser_har.add_argument('--include-content', action='store_true', help='Save captured evidence and screenshots locally')
     receiver = commands.add_parser('receive-otlp', help='Receive metadata-only OTLP/HTTP JSON on localhost')
     receiver.add_argument('--out', type=Path, required=True)
     receiver.add_argument('--port', type=int, default=4318)
@@ -707,6 +711,15 @@ def main(argv=None) -> int:
         try:
             references = json.loads(args.references.read_text(encoding='utf-8')) if args.references else None
             result = validation_plan(json.loads(args.plan.read_text(encoding='utf-8')), references)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0
+        except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command == 'import-browser-har':
+        from .browser_har import import_har
+        try:
+            result = import_har(args.file, args.out, include_content=args.include_content)
             print(json.dumps(result, indent=2, ensure_ascii=False))
             return 0
         except (ValueError, OSError) as error:

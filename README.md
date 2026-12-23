@@ -50,6 +50,13 @@ With a local OpenTelemetry trace export, run `alpha ui --otel-file traces.jsonl`
 Alpha generates and runs metadata checks from OTLP JSON or JSONL without a
 Langfuse account or a collector connection. See [OpenTelemetry file import](docs/workbench.md#open-a-local-opentelemetry-export).
 
+For a browser activity capture saved locally as HAR, the experimental
+`alpha import-browser-har capture.har --out runs/browser-capture` command
+reports recoverable structured actions and screenshot coverage. The generated
+OTLP file opens in the workbench for metadata checks. See
+[browser capture import](docs/project-evaluation.md#inspect-a-browser-activity-capture)
+for the capture workflow, evidence formats, and validation limits.
+
 The **Harness** workspace discovers source-registered steps, candidate functions, and trace nesting, then finds compatible local replay adapters. Select components to remove individually, compare them with the full harness using fresh task state, and inspect quality, latency, estimated cost (when priced), and paired case outcomes. See [harness discovery and ablation](docs/harness.md).
 
 The circuit presents measured impacts directly on each component. Select an impact or comparison row to inspect the recorded cases in the inspector beside the circuit. Experiment settings can stay collapsed while reviewing evidence. The visual design was developed using [Marble](https://github.com/alexrao2000/Marble), including two autonomous critique and revision cycles evaluated against scripted browser workflows and blind visual comparison.
