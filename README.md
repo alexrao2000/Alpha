@@ -145,6 +145,16 @@ Install the CLI once:
 python3 -m pip install -e .
 ```
 
+### Optional desktop browser collection
+
+To turn completed local Codex browser tasks into private regression cases, run
+`alpha setup --desktop-browser` after installing. Then run
+`alpha desktop-browser collect` or use the [desktop setup guide](docs/desktop-browser-setup.md)
+to schedule collection and case authoring in a local Codex chat. Setup records
+the source directory. Collection starts only when you run the collector.
+
+### Qualitative commands
+
 These optional commands use the most recent saved experiment in `./runs` unless you pass a run directory or `experiment.json`:
 
 | Command | What it does |
