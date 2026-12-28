@@ -166,6 +166,35 @@ alpha ui --otel-file runs/browser-capture/traces.otlp.json
 Use independently verified expected outcomes and fresh starting states to
 build replay cases and assess model performance.
 
+### Draft browser regression cases
+
+```sh
+alpha browser-evals /path/to/session.har --out runs/browser-evals
+alpha browser-evals /path/to/har-inbox --out runs/browser-evals
+```
+
+Use a dedicated inbox for exports you want processed. Alpha scans its
+top-level `.har` files and creates one bundle per capture hash. Repeating
+the command reuses completed bundles. It reads the exported file locally
+and never runs recorded scripts or opens the sites in the capture.
+
+The extractor matches supported patterns in linked web exchanges. It uses
+message times to distinguish earlier instructions from later corrections.
+Current templates cover inbox consent, restoring read status with uncertain
+history, scope changes, missing activity, date boundaries and selection
+timeouts. A new pattern needs its own reviewed template.
+
+- `cases.json` contains synthetic discovery tasks, initial states, permitted
+  actions and expected outcomes. Related cases share an evaluation unit.
+- `scripted-actions.json` supplies a correct and a deliberately faulty
+  sequence per case for a compatible browser fixture runner.
+- `evidence.json` links cases to hashed calls and prompt locations. Check
+  `unmatched_exchanges` and `unlinked_calls` for evidence needing review.
+
+The templates supply the synthetic starting states and expected results.
+They do not recover historical account state. Keep the evidence local and
+review the synthetic tasks before using them for model comparisons.
+
 ## Check the evaluator
 
 Alpha distinguishes three research questions:

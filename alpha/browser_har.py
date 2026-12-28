@@ -356,7 +356,7 @@ def trace_export(records, capture_sha):
     return {"resourceSpans": [{"scopeSpans": [{"spans": spans}]}]}
 
 
-def import_har(path: Path, out: Path, *, include_content=False):
+def read_har(path: Path):
     if path.stat().st_size > MAX_HAR_BYTES:
         raise ValueError("HAR exceeds 256 MiB. Export a smaller filtered capture.")
     raw = path.read_bytes()
@@ -367,8 +367,6 @@ def import_har(path: Path, out: Path, *, include_content=False):
         raise ValueError("Expected a HAR JSON file containing log.entries.") from None
     if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
         raise ValueError("HAR entries must be an array of objects.")
-    if out.exists():
-        raise ValueError("Choose a new output directory.")
     counts = Counter()
     image_responses = {}
     downloads = {}
@@ -417,6 +415,7 @@ def import_har(path: Path, out: Path, *, include_content=False):
                                               "pointer": pointer}, "text": text}
                         exchange = object_or_empty(node.get("metadata")).get("turn_exchange_id")
                         if isinstance(exchange, str) and exchange:
+                            request["event_time_ns"] = timestamp_ns(node.get("create_time"))
                             request["exchange_id"] = digest(exchange.encode())
                             web_requests.setdefault(digest(json_bytes([exchange, node.get("id"), text])), request)
                         else:
@@ -479,8 +478,7 @@ def import_har(path: Path, out: Path, *, include_content=False):
                     for item, ref in zip(record["screenshots"], sorted(references)):
                         if ref in downloads:
                             item["download_entries"] = [i for i, _ in downloads[ref]]
-                if include_content:
-                    record["content"] = {"title": node.get("title"), "arguments": arguments, "output": output}
+                record["content"] = {"title": node.get("title"), "arguments": arguments, "output": output}
                 records[key] = record
             if found:
                 requests.extend(doc_requests)
@@ -508,10 +506,21 @@ def import_har(path: Path, out: Path, *, include_content=False):
         "unknown_browser_fields": dict(field_hints.most_common(50)),
         "user_request_records": len(requests),
         "linked_exchanges": len(exchanges),
-        "content_included": include_content,
         "coverage": "recognized_browser_records" if rows else "no_recognized_browser_records",
         "evaluation_status": "requires independent expected outcomes",
     }
+    return report, rows, requests, assets
+
+
+def import_har(path: Path, out: Path, *, include_content=False):
+    if out.exists():
+        raise ValueError("Choose a new output directory.")
+    report, rows, requests, assets = read_har(path)
+    report["content_included"] = include_content
+    if not include_content:
+        for row in rows:
+            del row["content"]
+    capture_sha = report["capture_sha256"]
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     if include_content:
         images = out / "screenshots"

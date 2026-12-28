@@ -56,6 +56,8 @@ reports recoverable structured actions and screenshot coverage. The generated
 OTLP file opens in the workbench for metadata checks. See
 [browser capture import](docs/project-evaluation.md#inspect-a-browser-activity-capture)
 for the capture workflow, evidence formats, and validation limits.
+Use `alpha browser-evals /path/to/har-inbox --out runs/browser-evals` to
+draft synthetic discovery cases from supported web browser exchanges.
 
 The **Harness** workspace discovers source-registered steps, candidate functions, and trace nesting, then finds compatible local replay adapters. Select components to remove individually, compare them with the full harness using fresh task state, and inspect quality, latency, estimated cost (when priced), and paired case outcomes. See [harness discovery and ablation](docs/harness.md).
 

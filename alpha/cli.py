@@ -80,6 +80,9 @@ def parser() -> argparse.ArgumentParser:
     browser_har.add_argument('file', type=Path)
     browser_har.add_argument('--out', type=Path, required=True, help='New output directory')
     browser_har.add_argument('--include-content', action='store_true', help='Save captured evidence and screenshots locally')
+    browser_evals = commands.add_parser('browser-evals', help='Draft synthetic browser cases from a HAR or dedicated inbox')
+    browser_evals.add_argument('source', type=Path)
+    browser_evals.add_argument('--out', type=Path, required=True)
     receiver = commands.add_parser('receive-otlp', help='Receive metadata-only OTLP/HTTP JSON on localhost')
     receiver.add_argument('--out', type=Path, required=True)
     receiver.add_argument('--port', type=int, default=4318)
@@ -712,6 +715,14 @@ def main(argv=None) -> int:
             references = json.loads(args.references.read_text(encoding='utf-8')) if args.references else None
             result = validation_plan(json.loads(args.plan.read_text(encoding='utf-8')), references)
             print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0
+        except (ValueError, OSError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
+    if args.command == 'browser-evals':
+        from .browser_cases import collect
+        try:
+            print(json.dumps(collect(args.source, args.out), indent=2))
             return 0
         except (ValueError, OSError) as error:
             print(f'Alpha: {error}', file=sys.stderr)

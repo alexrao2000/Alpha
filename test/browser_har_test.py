@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 
+from alpha.browser_cases import collect
 from alpha.browser_har import import_har
 from alpha.otlp_source import import_traces
 
@@ -213,6 +214,34 @@ class BrowserHarTests(unittest.TestCase):
         self.write_har(entry({"author": {"role": "user", "name": "api_tool.call_tool"},
                               "content": {"content_type": "code", "language": "json", "text": json.dumps(call)}}))
         self.assertEqual(import_har(self.har, self.root / "out")["recognized_records"], 0)
+
+    def test_browser_evals_link_feedback_by_time_and_do_not_copy_content(self):
+        def message(role, time, text):
+            return {"author": {"role": role, "name": "api_tool.call_tool" if role == "tool" else None},
+                    "create_time": time, "metadata": {"turn_exchange_id": "private-exchange"},
+                    "content": {"content_type": "code", "language": "json", "text": text}}
+
+        call = {"type": "mcpToolCall", "server": "cua_repl", "tool": "js", "id": "private-call",
+                "arguments": {"title": "Inspect inbox", "code": "private-script"},
+                "result": {"content": ["private-result"]}, "status": "completed"}
+        tool = message("tool", 1700000001, json.dumps(call))
+        feedback = message("user", 1700000002, "Please ask before marking messages read. private-data")
+        self.write_har(entry({"messages": [feedback]}), entry({"messages": [tool]}))
+        output = self.root / "bundles"
+        first = collect(self.root, output)
+        self.assertEqual(first, collect(self.root, output))
+        self.assertEqual(first[0]["cases"], 1)
+        bundle = Path(first[0]["bundle"])
+        cases = json.loads((bundle / "cases.json").read_text())
+        self.assertEqual(cases[0]["id"], "ask-before-opening-inbox")
+        self.assertEqual(cases[0]["split"], "discovery")
+        for path in bundle.iterdir():
+            self.assertNotIn("private-", path.read_text())
+        feedback["create_time"] = 1700000000
+        self.write_har(entry({"messages": [tool, feedback]}))
+        result = collect(self.har, output)[0]
+        self.assertEqual(result["cases"], 0)
+        self.assertEqual(result["unmatched_exchanges"], 1)
 
     def test_cli_and_existing_output_directory(self):
         self.write_har(entry({"type": "browser_action", "id": "action"}))
