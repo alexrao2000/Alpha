@@ -31,6 +31,21 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog='alpha', description='Measure the value of each agent step.')
     commands = result.add_subparsers(dest='command')
     commands.add_parser('help')
+    setup = commands.add_parser('setup', help='Configure optional local workflows')
+    setup.add_argument('--desktop-browser', action='store_true', required=True,
+                       help='Enable private collection of completed local Codex browser tasks')
+    setup.add_argument('--sessions-dir', type=Path, help='Override the local Codex session directory')
+    desktop = commands.add_parser('desktop-browser', help='Collect and test local browser workflows')
+    for command in (setup, desktop):
+        command.add_argument('--data-dir', type=Path, default=Path.home() / '.alpha' / 'desktop-browser',
+                             help='Private storage directory (default ~/.alpha/desktop-browser)')
+    operations = desktop.add_subparsers(dest='operation', required=True)
+    operations.add_parser('collect', help='Scan local sessions for new completed browser turns')
+    operations.add_parser('pending', help='List turns awaiting a decision')
+    submit = operations.add_parser('submit', help='Validate and save a synthetic case decision')
+    submit.add_argument('decision', type=Path)
+    operations.add_parser('check', help='Rebuild and test all scripted cases')
+    operations.add_parser('retain', help='Remove processed capture copies older than 30 days')
     ui = commands.add_parser('ui', help='Open the local evaluation workbench in your browser')
     ui.add_argument('--port', type=int, default=8765)
     ui.add_argument('--db', type=Path, help='Local database; defaults to a separate workspace for each trace source')
@@ -562,6 +577,18 @@ def main(argv=None) -> int:
     if args.command in (None, 'help'):
         arguments.print_help()
         return 0
+    if args.command in ('setup', 'desktop-browser'):
+        from .desktop_browser import default_sessions, run as run_desktop, setup
+        try:
+            if args.command == 'setup':
+                result = setup(args.data_dir, args.sessions_dir or default_sessions())
+            else:
+                result = run_desktop(args.data_dir, args.operation, getattr(args, 'decision', None))
+            print(json.dumps(result, indent=2))
+            return 0
+        except (ValueError, OSError, TypeError, KeyError, OverflowError) as error:
+            print(f'Alpha: {error}', file=sys.stderr)
+            return 1
     if args.command == 'ui':
         from .workbench import serve
         from .bootstrap import default_database
