@@ -158,6 +158,62 @@ class BrowserHarTests(unittest.TestCase):
         self.assertEqual(report["kinds"], {"browser_tool_message": 1, "browser_tool_result_message": 1})
         self.assertEqual(report["distinct_available_images"], 1)
 
+    def test_paginated_web_messages_and_captured_download(self):
+        call = {"type": "mcpToolCall", "id": "synthetic-call", "server": "cua_repl", "tool": "js",
+                "arguments": {"code": "synthetic-argument"}, "result": {"content": ["synthetic-result"]},
+                "status": "failed", "durationMs": 120}
+        metadata = {"turn_exchange_id": "synthetic-exchange", "flora_browser_screenshots": [
+            {"image_asset_pointer": {"content_type": "image_asset_pointer",
+                                     "asset_pointer": "sediment://file_example"}},
+            {"image_asset_pointer": {"content_type": "image_asset_pointer",
+                                     "asset_pointer": "sediment://file_missing"}},
+        ]}
+        message = {"author": {"role": "tool", "name": "api_tool.call_tool"}, "metadata": metadata,
+                   "create_time": 1700000000, "content": {"content_type": "code", "language": "json",
+                                                         "text": json.dumps(call)}}
+        user = {"id": "user-message", "author": {"role": "user"}, "content": {"parts": ["synthetic-prompt"]},
+                "metadata": {"turn_exchange_id": "synthetic-exchange"}}
+        other = {**message, "content": {**message["content"], "text": json.dumps({**call, "server": "other"})}}
+        self.write_har(
+            entry({"messages": [message, other]}),
+            entry({"conversation_id": "example", "messages": [message, user, user]}),
+            entry({"download_url": IMAGE}, url="https://example.test/backend-api/files/download/file_example"),
+            entry(PNG, "image/png", url=IMAGE, encoded=True),
+            entry(PNG, "image/png", url=UNRELATED, encoded=True),
+        )
+        out = self.root / "metadata"
+        report = import_har(self.har, out)
+        self.assertEqual(report["recognized_records"], 1)
+        self.assertEqual(report["duplicate_observations"], 1)
+        self.assertEqual(report["statuses"], {"failed": 1})
+        self.assertEqual(report["user_request_records"], 1)
+        self.assertEqual(report["unavailable_image_references"], 1)
+        self.assertEqual(report["unlinked_image_responses"], 1)
+        for file in out.iterdir():
+            self.assertNotIn("synthetic-", file.read_text())
+            self.assertNotIn(IMAGE, file.read_text())
+        full = self.root / "full"
+        import_har(self.har, full, include_content=True)
+        row, = self.read_records(full)
+        self.assertEqual(row["duration_ms"], 120)
+        self.assertEqual(row["content"]["output"], call["result"])
+        self.assertEqual(row["content"]["arguments"], call["arguments"])
+        self.assertEqual(len(row["sources"]), 2)
+        prompt = json.loads((full / "user-requests.jsonl").read_text())
+        self.assertEqual(prompt["exchange_id"], row["exchange_id"])
+        shot = next(s for s in row["screenshots"] if s["status"] == "available")
+        self.assertEqual(shot["download_entries"], [2])
+        self.assertEqual(shot["response_entries"], [3])
+        self.assertEqual((full / shot["file"]).read_bytes(), PNG)
+        spans = import_traces(full / "traces.otlp.json")["rows"]
+        self.assertEqual([s["level"] for s in spans if s["type"] == "TOOL"], ["ERROR"])
+
+    def test_web_call_json_in_user_text_is_not_activity(self):
+        call = {"type": "mcpToolCall", "server": "cua_repl", "tool": "js", "id": "example"}
+        self.write_har(entry({"author": {"role": "user", "name": "api_tool.call_tool"},
+                              "content": {"content_type": "code", "language": "json", "text": json.dumps(call)}}))
+        self.assertEqual(import_har(self.har, self.root / "out")["recognized_records"], 0)
+
     def test_cli_and_existing_output_directory(self):
         self.write_har(entry({"type": "browser_action", "id": "action"}))
         output = self.root / "cli"

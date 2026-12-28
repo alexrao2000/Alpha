@@ -1,7 +1,7 @@
 """Inspect a user-supplied browser network capture without making any requests.
 
-The consumer replay schema is unverified. Only explicit structured browser or
-computer-use markers count as evidence; unknown shapes remain discovery hints.
+Only explicit structured browser or computer-use markers count as evidence.
+Unknown shapes remain discovery hints.
 """
 
 from collections import Counter
@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 
 
 MAX_HAR_BYTES = 256 * 1024 * 1024
@@ -162,6 +163,51 @@ def marker(node):
         if isinstance(value, str):
             return value
     return ""
+
+
+def web_browser_call(node):
+    """Decode the structured tool envelope inside a web conversation message."""
+    author = object_or_empty(node.get("author"))
+    content = object_or_empty(node.get("content"))
+    if (author.get("role") != "tool" or author.get("name") != "api_tool.call_tool"
+            or content.get("content_type") != "code" or content.get("language") != "json"
+            or not isinstance(content.get("text"), str)):
+        return None
+    call = decode_json(content["text"])
+    if (isinstance(call, dict) and call.get("type") == "mcpToolCall"
+            and call.get("server") == "cua_repl" and call.get("tool") == "js"
+            and isinstance(call.get("id"), str) and call["id"]):
+        return call
+    return None
+
+
+def web_screenshots(metadata):
+    shots = metadata.get("flora_browser_screenshots")
+    if isinstance(shots, list):
+        for shot in shots:
+            pointer = object_or_empty(object_or_empty(shot).get("image_asset_pointer"))
+            ref = pointer.get("asset_pointer")
+            if pointer.get("content_type") == "image_asset_pointer" and isinstance(ref, str) and ref:
+                yield ref
+
+
+def captured_download(entry, data, mime):
+    """Link an asset pointer only through an exact download response in this HAR."""
+    if data is None or not mime.endswith("json"):
+        return None
+    url = object_or_empty(entry.get("request")).get("url")
+    if not isinstance(url, str):
+        return None
+    try:
+        path = urlsplit(url).path
+    except ValueError:
+        return None
+    match = re.fullmatch(r"/backend-api/files/download/(file_[a-zA-Z0-9_-]+)", path)
+    if match:
+        info = object_or_empty(decode_json(data))
+        if isinstance(info.get("download_url"), str):
+            return "sediment://" + match[1], info["download_url"]
+    return None
 
 
 def classify(node):
@@ -325,11 +371,13 @@ def import_har(path: Path, out: Path, *, include_content=False):
         raise ValueError("Choose a new output directory.")
     counts = Counter()
     image_responses = {}
+    downloads = {}
     image_entries = set()
     assets = {}
     linked_entries = set()
     records = {}
     requests = []
+    web_requests = {}
     hints = Counter()
     field_hints = Counter()
     for index, entry in enumerate(entries):
@@ -342,27 +390,48 @@ def import_har(path: Path, out: Path, *, include_content=False):
         if data is not None and mime.startswith("image/") and image_extension(data) and isinstance(url, str):
             image_responses.setdefault(url, []).append((index, data))
             image_entries.add(index)
+        elif link := captured_download(entry, data, mime):
+            ref, download_url = link
+            downloads.setdefault(ref, []).append((index, download_url))
+    for ref, links in downloads.items():
+        image_responses[ref] = [candidate for _, url in links for candidate in image_responses.get(url, [])]
     for index, entry in enumerate(entries):
         data, mime = body(entry)
         for carrier, frame, value in documents(entry, data, mime, counts):
             found = False
             doc_requests = []
             for node, pointer, context in nodes(value, stop_at_browser=True):
-                kind = classify(node)
+                call = web_browser_call(node)
+                kind = "web_browser_tool_call" if call else classify(node)
                 if kind is None:
                     hint = marker(node)
                     if SCHEMA_HINT.fullmatch(hint) and re.search("browser|computer", hint, re.I):
                         hints[hint] += 1
                     for field in node:
+                        if field == "flora_browser_screenshots":
+                            continue
                         if SCHEMA_HINT.fullmatch(field) and re.search("browser|computer", field, re.I):
                             field_hints[field] += 1
                     if text := user_text(node):
-                        doc_requests.append({"source": {"entry": index, "carrier": carrier, "frame": frame,
-                                                        "pointer": pointer}, "text": text})
+                        request = {"source": {"entry": index, "carrier": carrier, "frame": frame,
+                                              "pointer": pointer}, "text": text}
+                        exchange = object_or_empty(node.get("metadata")).get("turn_exchange_id")
+                        if isinstance(exchange, str) and exchange:
+                            request["exchange_id"] = digest(exchange.encode())
+                            web_requests.setdefault(digest(json_bytes([exchange, node.get("id"), text])), request)
+                        else:
+                            doc_requests.append(request)
                     continue
-                found = True
+                if not call:
+                    found = True
                 fingerprint = digest(json_bytes(node))
-                raw_id = first_value(node, ("call_id", "item_id", "id"))
+                metadata = object_or_empty(node.get("metadata"))
+                if call:
+                    # Paginated responses may omit the enclosing conversation ID.
+                    context = {}
+                    raw_id = call["id"]
+                else:
+                    raw_id = first_value(node, ("call_id", "item_id", "id"))
                 identity = digest(json_bytes([context, raw_id if isinstance(raw_id, str) and raw_id else fingerprint]))
                 source = {"entry": index, "carrier": carrier, "frame": frame, "pointer": pointer}
                 if request_time := timestamp_ns(entry.get("startedDateTime")):
@@ -385,6 +454,11 @@ def import_har(path: Path, out: Path, *, include_content=False):
                     references = set(screenshot_references(output))
                     references.update(screenshot_references({"screenshot": node.get("screenshot")}))
                 status = node.get("status")
+                if call:
+                    arguments = call.get("arguments")
+                    output = call.get("result")
+                    status = call.get("status")
+                    references.update(web_screenshots(metadata))
                 record = {
                     "activity_id": identity, "payload_sha256": fingerprint, "kind": kind,
                     "status": status if status in ("in_progress", "completed", "failed", "incomplete", "error", "success", "succeeded", "cancelled") else None,
@@ -394,12 +468,27 @@ def import_har(path: Path, out: Path, *, include_content=False):
                     "end_time_ns": timestamp_ns(node.get("completed_at_ms"), True) or timestamp_ns(node.get("completed_at")),
                     "screenshots": [artifact(ref, image_responses, assets, linked_entries) for ref in sorted(references)],
                 }
+                if call:
+                    exchange = metadata.get("turn_exchange_id")
+                    if isinstance(exchange, str) and exchange:
+                        record["exchange_id"] = digest(exchange.encode())
+                    record["event_time_ns"] = timestamp_ns(node.get("create_time"))
+                    duration = call.get("durationMs")
+                    if type(duration) is int and duration >= 0:
+                        record["duration_ms"] = duration
+                    for item, ref in zip(record["screenshots"], sorted(references)):
+                        if ref in downloads:
+                            item["download_entries"] = [i for i, _ in downloads[ref]]
                 if include_content:
                     record["content"] = {"title": node.get("title"), "arguments": arguments, "output": output}
                 records[key] = record
             if found:
                 requests.extend(doc_requests)
     rows = list(records.values())
+    exchanges = {row["exchange_id"] for row in rows if "exchange_id" in row}
+    requests.extend(request for request in web_requests.values() if request["exchange_id"] in exchanges)
+    if rows and all(row["kind"] == "web_browser_tool_call" and row["event_time_ns"] for row in rows):
+        rows.sort(key=lambda row: int(row["event_time_ns"]))
     screenshot_results = [asset for row in rows for asset in row["screenshots"]]
     report = {
         "source": "browser_har", "capture_sha256": capture_sha, "entries": len(entries),
@@ -408,6 +497,7 @@ def import_har(path: Path, out: Path, *, include_content=False):
                                         "invalid_json_bodies", "duplicate_observations")},
         "recognized_records": len(rows), "logical_items": len({row["activity_id"] for row in rows}),
         "kinds": dict(Counter(row["kind"] for row in rows)),
+        "statuses": dict(Counter(row["status"] for row in rows if row["status"])),
         "records_with_arguments": sum(row["has_arguments"] for row in rows),
         "records_with_outputs": sum(row["has_output"] for row in rows),
         "screenshot_references": len(screenshot_results),
@@ -417,6 +507,7 @@ def import_har(path: Path, out: Path, *, include_content=False):
         "unknown_browser_markers": dict(hints.most_common(50)),
         "unknown_browser_fields": dict(field_hints.most_common(50)),
         "user_request_records": len(requests),
+        "linked_exchanges": len(exchanges),
         "content_included": include_content,
         "coverage": "recognized_browser_records" if rows else "no_recognized_browser_records",
         "evaluation_status": "requires independent expected outcomes",

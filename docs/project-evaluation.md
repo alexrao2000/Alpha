@@ -101,50 +101,70 @@ require their own instrumentation.
 
 ## Inspect a browser activity capture
 
-The experimental HAR importer supports local investigation of activity from
-cloud browser agents, including sessions started in a web app. It recognizes
-explicit structured browser/computer-use records and browser tool messages in
-JSON, SSE, NDJSON and received WebSocket data when the HAR contains them. The
-recognizers have synthetic test coverage. The actual ChatGPT web replay schema
-and completeness of its network capture still require validation.
+Alpha reads a local HTTP Archive (HAR) offline. In ChatGPT web captures,
+it recognizes browser calls recorded as JSON inside tool messages. It also
+recognizes structured browser and computer-use records in JSON, SSE, NDJSON
+and received WebSocket frames. A capture can contain tool results and
+screenshot references even when the browser never downloaded the images.
 
-To collect a sample, open your own completed browser-agent conversation in
-Chrome, open DevTools, and select Network. Enable Preserve log, reload the
-conversation, and open its browser activity/replay view. Export the network
-log using **Save all as HAR (sanitized)**. See the
-[Chrome network documentation](https://developer.chrome.com/docs/devtools/network/reference#save-as-har).
-Keep the capture and generated files private, since even sanitized HAR exports
-can contain sensitive conversation and response content.
+### Capture a completed run in Chrome
+
+1. Open the conversation in Chrome. Open DevTools with **⌘ Option I** on
+   macOS or **Ctrl Shift I** on Windows or Linux. Select **Network**.
+2. Enable **Keep log** (called **Preserve log** in older versions). Clear
+   the request list and remove any filters. Leave DevTools open.
+3. Reload the conversation once. Scroll up and wait for older messages to
+   load. Repeat until you reach the run you want. The initial response may
+   contain only recent turns. If the response shows
+   `page_info.has_previous_page` as `true`, earlier messages are available.
+4. Open the run's activity or replay if available. Visit the steps whose
+   screenshots you need and wait for each image to load. Keep recording
+   while you scroll and inspect the run.
+5. Click **Export HAR (sanitized)** in the Network toolbar and save the file
+   locally. Keep it private. Sanitized exports can still contain prompts,
+   tool arguments, page contents and images.
+
+See [Chrome's HAR export instructions](https://developer.chrome.com/docs/devtools/network/reference#save-as-har)
+and [OpenAI's HAR guidance](https://help.openai.com/en/articles/6614161-how-can-i-contact-support).
+
+### Check the capture
 
 ```sh
 alpha import-browser-har /path/to/session.har --out runs/browser-capture
+```
+
+Use a new output directory for each import. Check `report.json` first.
+
+- `recognized_records` counts distinct observations. `logical_items` groups
+  observations by activity ID. A single tool call can perform several actions.
+- `records_with_arguments`, `records_with_outputs` and `statuses` show what
+  was recorded. A completed call alone cannot establish task success.
+- Compare `screenshot_references` with `unavailable_image_references` and
+  `distinct_available_images`. Alpha can recover embedded images and captured
+  image responses, including downloads linked through a file reference in
+  the HAR. It never requests missing images.
+- If no records are recognized, check whether you loaded the relevant turns
+  and whether the HAR contains response bodies. An unfamiliar format can also
+  give a zero count. A capture alone cannot establish that no activity occurred.
+
+`browser-records.jsonl` stores hashed identities, source entry and frame,
+JSON pointers and screenshot availability. Web calls include the recorded
+duration when available. Source request times describe retrieval.
+
+Add `--include-content` to a new import to save tool arguments, results,
+user requests and available images locally. For web calls, Alpha links
+requests through a shared hashed exchange ID. The additional files are
+`user-requests.jsonl` and `screenshots/`. The OTLP export stays metadata-only.
+
+When the report shows recognized activity, open the trace for retrospective
+metadata checks.
+
+```sh
 alpha ui --otel-file runs/browser-capture/traces.otlp.json
 ```
 
-The output directory must be new. Alpha reads the supplied file offline.
-It produces:
-
-- `report.json` with response-body and structured-record coverage, deduplication
-  counts, screenshot availability and hints about unrecognized browser schemas.
-- `browser-records.jsonl` with observed record metadata, hashed identities,
-  source entry/frame and JSON pointer, and screenshot availability.
-- `traces.otlp.json` with grouped activity metadata for the local workbench.
-
-Add `--include-content` when the captured tool arguments/results, user
-requests and recovered screenshots are needed for private evaluation
-development. Alpha adds `user-requests.jsonl` and `screenshots/`, and includes
-the observed arguments and results in the records. A screenshot must be
-explicitly referenced by a recognized browser record and present in the
-capture as embedded image data or a matching image response. Header and
-cookie data are excluded from these outputs.
-
-Zero recognized records means the importer has insufficient evidence to
-identify browser actions. HAR exports can omit response bodies, streaming
-messages and images. Source request times indicate when a record was
-retrieved. Activity timestamps depend on explicit fields in the record.
-Imported evidence supports retrospective metadata checks and case authoring.
-Task success labels and fresh-state replay fixtures need independent
-verification before using them to assess model performance.
+Use independently verified expected outcomes and fresh starting states to
+build replay cases and assess model performance.
 
 ## Check the evaluator
 
