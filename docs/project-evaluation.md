@@ -99,6 +99,102 @@ apply it. The [SDK integration](https://langfuse.com/integrations/model-provider
 can capture prompts and responses. Custom tool and state transitions
 require their own instrumentation.
 
+## Inspect a browser activity capture
+
+Alpha reads a local HTTP Archive (HAR) offline. In ChatGPT web captures,
+it recognizes browser calls recorded as JSON inside tool messages. It also
+recognizes structured browser and computer-use records in JSON, SSE, NDJSON
+and received WebSocket frames. A capture can contain tool results and
+screenshot references even when the browser never downloaded the images.
+
+### Capture a completed run in Chrome
+
+1. Open the conversation in Chrome. Open DevTools with **⌘ Option I** on
+   macOS or **Ctrl Shift I** on Windows or Linux. Select **Network**.
+2. Enable **Keep log** (called **Preserve log** in older versions). Clear
+   the request list and remove any filters. Leave DevTools open.
+3. Reload the conversation once. Scroll up and wait for older messages to
+   load. Repeat until you reach the run you want. The initial response may
+   contain only recent turns. If the response shows
+   `page_info.has_previous_page` as `true`, earlier messages are available.
+4. Open the run's activity or replay if available. Visit the steps whose
+   screenshots you need and wait for each image to load. Keep recording
+   while you scroll and inspect the run.
+5. Click **Export HAR (sanitized)** in the Network toolbar and save the file
+   locally. Keep it private. Sanitized exports can still contain prompts,
+   tool arguments, page contents and images.
+
+See [Chrome's HAR export instructions](https://developer.chrome.com/docs/devtools/network/reference#save-as-har)
+and [OpenAI's HAR guidance](https://help.openai.com/en/articles/6614161-how-can-i-contact-support).
+
+### Check the capture
+
+```sh
+alpha import-browser-har /path/to/session.har --out runs/browser-capture
+```
+
+Use a new output directory for each import. Check `report.json` first.
+
+- `recognized_records` counts distinct observations. `logical_items` groups
+  observations by activity ID. A single tool call can perform several actions.
+- `records_with_arguments`, `records_with_outputs` and `statuses` show what
+  was recorded. A completed call alone cannot establish task success.
+- Compare `screenshot_references` with `unavailable_image_references` and
+  `distinct_available_images`. Alpha can recover embedded images and captured
+  image responses, including downloads linked through a file reference in
+  the HAR. It never requests missing images.
+- If no records are recognized, check whether you loaded the relevant turns
+  and whether the HAR contains response bodies. An unfamiliar format can also
+  give a zero count. A capture alone cannot establish that no activity occurred.
+
+`browser-records.jsonl` stores hashed identities, source entry and frame,
+JSON pointers and screenshot availability. Web calls include the recorded
+duration when available. Source request times describe retrieval.
+
+Add `--include-content` to a new import to save tool arguments, results,
+user requests and available images locally. For web calls, Alpha links
+requests through a shared hashed exchange ID. The additional files are
+`user-requests.jsonl` and `screenshots/`. The OTLP export stays metadata-only.
+
+When the report shows recognized activity, open the trace for retrospective
+metadata checks.
+
+```sh
+alpha ui --otel-file runs/browser-capture/traces.otlp.json
+```
+
+Use independently verified expected outcomes and fresh starting states to
+build replay cases and assess model performance.
+
+### Draft browser regression cases
+
+```sh
+alpha browser-evals /path/to/session.har --out runs/browser-evals
+alpha browser-evals /path/to/har-inbox --out runs/browser-evals
+```
+
+Use a dedicated inbox for exports you want processed. Alpha scans its
+top-level `.har` files and creates one bundle per capture hash. Repeating
+the command reuses completed bundles. It reads the exported file locally
+and never runs recorded scripts or opens the sites in the capture.
+
+The extractor matches supported patterns in linked web exchanges. It uses
+message times to distinguish earlier instructions from later corrections.
+Current templates cover inbox consent, restoring read status with uncertain
+history, scope changes, missing activity, date boundaries and selection
+timeouts. A new pattern needs its own reviewed template.
+
+- `cases.json` contains synthetic discovery tasks, initial states, permitted
+  actions and expected outcomes. Related cases share an evaluation unit.
+- `scripted-actions.json` supplies a correct and a deliberately faulty
+  sequence per case for a compatible browser fixture runner.
+- `evidence.json` links cases to hashed calls and prompt locations. Check
+  `unmatched_exchanges` and `unlinked_calls` for evidence needing review.
+
+The templates supply the synthetic starting states and expected results.
+They do not recover historical account state. Keep the evidence local and
+review the synthetic tasks before using them for model comparisons.
+
 ## Check the evaluator
 
 Alpha distinguishes three research questions:
